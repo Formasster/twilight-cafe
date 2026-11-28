@@ -410,7 +410,7 @@ Step back · Room view</button>
 </div>
 </sc-if>
 <label class="tw-label" for="tw-join">Have an invite code?</label>
-<div class="tw-join"><input id="tw-join" class="tw-join-input" value="{{ joinCode }}" onChange="{{ onJoin }}" onKeyDown="{{ onJoinKey }}" placeholder="VRD-4KQ2" maxLength="8" autoComplete="off"><button class="rb rs mint" onClick="{{ joinRoom }}">Open</button></div>
+<div class="tw-join"><input id="tw-join" class="tw-join-input" value="{{ joinCode }}" onChange="{{ onJoin }}" onKeyDown="{{ onJoinKey }}" placeholder="VRD-4KQ2X7" maxLength="10" autoComplete="off"><button class="rb rs mint" onClick="{{ joinRoom }}">Open</button></div>
 <sc-if value="{{ hasJoinMsg }}" hint-placeholder-val="{{ false }}"><span class="tw-small">{{ joinMsg }}</span></sc-if>
 </section>
 </sc-if>
@@ -1150,7 +1150,7 @@ class Engine{
  person(id){return id==='me'?this.me:PEOPLE[id];}
  setRemotes(list){for(const k in this.rooms)this.rooms[k].seats.forEach(s=>{if(s.occ&&s.occ.startsWith('n_'))s.occ=null;});
   for(const k in PEOPLE)if(k.startsWith('n_'))delete PEOPLE[k];
-  for(const r of list){const id='n_'+r.id;PEOPLE[id]=Object.assign({lines:['hi!']},r,{id});/* id last: bubbles and tags look the guest up by its n_ id */let s=r.seat&&this.R.seatMap[r.seat];if(s&&s.occ)s=this.R.seats.find(q=>q.zone===s.zone&&!q.occ);if(s)s.occ=id;}
+  for(const r of list){const id='n_'+r.id;PEOPLE[id]=Object.assign({lines:['hi!']},r,{id});/* id last: bubbles and tags look the guest up by its n_ id */let s=OWN(this.R.seatMap,r.seat)&&this.R.seatMap[r.seat];if(s&&s.occ)s=this.R.seats.find(q=>q.zone===s.zone&&!q.occ);if(s)s.occ=id;}
   this.buildDyn();}
  buildDyn(){const R=this.R,objs=R.statics.slice();
   for(const s of R.seats){objs.push(...s.objs);if(!s.occ)continue;const isMe=s.occ==='me',who=isMe?this.me:PEOPLE[s.occ];if(!who)continue;
@@ -1358,15 +1358,15 @@ function normWord(w){return w.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,
 const squash=w=>w.replace(/(.)\1+/g,'$1'),BADN=BAD.map(normWord),BADS=BADN.filter(b=>squash(b)===b);/* stretched letters only checked for stems without double letters, so "polla" never matches "polar" */
 function censor(t){return String(t).replace(/[\p{L}\p{N}@$!]+/gu,w=>{const n=normWord(w),q=squash(n);return BADN.some(b=>n.startsWith(b))||BADS.some(b=>q.startsWith(b))?w.charAt(0)+'*'.repeat(Math.max(2,w.length-1)):w;});}
 console.assert(censor('hola puta')==='hola p***'&&censor('computadora')==='computadora'&&censor('m1erda!')!=='m1erda!'&&censor('FUUUCK')==='F*****'&&censor('polar night conocer follaje')==='polar night conocer follaje'&&censor('сука блять')==='с*** б****'&&censor('Pebble')==='Pebble','censor self-check');
-const HEX=/^#[0-9a-fA-F]{6}$/,WORD=/^[a-z]{1,12}$/,ONE_OF=(v,a,d)=>a.indexOf(v)>=0?v:d;
+const OWN=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k),HEX=/^#[0-9a-fA-F]{6}$/,WORD=/^[a-z]{1,12}$/,ONE_OF=(v,a,d)=>a.indexOf(v)>=0?v:d;
 function cleanGuest(r,seatMap){r=r&&typeof r==='object'?r:{};const c=r.cfg&&typeof r.cfg==='object'?r.cfg:{},cfg={};
  for(const k of ['fur','skin','eyes','hairColor','outfit','bottomColor'])if(HEX.test(c[k]))cfg[k]=c[k];
  for(const k of ['pattern','hairStyle','top','bottom','face'])if(WORD.test(c[k]))cfg[k]=c[k];
  cfg.species=ONE_OF(c.species,['human','cat','fox','bunny','bear'],'human');cfg.body=ONE_OF(c.body,['female','male','nb'],'female');
  cfg.extras=Array.isArray(c.extras)?c.extras.filter(x=>['glasses','headphones','scarf','beanie','bow','freckles'].indexOf(x)>=0):[];
  return {id:String(r.id||'').replace(/[^a-z0-9]/g,'').slice(0,12),name:censor(String(r.name||'Guest').slice(0,16)),cfg,
-  mood:MOODS[r.mood]?r.mood:'open',status:STATUSES.some(x=>x.v===r.status)?r.status:'none',item:ITEMS[r.item]?r.item:null,seat:seatMap[r.seat]?r.seat:null};}
-console.assert((g=>g.cfg.species==='human'&&!g.cfg.skin&&g.cfg.extras.join()==='bow'&&g.item===null&&g.seat===null&&g.name.length<=16)(cleanGuest({cfg:{species:'dragon',skin:'red;x',extras:['x','bow']},item:'gold',seat:'nope',name:'x'.repeat(40)},{})),'cleanGuest self-check');
+  mood:OWN(MOODS,r.mood)?r.mood:'open',status:STATUSES.some(x=>x.v===r.status)?r.status:'none',item:OWN(ITEMS,r.item)?r.item:null,seat:OWN(seatMap,r.seat)?r.seat:null};}
+console.assert((g=>g.cfg.species==='human'&&!g.cfg.skin&&g.cfg.extras.join()==='bow'&&g.item===null&&g.seat===null&&g.name.length<=16)(cleanGuest({cfg:{species:'dragon',skin:'red;x',extras:['x','bow']},item:'gold',seat:'nope',name:'x'.repeat(40)},{}))&&(g=>g.seat===null&&g.mood==='open'&&g.item===null)(cleanGuest({seat:'__proto__',mood:'constructor',item:'toString'},{})),'cleanGuest self-check');
 function makeNet(host){const sb=(SUPA_URL&&SUPA_KEY&&window.supabase)?window.supabase.createClient(SUPA_URL,SUPA_KEY):null;
  const N={on:!!sb,id:Math.random().toString(36).slice(2,12),ch:null,topic:''};
  N.join=function(room,code){if(!sb)return;const t='twilight-'+room+(code?'-'+code:'');if(t===N.topic)return;N.leave();N.topic=t;
@@ -1385,7 +1385,7 @@ class Component extends DCLogic{
   this.state={phase:'ticket',nick:'',species:'human',fur:'#E8A05A',pattern:'solid',body:'female',skin:'#F6CFAE',eyes:'#6B3F2A',hairStyle:'long',hairColor:'#5A3A28',top:'sweater',outfit:'#DF6B52',bottom:'pants',bottomColor:'#4A3448',extras:[],face:'dots',tab:'look',mood:'open',
    roomId:'main',roomCode:'',codes:{},seated:false,focused:false,focusMine:false,ver:0,menuOpen:false,mixerOpen:false,roomsOpen:false,logOpen:false,
    chat:'',log:[],moreOpen:false,radioOn:false,levels:{rain:60,fire:35,murmur:25,music:45},weather:'rain',weatherOpen:false,autoWeather:true,status:'none',statusOpen:false,catsOpen:false,buddy:null,libOpen:false,book:null,page:0,bookPos:{},joinCode:'',joinMsg:'',copied:false,fading:false,lastItem:null};
-  this.ticketNo=String(100+Math.floor(Math.random()*900));try{const q=(new URLSearchParams(location.search).get('code')||'').toUpperCase();if(/^(VRD|BTH)-[A-Z0-9]{4}$/.test(q))this.inviteCode=q;}catch(_){}this.timers=[];
+  this.ticketNo=String(100+Math.floor(Math.random()*900));try{const q=(new URLSearchParams(location.search).get('code')||'').toUpperCase();if(/^(VRD|BTH)-[A-Z0-9]{4,6}$/.test(q))this.inviteCode=q;}catch(_){}this.timers=[];
   this.eng=(typeof document!=='undefined')?new Engine(this):null;this.audio=makeAudio();this.net=makeNet(this);this.online=1;
   this.setRoot=(el)=>{if(el&&el!==this.root){this.root=el;if(this.eng)this.eng.attachRoot(el);}};
   this.setCanvas=(el)=>{if(el&&el!==this.cvEl){this.cvEl=el;if(this.eng){this.eng.attachCanvas(el);this.eng.start();}}};
@@ -1410,7 +1410,7 @@ class Component extends DCLogic{
  netSync(state){const R=this.eng.R,list=[];for(const k in state){if(k===this.net.id)continue;const metas=state[k];if(metas&&metas.length)list.push(cleanGuest(Object.assign({},metas[metas.length-1],{id:k}),R.seatMap));}
   const before=new Set(Object.keys(PEOPLE).filter(k=>k.startsWith('n_')));this.eng.setRemotes(list);this.online=list.length+1;
   for(const g of list)if(!before.has('n_'+g.id))this.log('',g.name+' came in.','sys');for(const k of before)if(!PEOPLE[k])this.log('','Someone left.','sys');this.sync();}
- netSay(p){const who='n_'+String(p.id||'').replace(/[^a-z0-9]/g,'').slice(0,12),g=PEOPLE[who],text=censor(String(p.text||'').slice(0,120).trim());if(!g||!text)return;this.eng.say(who,text);this.log(g.name,text,'them');}
+ netSay(p){const who='n_'+String(p.id||'').replace(/[^a-z0-9]/g,'').slice(0,12),g=PEOPLE[who],now=Date.now();this._lastSay=this._lastSay||{};if(now-(this._lastSay[who]||0)<600)return;this._lastSay[who]=now;const text=censor(String(p.text||'').slice(0,120).trim());if(!g||!text)return;this.eng.say(who,text);this.log(g.name,text,'them');}
  later(fn,ms){this.timers.push(setTimeout(fn,ms));}
  cfg(){const s=this.state;return {species:s.species,fur:s.fur,pattern:s.pattern,body:s.body,skin:s.skin,eyes:s.eyes,hairStyle:s.hairStyle,hairColor:s.hairColor,top:s.top,outfit:s.outfit,bottom:s.bottom,bottomColor:s.bottomColor,extras:s.extras.slice(),face:s.face};}
  sync(){const e=this.eng;if(!e)return;const seated=!!(e.me&&e.me.seat),focused=!!e.focus,focusMine=focused&&seated&&e.focus===e.me.seat.id;let next=null;const fs=focused&&e.R.seatMap[e.focus];
@@ -1450,11 +1450,11 @@ class Component extends DCLogic{
   this._km=(ev)=>{const p=ev.touches?ev.touches[0]:ev;if(!this.knob)return;const d=(this.knob.y-p.clientY)+(p.clientX-this.knob.x)*.6;this.setLevel(this.knob.k,this.knob.v+d*.6);if(ev.cancelable)ev.preventDefault();};
   this._ku=()=>this.endKnob();window.addEventListener('mousemove',this._km);window.addEventListener('mouseup',this._ku);window.addEventListener('touchmove',this._km,{passive:false});window.addEventListener('touchend',this._ku);}
  endKnob(){this.knob=null;if(this._km){window.removeEventListener('mousemove',this._km);window.removeEventListener('mouseup',this._ku);window.removeEventListener('touchmove',this._km);window.removeEventListener('touchend',this._ku);this._km=null;}}
- genCode(id){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=A[Math.floor(Math.random()*A.length)];return (id==='veranda'?'VRD-':'BTH-')+s;}
+ genCode(id){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(6));let s='';for(let i=0;i<6;i++)s+=A[r[i]%A.length];return (id==='veranda'?'VRD-':'BTH-')+s;}
  goRoom(id,code){const S=this.state;if(id===S.roomId&&!code){this.setState({roomsOpen:false});return;}const c=(id==='main'||id==='loft')?'':(code||S.codes[id]||this.genCode(id));this.setState({fading:true,roomsOpen:false});
   this.later(()=>{this.eng.setRoom(id,c);this.net.join(id,c);if(c)this.later(()=>this.autoSit(),1500);this.setState(s=>({roomId:id,roomCode:c,codes:Object.assign({},s.codes,c?{[id]:c}:{}),copied:false}));this.sync();const nm=ROOMS.find(r=>r.id===id).name;this.log('',id==='loft'?'Up the stairs to the reading loft.':(S.roomId==='loft'&&id==='main'?'Back down the stairs to the café.':'Through the door to the '+nm.toLowerCase()+(c?' ('+c+')':'')+'.'),'sys');if(c&&!code)this.log('Juni','this room is private. to bring someone in: Menu → Rooms → Copy link','them');},280);
   this.later(()=>this.setState({fading:false}),720);}
- joinRoom(){const c=(this.state.joinCode||'').trim().toUpperCase();const m=/^(VRD|BTH)-[A-Z0-9]{4}$/.exec(c);if(!m){this.setState({joinMsg:'That code does not open any door here. Codes look like VRD-4KQ2.'});return;}this.setState({joinCode:'',joinMsg:''});this.goRoom(m[1]==='VRD'?'veranda':'booth',c);}
+ joinRoom(){const c=(this.state.joinCode||'').trim().toUpperCase();const m=/^(VRD|BTH)-[A-Z0-9]{4,6}$/.exec(c);if(!m){this.setState({joinMsg:'That code does not open any door here. Codes look like VRD-4KQ2.'});return;}this.setState({joinCode:'',joinMsg:''});this.goRoom(m[1]==='VRD'?'veranda':'booth',c);}
  inviteLink(){return location.origin+location.pathname+'?code='+this.state.roomCode;}
  copyCode(){const c=this.inviteLink();if(navigator.share){navigator.share({title:'Ame Café',text:'Come sit with me at Ame Café',url:c}).catch(()=>{});return;}try{navigator.clipboard.writeText(c).then(()=>this.setState({copied:true}),()=>{});}catch(_){}this.later(()=>this.setState({copied:false}),1800);}
  rows(){const S=this.state;const chip=(key,arr,extra)=>arr.map(o=>({text:o.l,aria:o.l,bg:'',on:S[key]===o.v,cls:'tw-chip'+(S[key]===o.v?' on':''),pick:()=>this.setState(Object.assign({[key]:o.v},extra||{},o.x||{}))}));
@@ -1499,7 +1499,7 @@ class Component extends DCLogic{
    menuItems:Object.keys(ITEMS).map(k=>({name:ITEMS[k].name,desc:ITEMS[k].desc,tag:ITEMS[k].tag,ref:this._icons[k],cls:'tw-item'+(S.lastItem===k?' on':''),pick:()=>this.order(k)})),
    roomList:ROOMS.map(r=>({name:r.name,desc:r.desc,badge:r.id===S.roomId?'you are here':r.badge,color:r.color,on:r.id===S.roomId,cls:'tw-room'+(r.id===S.roomId?' on':''),go:()=>this.goRoom(r.id)})),
    inPrivate:S.roomId!=='main'&&S.roomId!=='loft',roomCode:S.roomCode,copyLabel:S.copied?'Link copied':(typeof navigator!=='undefined'&&navigator.share?'Share link':'Copy link'),inviteLink:S.roomCode?this.inviteLink():'',copyCode:()=>this.copyCode(),
-   joinCode:S.joinCode,onJoin:(e)=>this.setState({joinCode:e.target.value.toUpperCase().slice(0,8)}),onJoinKey:(e)=>{if(e.key==='Enter'){e.preventDefault();this.joinRoom();}},joinRoom:()=>this.joinRoom(),hasJoinMsg:!!S.joinMsg,joinMsg:S.joinMsg,
+   joinCode:S.joinCode,onJoin:(e)=>this.setState({joinCode:e.target.value.toUpperCase().slice(0,10)}),onJoinKey:(e)=>{if(e.key==='Enter'){e.preventDefault();this.joinRoom();}},joinRoom:()=>this.joinRoom(),hasJoinMsg:!!S.joinMsg,joinMsg:S.joinMsg,
    ticketNo:this.ticketNo,nick:S.nick,onNick:(e)=>this.setState({nick:e.target.value.slice(0,16)}),onNickKey:(e)=>{if(e.key==='Enter'){e.preventDefault();this.enter();}},
    showSitNext:!!(S.next&&S.next.seat),showTableFull:!!(S.next&&!S.next.seat),sitNextLabel:S.next?('Sit next to '+S.next.name):'',tableFullLabel:S.next?(S.next.name+'\'s table is full'):'',sitNext:()=>{if(S.next&&S.next.seat)this.onSeatTap(S.next.seat);},
    tabs:(S.species==='human'?[['look','Look'],['hair','Hair'],['clothes','Clothes'],['extras','Extras']]:[['look','Look'],['extras','Extras']]).map(a=>({label:a[1],on:S.tab===a[0],cls:'tw-tab'+(S.tab===a[0]?' on':''),pick:()=>this.setState({tab:a[0]})})),
