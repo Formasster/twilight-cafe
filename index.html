@@ -404,7 +404,7 @@ Step back · Room view</button>
 <div class="tw-code">
 <span class="tw-label">Invite code</span>
 <div class="tw-code-row"><span class="tw-code-val">{{ roomCode }}</span><button class="rb rs cream" onClick="{{ copyCode }}">{{ copyLabel }}</button></div>
-<span class="tw-small">Send this code to a friend so they can find the room.</span>
+<span class="tw-small">Copy the link and send it to a friend: it opens this same room. Anyone who clicks the room in the list instead gets a room of their own.</span>
 </div>
 </sc-if>
 <label class="tw-label" for="tw-join">Have an invite code?</label>
@@ -1383,7 +1383,7 @@ class Component extends DCLogic{
   this.state={phase:'ticket',nick:'',species:'human',fur:'#E8A05A',pattern:'solid',body:'female',skin:'#F6CFAE',eyes:'#6B3F2A',hairStyle:'long',hairColor:'#5A3A28',top:'sweater',outfit:'#DF6B52',bottom:'pants',bottomColor:'#4A3448',extras:[],face:'dots',tab:'look',mood:'open',
    roomId:'main',roomCode:'',codes:{},seated:false,focused:false,focusMine:false,ver:0,menuOpen:false,mixerOpen:false,roomsOpen:false,logOpen:false,
    chat:'',log:[],moreOpen:false,radioOn:false,levels:{rain:60,fire:35,murmur:25,music:45},weather:'rain',weatherOpen:false,autoWeather:true,status:'none',statusOpen:false,catsOpen:false,buddy:null,libOpen:false,book:null,page:0,bookPos:{},joinCode:'',joinMsg:'',copied:false,fading:false,lastItem:null};
-  this.ticketNo=String(100+Math.floor(Math.random()*900));this.timers=[];
+  this.ticketNo=String(100+Math.floor(Math.random()*900));try{const q=(new URLSearchParams(location.search).get('code')||'').toUpperCase();if(/^(VRD|BTH)-[A-Z0-9]{4}$/.test(q))this.inviteCode=q;}catch(_){}this.timers=[];
   this.eng=(typeof document!=='undefined')?new Engine(this):null;this.audio=makeAudio();this.net=makeNet(this);this.online=1;
   this.setRoot=(el)=>{if(el&&el!==this.root){this.root=el;if(this.eng)this.eng.attachRoot(el);}};
   this.setCanvas=(el)=>{if(el&&el!==this.cvEl){this.cvEl=el;if(this.eng){this.eng.attachCanvas(el);this.eng.start();}}};
@@ -1416,6 +1416,7 @@ class Component extends DCLogic{
   this.setState(s=>({seated,focused,focusMine,next,ver:s.ver+1}));}
  log(who,text,kind){this.setState(s=>({log:s.log.slice(-80).concat([{who,text,time:hhmm(),kind:kind||'them'}])}));}
  enter(){const S=this.state,name=censor((S.nick||'').trim()||'Pebble');if(S.phase==='wardrobe'){this.myName=name;this.eng.updateMe(this.cfg(),name,S.mood);this.setState({phase:'cafe'});this.log('','New look saved. Looking good, '+name+'.','sys');this.later(()=>this.net.track(),0);return;}this.myName=name;this.eng.setMe(this.cfg(),name,S.mood,S.status);if(!S.radioOn){const L=S.levels,l={};for(const k in L)l[k]=L[k]/100;try{this.audio.start(l);}catch(err){}}this.setState({phase:'cafe',radioOn:true});this.net.join(this.state.roomId,this.state.roomCode);
+  if(this.inviteCode){const c=this.inviteCode;this.inviteCode=null;try{history.replaceState(null,'',location.pathname);}catch(_){}this.later(()=>this.goRoom(c.startsWith('VRD')?'veranda':'booth',c),400);}
   this.log('','Badge punched. '+name+' came in from the '+({rain:'rain',cloudy:'grey afternoon',sunny:'sunshine',snow:'snow'})[S.weather]+'.','sys');if(this.eng.R.id==='main')this.later(()=>{const l=(S.weather==='sunny'?'good afternoon, ':'evening, ')+name+'! sit anywhere you like';this.eng.say('juni',l);this.log('Juni',l,'them');},800);
   this.later(()=>{try{this.root&&this.root.focus({preventScroll:true});}catch(_){}},50);}
  zoneLabel(z){const q=this.eng.R.zones.find(x=>x.id===z);return q?q.label:z;}
@@ -1447,10 +1448,11 @@ class Component extends DCLogic{
  endKnob(){this.knob=null;if(this._km){window.removeEventListener('mousemove',this._km);window.removeEventListener('mouseup',this._ku);window.removeEventListener('touchmove',this._km);window.removeEventListener('touchend',this._ku);this._km=null;}}
  genCode(id){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=A[Math.floor(Math.random()*A.length)];return (id==='veranda'?'VRD-':'BTH-')+s;}
  goRoom(id,code){const S=this.state;if(id===S.roomId&&!code){this.setState({roomsOpen:false});return;}const c=(id==='main'||id==='loft')?'':(code||S.codes[id]||this.genCode(id));this.setState({fading:true,roomsOpen:false});
-  this.later(()=>{this.eng.setRoom(id,c);this.net.join(id,c);this.setState(s=>({roomId:id,roomCode:c,codes:Object.assign({},s.codes,c?{[id]:c}:{}),copied:false}));this.sync();const nm=ROOMS.find(r=>r.id===id).name;this.log('',id==='loft'?'Up the stairs to the reading loft.':(S.roomId==='loft'&&id==='main'?'Back down the stairs to the café.':'Through the door to the '+nm.toLowerCase()+(c?' ('+c+')':'')+'.'),'sys');},280);
+  this.later(()=>{this.eng.setRoom(id,c);this.net.join(id,c);this.setState(s=>({roomId:id,roomCode:c,codes:Object.assign({},s.codes,c?{[id]:c}:{}),copied:false}));this.sync();const nm=ROOMS.find(r=>r.id===id).name;this.log('',id==='loft'?'Up the stairs to the reading loft.':(S.roomId==='loft'&&id==='main'?'Back down the stairs to the café.':'Through the door to the '+nm.toLowerCase()+(c?' ('+c+')':'')+'.'),'sys');if(c&&!code)this.log('Juni','this room is private. to bring someone in: Menu → Rooms → Copy link','them');},280);
   this.later(()=>this.setState({fading:false}),720);}
  joinRoom(){const c=(this.state.joinCode||'').trim().toUpperCase();const m=/^(VRD|BTH)-[A-Z0-9]{4}$/.exec(c);if(!m){this.setState({joinMsg:'That code does not open any door here. Codes look like VRD-4KQ2.'});return;}this.setState({joinCode:'',joinMsg:''});this.goRoom(m[1]==='VRD'?'veranda':'booth',c);}
- copyCode(){const c=this.state.roomCode;try{navigator.clipboard.writeText(c).then(()=>this.setState({copied:true}),()=>this.setState({copied:true}));}catch(_){this.setState({copied:true});}this.later(()=>this.setState({copied:false}),1800);}
+ inviteLink(){return location.origin+location.pathname+'?code='+this.state.roomCode;}
+ copyCode(){const c=this.inviteLink();try{navigator.clipboard.writeText(c).then(()=>this.setState({copied:true}),()=>this.setState({copied:true}));}catch(_){this.setState({copied:true});}this.later(()=>this.setState({copied:false}),1800);}
  rows(){const S=this.state;const chip=(key,arr,extra)=>arr.map(o=>({text:o.l,aria:o.l,bg:'',on:S[key]===o.v,cls:'tw-chip'+(S[key]===o.v?' on':''),pick:()=>this.setState(Object.assign({[key]:o.v},extra||{},o.x||{}))}));
   const sw=(key,arr)=>arr.map(o=>({text:'',aria:o.l,bg:o.v,on:S[key]===o.v,cls:'tw-sw'+(S[key]===o.v?' on':''),pick:()=>this.setState({[key]:o.v})}));
   const multi=(arr)=>arr.map(o=>{const on=S.extras.indexOf(o.v)>=0;return {text:o.l,aria:o.l,bg:'',on,cls:'tw-chip'+(on?' on':''),pick:()=>this.setState(s=>({extras:on?s.extras.filter(x=>x!==o.v):s.extras.concat([o.v])}))};});
@@ -1492,7 +1494,7 @@ class Component extends DCLogic{
    needle:Math.round(6+tot/400*88),dialNote:S.radioOn?'now playing · '+({rain:'twilight rain',cloudy:'grey sky',sunny:'golden hour',snow:'first snow'})[S.weather]+' session':'press power to warm up the tubes',channels,
    menuItems:Object.keys(ITEMS).map(k=>({name:ITEMS[k].name,desc:ITEMS[k].desc,tag:ITEMS[k].tag,ref:this._icons[k],cls:'tw-item'+(S.lastItem===k?' on':''),pick:()=>this.order(k)})),
    roomList:ROOMS.map(r=>({name:r.name,desc:r.desc,badge:r.id===S.roomId?'you are here':r.badge,color:r.color,on:r.id===S.roomId,cls:'tw-room'+(r.id===S.roomId?' on':''),go:()=>this.goRoom(r.id)})),
-   inPrivate:S.roomId!=='main'&&S.roomId!=='loft',roomCode:S.roomCode,copyLabel:S.copied?'Copied':'Copy',copyCode:()=>this.copyCode(),
+   inPrivate:S.roomId!=='main'&&S.roomId!=='loft',roomCode:S.roomCode,copyLabel:S.copied?'Link copied':'Copy link',copyCode:()=>this.copyCode(),
    joinCode:S.joinCode,onJoin:(e)=>this.setState({joinCode:e.target.value.toUpperCase().slice(0,8)}),onJoinKey:(e)=>{if(e.key==='Enter'){e.preventDefault();this.joinRoom();}},joinRoom:()=>this.joinRoom(),hasJoinMsg:!!S.joinMsg,joinMsg:S.joinMsg,
    ticketNo:this.ticketNo,nick:S.nick,onNick:(e)=>this.setState({nick:e.target.value.slice(0,16)}),onNickKey:(e)=>{if(e.key==='Enter'){e.preventDefault();this.enter();}},
    showSitNext:!!(S.next&&S.next.seat),showTableFull:!!(S.next&&!S.next.seat),sitNextLabel:S.next?('Sit next to '+S.next.name):'',tableFullLabel:S.next?(S.next.name+'\'s table is full'):'',sitNext:()=>{if(S.next&&S.next.seat)this.onSeatTap(S.next.seat);},
