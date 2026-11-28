@@ -1338,7 +1338,7 @@ function hhmm(){const d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+
 const ROOMS=[{id:'main',name:'Main café',desc:'candlelit, with company',badge:'public',color:'#C98B53'},{id:'loft',name:'Reading loft',desc:'up the stairs · books and a round window',badge:'public',color:'#8FB0A6'},{id:'veranda',name:'Back veranda',desc:'rain on the garden, string lights',badge:'private',color:'#A7D3C5'},{id:'booth',name:'Private booth',desc:'velvet seats, one candle',badge:'private',color:'#DF6B52'}];
 
 /* ---------- realtime: other real guests via Supabase presence + broadcast ---------- */
-const SUPA_URL='',SUPA_KEY='';/* publishable key; empty = offline café with only the house guests */
+const SUPA_URL='https://vbuhqahelixcuqbpmgvo.supabase.co',SUPA_KEY='sb_publishable_rknrFb8h_2NB7Mf0Rd4L6Q_HOsBfp17';/* publishable key; empty = offline café with only the house guests */
 /* swear filter (ES/EN/RU): a word is starred when, after undoing accents, l33t and stretched letters, it starts with a listed stem.
    shortcut: prefix list only, misses creative spellings mid-word; upgrade to server-side moderation if the café gets busy */
 const BAD=['fuck','motherf','shit','bullshit','bitch','cunt','nigg','fagg','whore','slut','dick','pussy','asshole','bastard','wank','twat',
