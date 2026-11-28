@@ -43,6 +43,7 @@ a{color:#DF6B52}a:hover{color:#F3ECD0}
 .tw-feed-line{align-self:flex-start;max-width:100%;box-sizing:border-box;background:rgba(243,236,208,.92);color:#241B17;border:2px solid #241B17;border-radius:10px 14px 12px 4px;padding:3px 10px;font-size:14px;line-height:1.3;overflow-wrap:anywhere;box-shadow:3px 4px 0 rgba(0,0,0,.35)}
 .tw-feed-line.me{align-self:flex-end;background:rgba(167,211,197,.95);border-radius:14px 10px 4px 12px}
 .tw-feed-who{font-weight:700;margin-right:6px}
+.tw-link{font-size:12px;word-break:break-all;-webkit-user-select:all;user-select:all;background:rgba(36,27,23,.08);border-radius:6px;padding:4px 6px}
 .tw-count{font-size:11px;background:#241B17;color:#F3ECD0;border-radius:8px 12px 8px 10px;padding:1px 6px}
 .tw-bottom{position:absolute;left:20px;right:20px;bottom:20px;display:flex;flex-direction:column;align-items:center;gap:16px;pointer-events:none;z-index:4}
 .tw-bottom>*{pointer-events:auto}
@@ -404,6 +405,7 @@ Step back · Room view</button>
 <div class="tw-code">
 <span class="tw-label">Invite code</span>
 <div class="tw-code-row"><span class="tw-code-val">{{ roomCode }}</span><button class="rb rs cream" onClick="{{ copyCode }}">{{ copyLabel }}</button></div>
+<span class="tw-link">{{ inviteLink }}</span>
 <span class="tw-small">Copy the link and send it to a friend: it opens this same room. Anyone who clicks the room in the list instead gets a room of their own.</span>
 </div>
 </sc-if>
@@ -1424,6 +1426,8 @@ class Component extends DCLogic{
   if(s.occ==='me'){e.focusMine();this.sync();return;}if(s.occ)return;const moved=!!(e.me&&e.me.seat);if(!e.sit(id))return;this.sync();
   this.log('',(moved?'Moved to the ':'Sat down at the ')+this.zoneLabel(s.zone).toLowerCase()+'.','sys');this.net.track();
   if(e.R.id==='main'&&this.state.mood!=='solo'){const mate=e.R.guests.find(g=>e.R.seatMap[g.seat].zone===s.zone&&PEOPLE[g.p].mood==='open');if(mate)this.later(()=>{const l='oh hi! pull up a chair';e.say(mate.p,l);this.log(PEOPLE[mate.p].name,l,'them');},1300);}}
+ autoSit(){const e=this.eng,R=e.R;if(this.state.phase!=='cafe'||!e.me||e.me.seat)return;const mate=R.seats.find(s=>s.occ&&s.occ.startsWith('n_'));
+  const pick=(mate&&R.seats.find(s=>!s.occ&&s.zone===mate.zone))||R.seats.find(s=>!s.occ);if(pick)this.onSeatTap(pick.id);}
  sitZone(z){const e=this.eng,s=e.R.seats.find(x=>x.zone===z&&!x.occ);if(s)this.onSeatTap(s.id);}
  stepBack(){this.eng.overview();this.sync();}
  backToSeat(){this.eng.focusMine();this.sync();}
@@ -1448,11 +1452,11 @@ class Component extends DCLogic{
  endKnob(){this.knob=null;if(this._km){window.removeEventListener('mousemove',this._km);window.removeEventListener('mouseup',this._ku);window.removeEventListener('touchmove',this._km);window.removeEventListener('touchend',this._ku);this._km=null;}}
  genCode(id){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=A[Math.floor(Math.random()*A.length)];return (id==='veranda'?'VRD-':'BTH-')+s;}
  goRoom(id,code){const S=this.state;if(id===S.roomId&&!code){this.setState({roomsOpen:false});return;}const c=(id==='main'||id==='loft')?'':(code||S.codes[id]||this.genCode(id));this.setState({fading:true,roomsOpen:false});
-  this.later(()=>{this.eng.setRoom(id,c);this.net.join(id,c);this.setState(s=>({roomId:id,roomCode:c,codes:Object.assign({},s.codes,c?{[id]:c}:{}),copied:false}));this.sync();const nm=ROOMS.find(r=>r.id===id).name;this.log('',id==='loft'?'Up the stairs to the reading loft.':(S.roomId==='loft'&&id==='main'?'Back down the stairs to the café.':'Through the door to the '+nm.toLowerCase()+(c?' ('+c+')':'')+'.'),'sys');if(c&&!code)this.log('Juni','this room is private. to bring someone in: Menu → Rooms → Copy link','them');},280);
+  this.later(()=>{this.eng.setRoom(id,c);this.net.join(id,c);if(c)this.later(()=>this.autoSit(),1500);this.setState(s=>({roomId:id,roomCode:c,codes:Object.assign({},s.codes,c?{[id]:c}:{}),copied:false}));this.sync();const nm=ROOMS.find(r=>r.id===id).name;this.log('',id==='loft'?'Up the stairs to the reading loft.':(S.roomId==='loft'&&id==='main'?'Back down the stairs to the café.':'Through the door to the '+nm.toLowerCase()+(c?' ('+c+')':'')+'.'),'sys');if(c&&!code)this.log('Juni','this room is private. to bring someone in: Menu → Rooms → Copy link','them');},280);
   this.later(()=>this.setState({fading:false}),720);}
  joinRoom(){const c=(this.state.joinCode||'').trim().toUpperCase();const m=/^(VRD|BTH)-[A-Z0-9]{4}$/.exec(c);if(!m){this.setState({joinMsg:'That code does not open any door here. Codes look like VRD-4KQ2.'});return;}this.setState({joinCode:'',joinMsg:''});this.goRoom(m[1]==='VRD'?'veranda':'booth',c);}
  inviteLink(){return location.origin+location.pathname+'?code='+this.state.roomCode;}
- copyCode(){const c=this.inviteLink();try{navigator.clipboard.writeText(c).then(()=>this.setState({copied:true}),()=>this.setState({copied:true}));}catch(_){this.setState({copied:true});}this.later(()=>this.setState({copied:false}),1800);}
+ copyCode(){const c=this.inviteLink();if(navigator.share){navigator.share({title:'Ame Café',text:'Come sit with me at Ame Café',url:c}).catch(()=>{});return;}try{navigator.clipboard.writeText(c).then(()=>this.setState({copied:true}),()=>{});}catch(_){}this.later(()=>this.setState({copied:false}),1800);}
  rows(){const S=this.state;const chip=(key,arr,extra)=>arr.map(o=>({text:o.l,aria:o.l,bg:'',on:S[key]===o.v,cls:'tw-chip'+(S[key]===o.v?' on':''),pick:()=>this.setState(Object.assign({[key]:o.v},extra||{},o.x||{}))}));
   const sw=(key,arr)=>arr.map(o=>({text:'',aria:o.l,bg:o.v,on:S[key]===o.v,cls:'tw-sw'+(S[key]===o.v?' on':''),pick:()=>this.setState({[key]:o.v})}));
   const multi=(arr)=>arr.map(o=>{const on=S.extras.indexOf(o.v)>=0;return {text:o.l,aria:o.l,bg:'',on,cls:'tw-chip'+(on?' on':''),pick:()=>this.setState(s=>({extras:on?s.extras.filter(x=>x!==o.v):s.extras.concat([o.v])}))};});
@@ -1494,7 +1498,7 @@ class Component extends DCLogic{
    needle:Math.round(6+tot/400*88),dialNote:S.radioOn?'now playing · '+({rain:'twilight rain',cloudy:'grey sky',sunny:'golden hour',snow:'first snow'})[S.weather]+' session':'press power to warm up the tubes',channels,
    menuItems:Object.keys(ITEMS).map(k=>({name:ITEMS[k].name,desc:ITEMS[k].desc,tag:ITEMS[k].tag,ref:this._icons[k],cls:'tw-item'+(S.lastItem===k?' on':''),pick:()=>this.order(k)})),
    roomList:ROOMS.map(r=>({name:r.name,desc:r.desc,badge:r.id===S.roomId?'you are here':r.badge,color:r.color,on:r.id===S.roomId,cls:'tw-room'+(r.id===S.roomId?' on':''),go:()=>this.goRoom(r.id)})),
-   inPrivate:S.roomId!=='main'&&S.roomId!=='loft',roomCode:S.roomCode,copyLabel:S.copied?'Link copied':'Copy link',copyCode:()=>this.copyCode(),
+   inPrivate:S.roomId!=='main'&&S.roomId!=='loft',roomCode:S.roomCode,copyLabel:S.copied?'Link copied':(typeof navigator!=='undefined'&&navigator.share?'Share link':'Copy link'),inviteLink:S.roomCode?this.inviteLink():'',copyCode:()=>this.copyCode(),
    joinCode:S.joinCode,onJoin:(e)=>this.setState({joinCode:e.target.value.toUpperCase().slice(0,8)}),onJoinKey:(e)=>{if(e.key==='Enter'){e.preventDefault();this.joinRoom();}},joinRoom:()=>this.joinRoom(),hasJoinMsg:!!S.joinMsg,joinMsg:S.joinMsg,
    ticketNo:this.ticketNo,nick:S.nick,onNick:(e)=>this.setState({nick:e.target.value.slice(0,16)}),onNickKey:(e)=>{if(e.key==='Enter'){e.preventDefault();this.enter();}},
    showSitNext:!!(S.next&&S.next.seat),showTableFull:!!(S.next&&!S.next.seat),sitNextLabel:S.next?('Sit next to '+S.next.name):'',tableFullLabel:S.next?(S.next.name+'\'s table is full'):'',sitNext:()=>{if(S.next&&S.next.seat)this.onSeatTap(S.next.seat);},
