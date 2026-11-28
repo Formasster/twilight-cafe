@@ -34,6 +34,11 @@ a{color:#DF6B52}a:hover{color:#F3ECD0}
 .tw-brand-name{font-size:34px}
 .tw-brand-sub{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-top:2px}
 .tw-actions{display:flex;gap:16px;flex-wrap:wrap;justify-content:flex-end}
+.tw-more{position:absolute;top:96px;right:20px;width:min(320px,calc(100% - 40px));z-index:7;padding:8px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;max-height:calc(100% - 120px);overflow:auto}
+.tw-more-item{display:flex;justify-content:space-between;align-items:baseline;gap:12px;background:none;border:none;border-radius:10px;padding:9px 12px;cursor:pointer;font-family:'Pixelify Sans',monospace;color:#241B17;text-align:left;min-height:44px}
+.tw-more-item:hover,.tw-more-item:focus-visible{background:rgba(223,107,82,.18);outline:none}
+.tw-more-name{white-space:nowrap;font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.tw-more-sub{font-size:12px;color:#5E544B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tw-count{font-size:11px;background:#241B17;color:#F3ECD0;border-radius:8px 12px 8px 10px;padding:1px 6px}
 .tw-bottom{position:absolute;left:20px;right:20px;bottom:20px;display:flex;flex-direction:column;align-items:center;gap:16px;pointer-events:none;z-index:4}
 .tw-bottom>*{pointer-events:auto}
@@ -168,6 +173,15 @@ a{color:#DF6B52}a:hover{color:#F3ECD0}
 .tw-brand-sub{display:none}
 .tw-pad{top:auto;height:45vh}
 .tw-title{font-size:38px}
+.tw-top{top:10px;left:10px;right:10px;gap:8px}
+.tw-brand{padding:3px 12px 5px 8px}.tw-brand .tw-star{display:none}.tw-brand-name{font-size:24px}
+.rb{min-height:40px;padding:6px 12px;font-size:12px}
+.tw-bottom{left:10px;right:10px;bottom:10px;gap:10px}
+.tw-hint{display:none}
+.tw-zones{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;width:calc(100% + 20px);margin:0 -10px;padding:12px 14px;gap:12px;box-sizing:border-box;scrollbar-width:none}
+.tw-zone{flex:none}.tw-zone-name{font-size:19px}
+.tw-dock{gap:10px}.tw-chat{flex-basis:100%}
+.tw-more,.tw-radio,.tw-rooms,.tw-weather,.tw-menu,.tw-status{left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:calc(100% - 80px);overflow:auto}
 }
 .tw-modal{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:9;pointer-events:none;padding:70px 20px 110px;box-sizing:border-box}
 .tw-modal>section{pointer-events:auto}
@@ -209,25 +223,17 @@ a{color:#DF6B52}a:hover{color:#F3ECD0}
 </div>
 </div>
 <sc-if value="{{ inCafe }}" hint-placeholder-val="{{ false }}">
-<div class="tw-actions">
-<button class="{{ radioBtnCls }}" onClick="{{ toggleMixer }}" aria-expanded="{{ mixerOpen }}">
-<svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="3"></rect><path d="M7 8l9-5"></path><circle cx="8.5" cy="14" r="2.5"></circle><path d="M14 12h4M14 16h4"></path></svg>
-Radio</button>
-<button class="rb rs cream tilt-l" onClick="{{ toggleWeather }}" aria-expanded="{{ weatherOpen }}">
-<svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"></circle><path d="M8 2v1M2 8h1M3.8 3.8l.7.7M12.2 3.8l-.7.7"></path><path d="M9 20a4 4 0 0 1 .4-8A5 5 0 0 1 19 13a3.5 3.5 0 0 1 0 7z"></path></svg>
-{{ weatherLabel }}</button>
-<button class="rb rs cream tilt-r" onClick="{{ toggleLog }}" aria-expanded="{{ logOpen }}">
-<svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21z"></path><path d="M9 8h6M9 12h6"></path></svg>
-Diner pad <span class="tw-count">{{ logCount }}</span></button>
-<button class="rb rs caramel tilt-l" onClick="{{ toggleRooms }}" aria-expanded="{{ roomsOpen }}">
-<svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"></path><path d="M3 21h18"></path><circle cx="14.5" cy="12" r="1"></circle></svg>
-Rooms</button>
-<button class="rb rs mint tilt-r" onClick="{{ openWardrobe }}">
-<svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a2 2 0 1 1 2 2c-1 0-2 .7-2 1.5V9"></path><path d="M12 9L3 16h18z"></path></svg>
-Wardrobe</button>
-</div>
+<button class="rb rs cream tilt-r" onClick="{{ toggleMore }}" aria-expanded="{{ moreOpen }}">
+<svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+Menu</button>
 </sc-if>
 </header>
+
+<sc-if value="{{ moreOpen }}" hint-placeholder-val="{{ false }}">
+<nav class="tw-more rs cream tw-pop" aria-label="Café menu">
+<sc-for list="{{ moreItems }}" as="mi" hint-placeholder-count="8"><button class="tw-more-item" onClick="{{ mi.go }}"><span class="tw-more-name">{{ mi.label }}</span><span class="tw-more-sub">{{ mi.sub }}</span></button></sc-for>
+</nav>
+</sc-if>
 
 <sc-if value="{{ inCafe }}" hint-placeholder-val="{{ false }}">
 <div class="tw-bottom">
@@ -255,11 +261,6 @@ Step back · Room view</button>
 <button class="rb rs mint tilt-r" onClick="{{ backToSeat }}">Back to my seat</button>
 </sc-if>
 <sc-if value="{{ seated }}" hint-placeholder-val="{{ false }}">
-<button class="rb rs mint tilt-r" onClick="{{ toggleMenu }}" aria-expanded="{{ menuOpen }}">
-<svg class="tw-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 L14.2 9.8 L22 12 L14.2 14.2 L12 22 L9.8 14.2 L2 12 L9.8 9.8 Z" fill="currentColor"></path></svg>
-Today's special</button>
-<button class="rb rs caramel tilt-l" onClick="{{ toggleStatus }}" aria-expanded="{{ statusOpen }}">{{ statusBtn }}</button>
-<button class="rb rs cream tilt-r" onClick="{{ toggleCats }}" aria-expanded="{{ catsOpen }}">{{ catsBtn }}</button>
 <div class="tw-chat rs cream">
 <label class="tw-sr" for="tw-chat-in">Message your table</label>
 <input id="tw-chat-in" class="tw-chat-input" value="{{ chat }}" onChange="{{ onChat }}" onKeyDown="{{ onChatKey }}" placeholder="{{ chatPh }}" maxLength="120" autoComplete="off">
@@ -965,8 +966,8 @@ function buildMain(){const R=mkRoom('main','Main café',480,270),W=480,H=270;con
  [54,72,90].forEach((x,i)=>addSeat(R,{id:'bar-'+(i+1),zone:'bar',x,y:126,base:140,view:'back',under:[[pcStool(),x,140]],spot:[x,103],tb:120}));
  addSeat(R,{id:'hearth-1',zone:'hearth',x:144,y:120,base:132,view:'side',flip:false,under:[[A1.under,143,132]],over:[[A1.over,143,132]],spot:[160,127],tb:140});
  addSeat(R,{id:'hearth-2',zone:'hearth',x:232,y:120,base:132,view:'side',flip:true,under:[[A2.under,233,132]],over:[[A2.over,233,132]],spot:[216,127],tb:140});
- addSeat(R,{id:'win-1',zone:'window',x:299,y:111,base:125,view:'side',flip:false,under:[[BL,298,125]],spot:[311,107],tb:127});
- addSeat(R,{id:'win-2',zone:'window',x:339,y:111,base:125,view:'side',flip:true,under:[[BR,340,125]],spot:[327,107],tb:127});
+ addSeat(R,{id:'win-1',zone:'window',x:296,y:111,base:125,view:'side',flip:false,under:[[BL,295,125]],spot:[311,107],tb:127});
+ addSeat(R,{id:'win-2',zone:'window',x:342,y:111,base:125,view:'side',flip:true,under:[[BR,343,125]],spot:[327,107],tb:127});
  addSeat(R,{id:'sofa-1',zone:'sofa',x:416,y:113,base:126,view:'front',under:[[pcSofaHalf('L',SU),413,126]],spot:[418,141],tb:150});
  addSeat(R,{id:'sofa-2',zone:'sofa',x:447,y:113,base:126,view:'front',under:[[pcSofaHalf('R',SU),447,126]],spot:[448,141],tb:150});
  addSeat(R,{id:'com-1',zone:'communal',x:180,y:168,base:178,view:'front',under:[[CF,180,178]],spot:[180,184],tb:204});
@@ -1193,7 +1194,7 @@ class Engine{
   else if(t==='books')this.host.openLibrary();else if(t==='stairs')this.host.goRoom(this.R.id==='loft'?'main':'loft');else if(t==='radio')this.host.toggleMixer(true);else if(t==='door')this.host.toggleRooms(true);else if(t==='item')this.sip();
   else if(t==='cat'){this.say(h.id,pick(PEOPLE[h.id].lines));const cat=this.order.find(o=>o.who===h.id);if(cat&&cat.poke)cat.poke(performance.now());this.host.toggleCats(true);}}
  adoptCat(id){const now=performance.now(),M=this.rooms.main;if(!M)return;M.statics.forEach(o=>{if(!o.cat)return;if(o.who===id){if(!o.buddy)o.adopt(now);}else if(o.buddy)o.release(now);});this.buddy=id;if(id)this.say(id,pick(['mrrp!','*trots over happily*','prrrr~']));}
- fitZ(){const R=this.R;return Math.min(this.sw/R.W,this.sh/R.H);}
+ fitZ(){const R=this.R,f=Math.min(this.sw/R.W,this.sh/R.H);/* portrait phones: fill ~60% of the height and let the player drag sideways */return this.sh>this.sw*1.2?Math.max(f,Math.min(this.sh*.6/R.H,this.sw*2.4/R.W)):f;}
  snap(z){const d=z*this.dpr/2;if(d<2.6)return z;const r=Math.round(d);return (Math.abs(r-d)<=d*.07?r:Math.floor(d))*2/this.dpr;}
  focusPt(){const s=this.R.seatMap[this.focus];if(!s)return [this.R.W/2,this.R.H/2];return [(s.x+s.spot[0])/2,(s.y-8+s.spot[1])/2];}
  offs(){const z=this.cam.z,d=this.dpr;return [Math.round((this.sw/2-this.cam.x*z)*d)/d,Math.round((this.sh/2-this.cam.y*z)*d)/d];}
@@ -1336,7 +1337,7 @@ class Component extends DCLogic{
  constructor(props){super(props);
   this.state={phase:'ticket',nick:'',species:'human',fur:'#E8A05A',pattern:'solid',body:'female',skin:'#F6CFAE',eyes:'#6B3F2A',hairStyle:'long',hairColor:'#5A3A28',top:'sweater',outfit:'#DF6B52',bottom:'pants',bottomColor:'#4A3448',extras:[],face:'dots',tab:'look',mood:'open',
    roomId:'main',roomCode:'',codes:{},seated:false,focused:false,focusMine:false,ver:0,menuOpen:false,mixerOpen:false,roomsOpen:false,logOpen:false,
-   chat:'',log:[],radioOn:false,levels:{rain:60,fire:35,murmur:25,music:45},weather:'rain',weatherOpen:false,autoWeather:true,status:'none',statusOpen:false,catsOpen:false,buddy:null,libOpen:false,book:null,page:0,bookPos:{},joinCode:'',joinMsg:'',copied:false,fading:false,lastItem:null};
+   chat:'',log:[],moreOpen:false,radioOn:false,levels:{rain:60,fire:35,murmur:25,music:45},weather:'rain',weatherOpen:false,autoWeather:true,status:'none',statusOpen:false,catsOpen:false,buddy:null,libOpen:false,book:null,page:0,bookPos:{},joinCode:'',joinMsg:'',copied:false,fading:false,lastItem:null};
   this.ticketNo=String(100+Math.floor(Math.random()*900));this.timers=[];
   this.eng=(typeof document!=='undefined')?new Engine(this):null;this.audio=makeAudio();
   this.setRoot=(el)=>{if(el&&el!==this.root){this.root=el;if(this.eng)this.eng.attachRoot(el);}};
@@ -1381,7 +1382,8 @@ class Component extends DCLogic{
  toggleWeather(force){const v=force===true?true:!this.state.weatherOpen;this.setState({catsOpen:false,weatherOpen:v,menuOpen:false,mixerOpen:false,roomsOpen:false,statusOpen:false});}
  setWeather(w,auto){if(w===this.state.weather)return;this.nextWx=Date.now()+this.wxGap();this.eng.setWeather(w);this.setState({weather:w});this.setLevel('rain',w==='rain'?60:0);const n=WEATHERS.find(x=>x.v===w);this.log('',(auto?'The weather shifted outside: ':'The sky outside turned ')+n.label.toLowerCase()+'.','sys');if(this.eng.R.id==='main'){const L=WX_LINES[w]&&WX_LINES[w].length?WX_LINES[w]:['oh, the rain is back'];this.later(()=>this.eng.say('mochi',pick(L)),900);}}
  toggleLog(){this.setState({logOpen:!this.state.logOpen});}
- escape(){const S=this.state;if(S.libOpen){this.closeLibrary();return;}if(S.menuOpen||S.mixerOpen||S.roomsOpen||S.weatherOpen||S.statusOpen){this.setState({menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false});return;}if(this.eng.focus)this.stepBack();}
+ toggleMore(){this.setState({moreOpen:!this.state.moreOpen,catsOpen:false,menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false,logOpen:false});}
+ escape(){const S=this.state;if(S.libOpen){this.closeLibrary();return;}if(S.moreOpen){this.setState({moreOpen:false});return;}if(S.menuOpen||S.mixerOpen||S.roomsOpen||S.weatherOpen||S.statusOpen){this.setState({menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false});return;}if(this.eng.focus)this.stepBack();}
  order(type){const e=this.eng;if(!e.me||!e.me.seat)return;e.placeItem(type);this.setState({menuOpen:false,lastItem:type});const n=ITEMS[type].name.toLowerCase();this.log('','Ordered: '+n+'.','sys');
   if(e.R.id==='main')this.later(()=>{const l=pick(['one '+n+', enjoy!','careful, it is warm~','good choice. that one is my favorite']);e.say('juni',l);this.log('Juni',l,'them');},900);}
  sendChat(){const S=this.state,text=(S.chat||'').trim(),e=this.eng;if(!text||!e.me||!e.me.seat)return;e.say('me',text);this.log(this.myName||'You',text,'me');this.setState({chat:''});
@@ -1460,7 +1462,18 @@ class Component extends DCLogic{
    catsOpen:S.catsOpen,toggleCats:()=>this.toggleCats(),catsBtn:S.buddy?(CAFE_CATS[S.buddy].name+' is with you'):'Choose a café cat',
    cats:Object.keys(CAFE_CATS).map(k=>({name:CAFE_CATS[k].name,desc:CAFE_CATS[k].desc,tag:S.buddy===k?'With you · let go':'Choose',ref:this._catIcons[k],cls:'tw-item'+(S.buddy===k?' on':''),pick:()=>this.pickCat(k)})),
    statuses:STATUSES.map(x=>({label:x.label,on:x.v===S.status,cls:'tw-chip'+(x.v===S.status?' on':''),pick:()=>this.setStatus(x.v)})),
-   enter:()=>this.enter(),fading:S.fading
+   enter:()=>this.enter(),fading:S.fading,
+   moreOpen:S.moreOpen,toggleMore:()=>this.toggleMore(),
+   moreItems:(()=>{const go=fn=>()=>{this.setState({moreOpen:false});fn();};const it=[
+    {label:'Radio',sub:S.radioOn?'on air':'off',go:go(()=>this.toggleMixer(true))},
+    {label:'Weather',sub:WEATHERS.find(x=>x.v===S.weather).label.toLowerCase(),go:go(()=>this.toggleWeather(true))},
+    {label:'Diner pad',sub:S.log.length+' notes',go:go(()=>this.setState({logOpen:true}))},
+    {label:'Rooms',sub:(R?R.name:'Main café').toLowerCase(),go:go(()=>this.toggleRooms(true))},
+    {label:'Wardrobe',sub:'change your look',go:go(()=>this.setState({phase:'wardrobe',tab:'look'}))}];
+    if(S.seated)it.splice(0,0,{label:"Today's special",sub:'order to your table',go:go(()=>this.toggleMenu(true))},
+     {label:'Status',sub:statusLabel(S.status).toLowerCase(),go:go(()=>this.setState({statusOpen:true,catsOpen:false,menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false}))},
+     {label:'Café cat',sub:S.buddy?CAFE_CATS[S.buddy].name+' is with you':'choose one',go:go(()=>this.toggleCats(true))});
+    return it;})()
   };}
 }
 </script>
