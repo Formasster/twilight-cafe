@@ -1279,10 +1279,10 @@ class Engine{
 }
 
 /* ---------- audio: rain, fire, murmur, Rhodes jazz (all synthesized) ---------- */
-function makeAudio(){const A={ctx:null,ch:{},timer:0,on:false,levels:{rain:.6,fire:.35,murmur:.25,music:.45}};const GAIN={rain:.9,fire:1.1,murmur:.55,music:.85};
+function makeAudio(){const A={ctx:null,ch:{},timer:0,on:false,levels:{rain:.6,fire:.35,murmur:.25,music:.45}};const GAIN={rain:.9,fire:1.1,murmur:.55,music:2.6};
  A.start=function(levels){if(levels)A.levels=Object.assign({},levels);A.on=true;if(A.el&&A.song)A.el.play().catch(()=>{});
   if(A.ctx){if(A.ctx.state==='suspended')A.ctx.resume();A.master.gain.setTargetAtTime(.9,A.ctx.currentTime,.2);return;}
-  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ctx=new AC();A.ctx=ctx;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(_){}const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ctx=new AC();A.ctx=ctx;
   const master=ctx.createGain();master.gain.value=0;master.gain.setTargetAtTime(.9,ctx.currentTime,.3);const comp=ctx.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=3;master.connect(comp);comp.connect(ctx.destination);A.master=master;
   const sr=ctx.sampleRate,len=sr*4,mkb=(fill)=>{const b=ctx.createBuffer(1,len,sr);fill(b.getChannelData(0));return b;};
   const white=mkb(d=>{for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;});
@@ -1354,6 +1354,7 @@ function makeAudio(){const A={ctx:null,ch:{},timer:0,on:false,levels:{rain:.6,fi
  A.playFile=function(file){if(!A.ctx)return Promise.resolve(false);if(!A.el){A.el=new Audio();A.el.loop=true;A.ctx.createMediaElementSource(A.el).connect(A.ch.music);}
   if(A.url)URL.revokeObjectURL(A.url);A.url=URL.createObjectURL(file);A.el.src=A.url;A.song=true;return A.el.play().then(()=>true,()=>{A.stopFile();return false;});};
  A.stopFile=function(){A.song=false;if(A.el){A.el.pause();A.el.removeAttribute('src');A.el.load();}if(A.url){URL.revokeObjectURL(A.url);A.url=null;}};
+ A.wake=function(){if(A.on&&A.ctx&&A.ctx.state!=='running')A.ctx.resume().catch(()=>{});};
  A.off=function(){A.on=false;if(A.el&&A.song)A.el.pause();if(!A.ctx)return;A.master.gain.setTargetAtTime(0,A.ctx.currentTime,.12);const c=A.ctx;setTimeout(()=>{if(!A.on&&c.state==='running')c.suspend();},500);};
  A.stop=function(){A.stopFile();clearInterval(A.timer);if(A.ctx)try{A.ctx.close();}catch(_){}A.ctx=null;};return A;}
 
@@ -1413,7 +1414,7 @@ class Component extends DCLogic{
  constructor(props){super(props);
   this.state={phase:'ticket',nick:'',species:'human',fur:'#E8A05A',pattern:'solid',body:'female',skin:'#F6CFAE',eyes:'#6B3F2A',hairStyle:'long',hairColor:'#5A3A28',top:'sweater',outfit:'#DF6B52',bottom:'pants',bottomColor:'#4A3448',extras:[],face:'dots',tab:'look',mood:'open',
    roomId:'main',roomCode:'',codes:{},seated:false,focused:false,focusMine:false,ver:0,menuOpen:false,mixerOpen:false,roomsOpen:false,logOpen:false,
-   chat:'',log:[],moreOpen:false,radioOn:false,levels:{rain:60,fire:35,murmur:25,music:45},weather:'rain',weatherOpen:false,song:null,station:0,autoWeather:true,status:'none',statusOpen:false,catsOpen:false,buddy:null,libOpen:false,book:null,page:0,bookPos:{},joinCode:'',joinMsg:'',copied:false,fading:false,lastItem:null};
+   chat:'',log:[],moreOpen:false,radioOn:false,levels:{rain:40,fire:30,murmur:20,music:70},weather:'rain',weatherOpen:false,song:null,station:0,autoWeather:true,status:'none',statusOpen:false,catsOpen:false,buddy:null,libOpen:false,book:null,page:0,bookPos:{},joinCode:'',joinMsg:'',copied:false,fading:false,lastItem:null};
   this.ticketNo=String(100+Math.floor(Math.random()*900));try{const q=(new URLSearchParams(location.search).get('code')||'').toUpperCase();if(/^(VRD|BTH)-[A-Z0-9]{4,6}$/.test(q))this.inviteCode=q;}catch(_){}this.timers=[];
   this.eng=(typeof document!=='undefined')?new Engine(this):null;this.audio=makeAudio();this.net=makeNet(this);this.online=1;
   this.setRoot=(el)=>{if(el&&el!==this.root){this.root=el;if(this.eng)this.eng.attachRoot(el);}};
@@ -1421,7 +1422,7 @@ class Component extends DCLogic{
   this.setLogBox=(el)=>{this.logBox=el;};
   this.previewRef=(el)=>{if(el)drawPreview(el,this.cfg());};
   this._catIcons={};Object.keys(CAFE_CATS).forEach(k=>{this._catIcons[k]=(el)=>{if(el)drawCatIcon(el,k);};});this._icons={};Object.keys(ITEMS).forEach(k=>{this._icons[k]=(el)=>{if(el)drawIcon(el,k);};});}
- componentDidMount(){if(this.eng)this.eng.start();this.nextWx=Date.now()+this.wxGap();this.wxTimer=setInterval(()=>this.autoWx(),15000);}
+ componentDidMount(){this._wake=()=>this.audio.wake();window.addEventListener('pointerdown',this._wake);window.addEventListener('keydown',this._wake);if(this.eng)this.eng.start();this.nextWx=Date.now()+this.wxGap();this.wxTimer=setInterval(()=>this.autoWx(),15000);}
  wxGap(){return (240+Math.random()*300)*1000;}
  autoWx(){const S=this.state;if(!S.autoWeather||S.phase!=='cafe'||Date.now()<this.nextWx)return;const pool=['rain','rain','rain','cloudy','cloudy','cloudy','sunny','sunny','snow'].filter(w=>w!==S.weather);this.setWeather(pick(pool),true);}
  setStatus(v){const e=this.eng;e.setStatus(v);this.setState({status:v,statusOpen:false});this.later(()=>this.net.track(),0);this.log('','Status: '+statusLabel(v).toLowerCase()+'.','sys');if(e.me&&e.me.seat){e.say('me',STATUS_SAY[v]);if(v==='tea'&&!e.me.item)e.placeItem('chai');}}
@@ -1434,7 +1435,7 @@ class Component extends DCLogic{
  turnPage(d){const S=this.state,b=LIB.find(x=>x.id===S.book);if(!b)return;const n=bookPages(b).length,pg=Math.max(0,Math.min(n-1,S.page+d));if(pg!==S.page)this.setState({page:pg});}
  toggleStatus(){const v=!this.state.statusOpen;this.setState({catsOpen:false,statusOpen:v,menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false});}
  componentDidUpdate(){if(this.logBox)this.logBox.scrollTop=this.logBox.scrollHeight;if(this.state.phase!=='cafe'){const el=this.root&&this.root.querySelector('.tw-preview');if(el)drawPreview(el,this.cfg());}}
- componentWillUnmount(){this.net.leave();clearInterval(this.wxTimer);if(this.eng)this.eng.stop();this.audio.stop();this.timers.forEach(clearTimeout);this.endKnob();}
+ componentWillUnmount(){window.removeEventListener('pointerdown',this._wake);window.removeEventListener('keydown',this._wake);this.net.leave();clearInterval(this.wxTimer);if(this.eng)this.eng.stop();this.audio.stop();this.timers.forEach(clearTimeout);this.endKnob();}
  netMe(){const S=this.state,e=this.eng,m=e&&e.me;return {id:this.net.id,name:this.myName||'Guest',cfg:this.cfg(),mood:S.mood,status:S.status,item:m&&m.item,seat:m&&m.seat?m.seat.id:null};}
  netSync(state){const R=this.eng.R,list=[];for(const k in state){if(k===this.net.id)continue;const metas=state[k];if(metas&&metas.length)list.push(cleanGuest(Object.assign({},metas[metas.length-1],{id:k}),R.seatMap));}
   const before=new Set(Object.keys(PEOPLE).filter(k=>k.startsWith('n_')));this.eng.setRemotes(list);this.online=list.length+1;
@@ -1464,7 +1465,7 @@ class Component extends DCLogic{
  toggleMixer(force){const v=force===true?true:!this.state.mixerOpen;this.setState({catsOpen:false,mixerOpen:v,menuOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false});}
  toggleRooms(force){const v=force===true?true:!this.state.roomsOpen;this.setState({catsOpen:false,roomsOpen:v,menuOpen:false,mixerOpen:false,weatherOpen:false,statusOpen:false,joinMsg:''});}
  toggleWeather(force){const v=force===true?true:!this.state.weatherOpen;this.setState({catsOpen:false,weatherOpen:v,menuOpen:false,mixerOpen:false,roomsOpen:false,statusOpen:false});}
- setWeather(w,auto){if(w===this.state.weather)return;this.nextWx=Date.now()+this.wxGap();this.eng.setWeather(w);this.setState({weather:w});this.setLevel('rain',w==='rain'?60:0);const n=WEATHERS.find(x=>x.v===w);this.log('',(auto?'The weather shifted outside: ':'The sky outside turned ')+n.label.toLowerCase()+'.','sys');if(this.eng.R.id==='main'){const L=WX_LINES[w]&&WX_LINES[w].length?WX_LINES[w]:['oh, the rain is back'];this.later(()=>this.eng.say('mochi',pick(L)),900);}}
+ setWeather(w,auto){if(w===this.state.weather)return;this.nextWx=Date.now()+this.wxGap();this.eng.setWeather(w);this.setState({weather:w});this.setLevel('rain',w==='rain'?40:0);const n=WEATHERS.find(x=>x.v===w);this.log('',(auto?'The weather shifted outside: ':'The sky outside turned ')+n.label.toLowerCase()+'.','sys');if(this.eng.R.id==='main'){const L=WX_LINES[w]&&WX_LINES[w].length?WX_LINES[w]:['oh, the rain is back'];this.later(()=>this.eng.say('mochi',pick(L)),900);}}
  toggleLog(){this.setState({logOpen:!this.state.logOpen});}
  toggleMore(){this.setState({moreOpen:!this.state.moreOpen,catsOpen:false,menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false,logOpen:false});}
  escape(){const S=this.state;if(S.libOpen){this.closeLibrary();return;}if(S.moreOpen){this.setState({moreOpen:false});return;}if(S.menuOpen||S.mixerOpen||S.roomsOpen||S.weatherOpen||S.statusOpen){this.setState({menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false});return;}if(this.eng.focus)this.stepBack();}
@@ -1477,7 +1478,7 @@ class Component extends DCLogic{
   const go=()=>this.audio.playFile(f).then(ok=>{if(ok){this.setState({song:f.name.replace(/\.[^.]+$/,'').slice(0,40)});this.log('','Now playing your song: '+f.name.replace(/\.[^.]+$/,'').slice(0,40)+'.','sys');}else this.log('','The radio could not play that file.','sys');});
   if(!this.state.radioOn)this.togglePower();go();}
  stopSong(){this.audio.stopFile();this.setState({song:null});}
- pickStation(i){if(this.state.song)this.stopSong();this.audio.setStation(i);this.setState({station:i});if(!this.state.radioOn)this.togglePower();}
+ pickStation(i){this.audio.wake();if(this.state.song)this.stopSong();this.audio.setStation(i);this.setState({station:i});if(!this.state.radioOn)this.togglePower();}
  togglePower(){if(this.state.radioOn){this.audio.off();this.setState({radioOn:false});}else{const L=this.state.levels,l={};for(const k in L)l[k]=L[k]/100;this.audio.start(l);this.setState({radioOn:true});}}
  setLevel(k,v){v=Math.max(0,Math.min(100,Math.round(v)));this.setState(s=>({levels:Object.assign({},s.levels,{[k]:v})}));this.audio.set(k,v/100);if(k==='rain'&&this.eng)this.eng.rainAmt=.2+.8*v/100;}
  grabKnob(k,e){const pt=e.touches?e.touches[0]:e;this.knob={k,y:pt.clientY,x:pt.clientX,v:this.state.levels[k]};if(e.preventDefault)e.preventDefault();
