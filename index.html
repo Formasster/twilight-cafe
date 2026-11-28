@@ -1148,7 +1148,7 @@ class Engine{
  person(id){return id==='me'?this.me:PEOPLE[id];}
  setRemotes(list){for(const k in this.rooms)this.rooms[k].seats.forEach(s=>{if(s.occ&&s.occ.startsWith('n_'))s.occ=null;});
   for(const k in PEOPLE)if(k.startsWith('n_'))delete PEOPLE[k];
-  for(const r of list){const id='n_'+r.id;PEOPLE[id]=Object.assign({id,lines:['hi!']},r);let s=r.seat&&this.R.seatMap[r.seat];if(s&&s.occ)s=this.R.seats.find(q=>q.zone===s.zone&&!q.occ);if(s)s.occ=id;}
+  for(const r of list){const id='n_'+r.id;PEOPLE[id]=Object.assign({lines:['hi!']},r,{id});/* id last: bubbles and tags look the guest up by its n_ id */let s=r.seat&&this.R.seatMap[r.seat];if(s&&s.occ)s=this.R.seats.find(q=>q.zone===s.zone&&!q.occ);if(s)s.occ=id;}
   this.buildDyn();}
  buildDyn(){const R=this.R,objs=R.statics.slice();
   for(const s of R.seats){objs.push(...s.objs);if(!s.occ)continue;const isMe=s.occ==='me',who=isMe?this.me:PEOPLE[s.occ];if(!who)continue;
