@@ -39,6 +39,10 @@ a{color:#DF6B52}a:hover{color:#F3ECD0}
 .tw-more-item:hover,.tw-more-item:focus-visible{background:rgba(223,107,82,.18);outline:none}
 .tw-more-name{white-space:nowrap;font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .tw-more-sub{font-size:12px;color:#5E544B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tw-feed{align-self:stretch;max-width:520px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:4px;pointer-events:none}
+.tw-feed-line{align-self:flex-start;max-width:100%;box-sizing:border-box;background:rgba(243,236,208,.92);color:#241B17;border:2px solid #241B17;border-radius:10px 14px 12px 4px;padding:3px 10px;font-size:14px;line-height:1.3;overflow-wrap:anywhere;box-shadow:3px 4px 0 rgba(0,0,0,.35)}
+.tw-feed-line.me{align-self:flex-end;background:rgba(167,211,197,.95);border-radius:14px 10px 4px 12px}
+.tw-feed-who{font-weight:700;margin-right:6px}
 .tw-count{font-size:11px;background:#241B17;color:#F3ECD0;border-radius:8px 12px 8px 10px;padding:1px 6px}
 .tw-bottom{position:absolute;left:20px;right:20px;bottom:20px;display:flex;flex-direction:column;align-items:center;gap:16px;pointer-events:none;z-index:4}
 .tw-bottom>*{pointer-events:auto}
@@ -245,6 +249,9 @@ Menu</button>
 <button class="{{ z.cls }}" onClick="{{ z.go }}" disabled="{{ z.full }}"><span class="tw-zone-name">{{ z.label }}</span><span class="tw-zone-free">{{ z.freeText }}</span></button>
 </sc-for>
 </nav>
+</sc-if>
+<sc-if value="{{ hasFeed }}" hint-placeholder-val="{{ false }}">
+<div class="tw-feed" aria-live="polite"><sc-for list="{{ feed }}" as="fl" hint-placeholder-count="3"><div class="{{ fl.cls }}"><span class="tw-feed-who">{{ fl.who }}</span>{{ fl.text }}</div></sc-for></div>
 </sc-if>
 <div class="tw-dock">
 <sc-if value="{{ focused }}" hint-placeholder-val="{{ false }}">
@@ -1141,7 +1148,7 @@ class Engine{
  person(id){return id==='me'?this.me:PEOPLE[id];}
  setRemotes(list){for(const k in this.rooms)this.rooms[k].seats.forEach(s=>{if(s.occ&&s.occ.startsWith('n_'))s.occ=null;});
   for(const k in PEOPLE)if(k.startsWith('n_'))delete PEOPLE[k];
-  for(const r of list){const id='n_'+r.id;PEOPLE[id]=Object.assign({id,lines:['hi!']},r);const s=r.seat&&this.R.seatMap[r.seat];if(s&&!s.occ)s.occ=id;}
+  for(const r of list){const id='n_'+r.id;PEOPLE[id]=Object.assign({id,lines:['hi!']},r);let s=r.seat&&this.R.seatMap[r.seat];if(s&&s.occ)s=this.R.seats.find(q=>q.zone===s.zone&&!q.occ);if(s)s.occ=id;}
   this.buildDyn();}
  buildDyn(){const R=this.R,objs=R.statics.slice();
   for(const s of R.seats){objs.push(...s.objs);if(!s.occ)continue;const isMe=s.occ==='me',who=isMe?this.me:PEOPLE[s.occ];if(!who)continue;
@@ -1506,6 +1513,7 @@ class Component extends DCLogic{
    cats:Object.keys(CAFE_CATS).map(k=>({name:CAFE_CATS[k].name,desc:CAFE_CATS[k].desc,tag:S.buddy===k?'With you · let go':'Choose',ref:this._catIcons[k],cls:'tw-item'+(S.buddy===k?' on':''),pick:()=>this.pickCat(k)})),
    statuses:STATUSES.map(x=>({label:x.label,on:x.v===S.status,cls:'tw-chip'+(x.v===S.status?' on':''),pick:()=>this.setStatus(x.v)})),
    enter:()=>this.enter(),fading:S.fading,
+   ...(()=>{const f=S.log.filter(m=>m.kind!=='sys').slice(-4);return {hasFeed:inCafe&&S.seated&&f.length>0,feed:f.map(m=>({who:m.who+':',text:m.text,cls:'tw-feed-line'+(m.kind==='me'?' me':'')}))};})(),
    moreOpen:S.moreOpen,toggleMore:()=>this.toggleMore(),
    moreItems:(()=>{const go=fn=>()=>{this.setState({moreOpen:false});fn();};const it=[
     {label:'Radio',sub:S.radioOn?'on air':'off',go:go(()=>this.toggleMixer(true))},
