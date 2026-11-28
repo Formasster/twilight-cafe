@@ -44,6 +44,10 @@ a{color:#DF6B52}a:hover{color:#F3ECD0}
 .tw-feed-line.me{align-self:flex-end;background:rgba(167,211,197,.95);border-radius:14px 10px 4px 12px}
 .tw-feed-who{font-weight:700;margin-right:6px}
 .tw-link{font-size:12px;word-break:break-all;-webkit-user-select:all;user-select:all;background:rgba(36,27,23,.08);border-radius:6px;padding:4px 6px}
+.tw-song{display:flex;align-items:center;gap:10px;margin:10px 0;flex-wrap:wrap}
+.tw-song-pick{min-height:40px;padding:6px 12px;font-size:12px}.tw-song-pick:focus-within{outline:2px solid #241B17;outline-offset:3px}
+.tw-song-name{flex:1;min-width:0;font-size:13px;font-weight:700;color:#241B17;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tw-song-stop{min-height:36px;padding:4px 12px;font-size:11px}
 .tw-count{font-size:11px;background:#241B17;color:#F3ECD0;border-radius:8px 12px 8px 10px;padding:1px 6px}
 .tw-bottom{position:absolute;left:20px;right:20px;bottom:20px;display:flex;flex-direction:column;align-items:center;gap:16px;pointer-events:none;z-index:4}
 .tw-bottom>*{pointer-events:auto}
@@ -304,6 +308,10 @@ Step back · Room view</button>
 <div class="tw-dial-scale" aria-hidden="true"><span class="tw-needle" style="left: {{ needle }}%"></span></div>
 <span class="tw-dial-note">{{ dialNote }}</span>
 </div>
+</div>
+<div class="tw-song">
+<label class="rb rs cream tw-song-pick"><svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg>Play my song<input class="tw-sr" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac,.opus" onChange="{{ onSong }}"></label>
+<sc-if value="{{ hasSong }}" hint-placeholder-val="{{ false }}"><span class="tw-song-name">{{ song }}</span><button class="rb rs coral tw-song-stop" onClick="{{ stopSong }}">Stop</button></sc-if>
 </div>
 <div class="tw-knobs">
 <sc-for list="{{ channels }}" as="ch" hint-placeholder-count="4">
@@ -1272,7 +1280,7 @@ class Engine{
 
 /* ---------- audio: rain, fire, murmur, Rhodes jazz (all synthesized) ---------- */
 function makeAudio(){const A={ctx:null,ch:{},timer:0,on:false,levels:{rain:.6,fire:.35,murmur:.25,music:.45}};const GAIN={rain:.9,fire:1.1,murmur:.55,music:.85};
- A.start=function(levels){if(levels)A.levels=Object.assign({},levels);A.on=true;
+ A.start=function(levels){if(levels)A.levels=Object.assign({},levels);A.on=true;if(A.el&&A.song)A.el.play().catch(()=>{});
   if(A.ctx){if(A.ctx.state==='suspended')A.ctx.resume();A.master.gain.setTargetAtTime(.9,A.ctx.currentTime,.2);return;}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ctx=new AC();A.ctx=ctx;
   const master=ctx.createGain();master.gain.value=0;master.gain.setTargetAtTime(.9,ctx.currentTime,.3);const comp=ctx.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=3;master.connect(comp);comp.connect(ctx.destination);A.master=master;
@@ -1313,7 +1321,7 @@ function makeAudio(){const A={ctx:null,ch:{},timer:0,on:false,levels:{rain:.6,fi
   while(A.nx.crk<ah){if(L.fire>.01){const t=A.nx.crk,n=Math.random()<.3?3:1;for(let i=0;i<n;i++)A.burst(t+i*.02,.004+Math.random()*.014,'highpass',1300+Math.random()*1800,.7,.18+Math.random()*.4,A.ch.fire);}A.nx.crk+=.04+Math.random()*.5;}
   while(A.nx.clink<ah){if(L.murmur>.01){const t=A.nx.clink,f=2300+Math.random()*900;A.tone(t,f,.6,.035,'sine',A.ch.murmur);A.tone(t+.01,f*1.51,.4,.02,'sine',A.ch.murmur);}A.nx.clink+=4+Math.random()*9;}
   const beat=60/76;while(A.nx.beat<ah){const t=A.nx.beat,i=A.bi,bar=Math.floor(i/4)%4,pos=i%4,ch=PROG[bar],out=A.mus;
-   if(L.music>.01){const sw=pos%2?beat*.08:0;
+   if(L.music>.01&&!A.song){const sw=pos%2?beat*.08:0;
     if(pos===0)ch.v.forEach((m,j)=>A.rhodes(t+j*.018,mtof(m),beat*3.6,.9,out));
     if(pos===2&&Math.random()<.6)ch.v.forEach((m,j)=>A.rhodes(t+beat*.66+j*.012,mtof(m),beat*1.2,.5,out));
     const walk=[ch.b,ch.b+7,ch.b+12,PROG[(bar+1)%4].b+(Math.random()<.5?1:-1)][pos];A.tone(t+sw,mtof(walk),beat*.9,.16,'triangle',out,.01);
@@ -1325,8 +1333,11 @@ function makeAudio(){const A={ctx:null,ch:{},timer:0,on:false,levels:{rain:.6,fi
    A.bi++;A.nx.beat+=beat;}};
  A.setAll=function(){if(!A.ctx)return;const t=A.ctx.currentTime;for(const k in A.ch)A.ch[k].gain.setTargetAtTime((A.levels[k]||0)*GAIN[k],t,.15);};
  A.set=function(k,v){A.levels[k]=v;A.setAll();};
- A.off=function(){A.on=false;if(!A.ctx)return;A.master.gain.setTargetAtTime(0,A.ctx.currentTime,.12);const c=A.ctx;setTimeout(()=>{if(!A.on&&c.state==='running')c.suspend();},500);};
- A.stop=function(){clearInterval(A.timer);if(A.ctx)try{A.ctx.close();}catch(_){}A.ctx=null;};return A;}
+ A.playFile=function(file){if(!A.ctx)return Promise.resolve(false);if(!A.el){A.el=new Audio();A.el.loop=true;A.ctx.createMediaElementSource(A.el).connect(A.ch.music);}
+  if(A.url)URL.revokeObjectURL(A.url);A.url=URL.createObjectURL(file);A.el.src=A.url;A.song=true;return A.el.play().then(()=>true,()=>{A.stopFile();return false;});};
+ A.stopFile=function(){A.song=false;if(A.el){A.el.pause();A.el.removeAttribute('src');A.el.load();}if(A.url){URL.revokeObjectURL(A.url);A.url=null;}};
+ A.off=function(){A.on=false;if(A.el&&A.song)A.el.pause();if(!A.ctx)return;A.master.gain.setTargetAtTime(0,A.ctx.currentTime,.12);const c=A.ctx;setTimeout(()=>{if(!A.on&&c.state==='running')c.suspend();},500);};
+ A.stop=function(){A.stopFile();clearInterval(A.timer);if(A.ctx)try{A.ctx.close();}catch(_){}A.ctx=null;};return A;}
 
 /* ---------- previews ---------- */
 function drawPreview(el,cfg){if(!el)return;const g=el.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,el.width,el.height);g.imageSmoothingEnabled=false;
@@ -1384,7 +1395,7 @@ class Component extends DCLogic{
  constructor(props){super(props);
   this.state={phase:'ticket',nick:'',species:'human',fur:'#E8A05A',pattern:'solid',body:'female',skin:'#F6CFAE',eyes:'#6B3F2A',hairStyle:'long',hairColor:'#5A3A28',top:'sweater',outfit:'#DF6B52',bottom:'pants',bottomColor:'#4A3448',extras:[],face:'dots',tab:'look',mood:'open',
    roomId:'main',roomCode:'',codes:{},seated:false,focused:false,focusMine:false,ver:0,menuOpen:false,mixerOpen:false,roomsOpen:false,logOpen:false,
-   chat:'',log:[],moreOpen:false,radioOn:false,levels:{rain:60,fire:35,murmur:25,music:45},weather:'rain',weatherOpen:false,autoWeather:true,status:'none',statusOpen:false,catsOpen:false,buddy:null,libOpen:false,book:null,page:0,bookPos:{},joinCode:'',joinMsg:'',copied:false,fading:false,lastItem:null};
+   chat:'',log:[],moreOpen:false,radioOn:false,levels:{rain:60,fire:35,murmur:25,music:45},weather:'rain',weatherOpen:false,song:null,autoWeather:true,status:'none',statusOpen:false,catsOpen:false,buddy:null,libOpen:false,book:null,page:0,bookPos:{},joinCode:'',joinMsg:'',copied:false,fading:false,lastItem:null};
   this.ticketNo=String(100+Math.floor(Math.random()*900));try{const q=(new URLSearchParams(location.search).get('code')||'').toUpperCase();if(/^(VRD|BTH)-[A-Z0-9]{4,6}$/.test(q))this.inviteCode=q;}catch(_){}this.timers=[];
   this.eng=(typeof document!=='undefined')?new Engine(this):null;this.audio=makeAudio();this.net=makeNet(this);this.online=1;
   this.setRoot=(el)=>{if(el&&el!==this.root){this.root=el;if(this.eng)this.eng.attachRoot(el);}};
@@ -1444,6 +1455,10 @@ class Component extends DCLogic{
  sendChat(){const S=this.state,text=censor((S.chat||'').trim()),e=this.eng;if(!text||!e.me||!e.me.seat)return;e.say('me',text);this.log(this.myName||'You',text,'me');this.setState({chat:''});this.net.say(text);
   if(e.R.id!=='main'||S.mood==='solo')return;const mz=e.me.seat.zone;const near=e.R.guests.filter(g=>e.R.seatMap[g.seat].zone===mz&&PEOPLE[g.p].mood!=='solo');
   let who=near.length?near[0].p:(Math.random()<.6?'mochi':'juni');if(!near.length&&Math.random()<.25)return;const r=replyFor(text);this.later(()=>{e.say(who,r);this.log(PEOPLE[who].name,r,'them');},1500+Math.random()*1300);}
+ pickSong(e){const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(!/^audio\//.test(f.type)&&!/\.(mp3|m4a|aac|wav|ogg|oga|flac|opus)$/i.test(f.name)){this.log('','That file is not a song the radio can play.','sys');return;}
+  const go=()=>this.audio.playFile(f).then(ok=>{if(ok){this.setState({song:f.name.replace(/\.[^.]+$/,'').slice(0,40)});this.log('','Now playing your song: '+f.name.replace(/\.[^.]+$/,'').slice(0,40)+'.','sys');}else this.log('','The radio could not play that file.','sys');});
+  if(!this.state.radioOn)this.togglePower();go();}
+ stopSong(){this.audio.stopFile();this.setState({song:null});}
  togglePower(){if(this.state.radioOn){this.audio.off();this.setState({radioOn:false});}else{const L=this.state.levels,l={};for(const k in L)l[k]=L[k]/100;this.audio.start(l);this.setState({radioOn:true});}}
  setLevel(k,v){v=Math.max(0,Math.min(100,Math.round(v)));this.setState(s=>({levels:Object.assign({},s.levels,{[k]:v})}));this.audio.set(k,v/100);if(k==='rain'&&this.eng)this.eng.rainAmt=.2+.8*v/100;}
  grabKnob(k,e){const pt=e.touches?e.touches[0]:e;this.knob={k,y:pt.clientY,x:pt.clientX,v:this.state.levels[k]};if(e.preventDefault)e.preventDefault();
@@ -1479,7 +1494,7 @@ class Component extends DCLogic{
  renderVals(){const S=this.state,E=this.eng,R=E?E.R:null;
   const opt=(arr,key,cls)=>arr.map(o=>({v:o.v,label:o.label,on:o.v===S[key],cls:cls+(o.v===S[key]?' on':''),pick:()=>this.setState({[key]:o.v})}));
   const zones=R?R.zones.map((z,i)=>{const seats=R.seats.filter(s=>s.zone===z.id),free=seats.filter(s=>!s.occ).length,mine=seats.some(s=>s.occ==='me');return {label:z.label,cls:'rb rs tw-zone '+(ZONE_FILL[z.id]||'cream')+(i%2?' tilt-r':' tilt-l'),full:free===0&&!mine,freeText:mine?'you are here':(free===0?'all taken':free+' of '+seats.length+' open'),go:()=>{if(mine)this.backToSeat();else this.sitZone(z.id);}};}):[];
-  const lv=S.levels,chDefs=[['rain','Rain on glass'],['fire','Fireplace'],['murmur','Café murmur'],['music','Rhodes & lo-fi']];
+  const lv=S.levels,chDefs=[['rain','Rain on glass'],['fire','Fireplace'],['murmur','Café murmur'],['music',S.song?'My song':'Rhodes & lo-fi']];
   const channels=chDefs.map(a=>({id:'tw-ch-'+a[0],label:a[1],val:lv[a[0]],pct:lv[a[0]]+'%',deg:Math.round(-135+lv[a[0]]*2.7),onChange:(e)=>this.setLevel(a[0],+e.target.value),grab:(e)=>this.grabKnob(a[0],e)}));
   const tot=lv.rain+lv.fire+lv.murmur+lv.music,inCafe=S.phase==='cafe';
   return {
@@ -1494,8 +1509,8 @@ class Component extends DCLogic{
    menuOpen:S.menuOpen,mixerOpen:S.mixerOpen,roomsOpen:S.roomsOpen,logOpen:S.logOpen,
    radioBtnCls:'rb rs tilt-l '+(S.radioOn?'coral':'mint'),logCount:String(S.log.length),logEmpty:S.log.length===0,padTable:'Table: '+(E&&E.me&&E.me.seat?this.zoneLabel(E.me.seat.zone):'not seated'),
    log:S.log.map(m=>({who:m.who?m.who+':':'·',text:m.text,time:m.time,cls:'tw-pad-line'+(m.kind==='me'?' tw-pad-me':m.kind==='sys'?' tw-pad-sys':'')})),
-   radioOn:S.radioOn,powerCls:'tw-power'+(S.radioOn?' on':''),powerLabel:S.radioOn?'On air':'Power',togglePower:()=>this.togglePower(),
-   needle:Math.round(6+tot/400*88),dialNote:S.radioOn?'now playing · '+({rain:'twilight rain',cloudy:'grey sky',sunny:'golden hour',snow:'first snow'})[S.weather]+' session':'press power to warm up the tubes',channels,
+   song:S.song,hasSong:!!S.song,onSong:(e)=>this.pickSong(e),stopSong:()=>this.stopSong(),radioOn:S.radioOn,powerCls:'tw-power'+(S.radioOn?' on':''),powerLabel:S.radioOn?'On air':'Power',togglePower:()=>this.togglePower(),
+   needle:Math.round(6+tot/400*88),dialNote:S.radioOn&&S.song?'now playing · '+S.song:S.radioOn?'now playing · '+({rain:'twilight rain',cloudy:'grey sky',sunny:'golden hour',snow:'first snow'})[S.weather]+' session':'press power to warm up the tubes',channels,
    menuItems:Object.keys(ITEMS).map(k=>({name:ITEMS[k].name,desc:ITEMS[k].desc,tag:ITEMS[k].tag,ref:this._icons[k],cls:'tw-item'+(S.lastItem===k?' on':''),pick:()=>this.order(k)})),
    roomList:ROOMS.map(r=>({name:r.name,desc:r.desc,badge:r.id===S.roomId?'you are here':r.badge,color:r.color,on:r.id===S.roomId,cls:'tw-room'+(r.id===S.roomId?' on':''),go:()=>this.goRoom(r.id)})),
    inPrivate:S.roomId!=='main'&&S.roomId!=='loft',roomCode:S.roomCode,copyLabel:S.copied?'Link copied':(typeof navigator!=='undefined'&&navigator.share?'Share link':'Copy link'),inviteLink:S.roomCode?this.inviteLink():'',copyCode:()=>this.copyCode(),
