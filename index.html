@@ -44,10 +44,9 @@ a{color:#DF6B52}a:hover{color:#F3ECD0}
 .tw-feed-line.me{align-self:flex-end;background:rgba(167,211,197,.95);border-radius:14px 10px 4px 12px}
 .tw-feed-who{font-weight:700;margin-right:6px}
 .tw-link{font-size:12px;word-break:break-all;-webkit-user-select:all;user-select:all;background:rgba(36,27,23,.08);border-radius:6px;padding:4px 6px}
-.tw-song{display:flex;align-items:center;gap:10px;margin:10px 0;flex-wrap:wrap}
-.tw-song-pick{min-height:40px;padding:6px 12px;font-size:12px}.tw-song-pick:focus-within{outline:2px solid #241B17;outline-offset:3px}
-.tw-song-name{flex:1;min-width:0;font-size:13px;font-weight:700;color:#241B17;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tw-song-stop{min-height:36px;padding:4px 12px;font-size:11px}
+.tw-stations{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0}
+.tw-chip.tw-st{min-height:28px;height:30px;box-sizing:border-box;line-height:1;font-size:12px;padding:2px 9px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-flex;align-items:center}
+.tw-chip.tw-st:focus-within{outline:2px solid #241B17;outline-offset:2px}
 .tw-count{font-size:11px;background:#241B17;color:#F3ECD0;border-radius:8px 12px 8px 10px;padding:1px 6px}
 .tw-bottom{position:absolute;left:20px;right:20px;bottom:20px;display:flex;flex-direction:column;align-items:center;gap:16px;pointer-events:none;z-index:4}
 .tw-bottom>*{pointer-events:auto}
@@ -309,9 +308,10 @@ Step back · Room view</button>
 <span class="tw-dial-note">{{ dialNote }}</span>
 </div>
 </div>
-<div class="tw-song">
-<label class="rb rs cream tw-song-pick"><svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg>Play my song<input class="tw-sr" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac,.opus" onChange="{{ onSong }}"></label>
-<sc-if value="{{ hasSong }}" hint-placeholder-val="{{ false }}"><span class="tw-song-name">{{ song }}</span><button class="rb rs coral tw-song-stop" onClick="{{ stopSong }}">Stop</button></sc-if>
+<div class="tw-stations" role="group" aria-label="Stations">
+<sc-for list="{{ stations }}" as="sn" hint-placeholder-count="4"><button class="{{ sn.cls }}" onClick="{{ sn.pick }}" aria-pressed="{{ sn.on }}">{{ sn.label }}</button></sc-for>
+<label class="{{ songChipCls }}"><input class="tw-sr" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac,.opus" onChange="{{ onSong }}">{{ songChipLabel }}</label>
+<sc-if value="{{ hasSong }}" hint-placeholder-val="{{ false }}"><button class="tw-chip tw-st" onClick="{{ stopSong }}" aria-label="Stop your song">✕</button></sc-if>
 </div>
 <div class="tw-knobs">
 <sc-for list="{{ channels }}" as="ch" hint-placeholder-count="4">
@@ -1305,10 +1305,23 @@ function makeAudio(){const A={ctx:null,ch:{},timer:0,on:false,levels:{rain:.6,fi
   const tine=ctx.createOscillator(),tg=ctx.createGain();tine.frequency.value=f*7.02;tg.gain.setValueAtTime(.006*vel,t);tg.gain.exponentialRampToValueAtTime(.0001,t+.25);tine.connect(tg);tg.connect(dest);
   car.start(t);mod.start(t);tine.start(t);car.stop(t+dur+.05);mod.stop(t+dur+.05);tine.stop(t+.3);};
  const mtof=m=>440*Math.pow(2,(m-69)/12);
- const PROG=[{v:[53,57,60,64],b:38},{v:[53,59,64,69],b:43},{v:[52,55,59,62],b:36},{v:[55,58,61,64],b:45}];
- /* melody: 8th-note steps per bar over Dm9 · G13 · Cmaj9 · A7b9; phrase A, phrase B, then a bar-set of plain comping */
- const _=0,MEL=[[[76,_,74,72,69,_,_,_],[71,_,72,74,76,_,74,_],[79,_,_,76,74,_,72,_],[79,_,76,_,73,_,70,_]],
-  [[69,72,76,_,77,_,76,74],[74,_,71,_,67,_,_,_],[72,_,76,79,83,_,79,_],[81,_,_,_,_,_,_,_]]];
+ const _=0;
+ /* stations: chords (voicing + bass root), two 4-bar melody phrases on an 8th-note grid (0 = rest), and the feel */
+ const STATIONS=[
+  {id:'lofi',label:'Twilight lo-fi',bpm:76,swing:.56,comp:'rhodes',bass:'walk',drums:'lofi',lead:'tri',
+   prog:[{v:[53,57,60,64],b:38},{v:[53,59,64,69],b:43},{v:[52,55,59,62],b:36},{v:[55,58,61,64],b:45}],
+   mel:[[[76,_,74,72,69,_,_,_],[71,_,72,74,76,_,74,_],[79,_,_,76,74,_,72,_],[79,_,76,_,73,_,70,_]],[[69,72,76,_,77,_,76,74],[74,_,71,_,67,_,_,_],[72,_,76,79,83,_,79,_],[81,_,_,_,_,_,_,_]]]},
+  {id:'jazz',label:'Late jazz',bpm:104,swing:.62,comp:'stabs',bass:'walk',drums:'brush',lead:'tri',
+   prog:[{v:[53,58,62,65],b:43},{v:[52,58,62,64],b:36},{v:[52,57,60,64],b:41},{v:[54,57,60,64],b:38}],
+   mel:[[[74,72,70,67,_,70,_,_],[72,_,70,69,67,_,64,_],[69,_,72,_,76,_,_,_],[78,_,_,74,72,_,69,_]],[[67,70,74,77,_,74,_,72],[70,_,67,_,64,_,_,_],[65,69,72,76,79,_,76,_],[78,_,_,_,_,_,_,_]]]},
+  {id:'box',label:'Music box',bpm:72,swing:.5,comp:'pad',bass:'root',drums:null,lead:'box',
+   prog:[{v:[60,64,67],b:36},{v:[57,60,64],b:45},{v:[57,60,65],b:41},{v:[55,59,62],b:43}],
+   mel:[[[79,_,76,_,72,_,76,_],[76,_,72,_,69,_,72,_],[77,_,72,_,69,_,72,_],[74,_,71,_,67,_,71,74]],[[72,74,76,79,84,_,_,_],[81,_,79,_,76,_,_,_],[77,_,76,_,74,_,72,_],[71,_,74,_,_,_,_,_]]]},
+  {id:'bossa',label:'Rainy bossa',bpm:118,swing:.5,comp:'bossa',bass:'bossa',drums:'bossa',lead:'tri',
+   prog:[{v:[55,60,64,67],b:45},{v:[54,57,60,64],b:38},{v:[54,59,62,66],b:43},{v:[55,59,64,67],b:36}],
+   mel:[[[76,_,74,76,_,72,_,_],[74,_,72,74,_,69,_,_],[71,_,74,_,78,_,76,_],[76,_,_,_,_,_,_,_]],[[72,74,76,79,_,76,_,74],[72,_,69,_,66,_,_,_],[67,71,74,78,_,79,_,_],[76,_,74,_,72,_,_,_]]]}];
+ A.stations=STATIONS;A.st=0;A.setStation=function(i){A.st=i;if(A.ctx&&A.nx){A.bi=0;A.nx.beat=A.ctx.currentTime+.15;}};
+ A.box=function(t,f,dest){A.tone(t,f,1.6,.06,'sine',dest,.004);A.tone(t,f*3,.5,.01,'sine',dest,.002);};
  A.lead=function(t,f,dur,dest){const ctx=A.ctx,o=ctx.createOscillator(),o2=ctx.createOscillator(),v=ctx.createOscillator(),vg=ctx.createGain(),g=ctx.createGain();
   o.type='triangle';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2;v.frequency.value=5;vg.gain.value=f*.006;v.connect(vg);vg.connect(o.frequency);vg.connect(o2.frequency);
   const g2=ctx.createGain();g2.gain.value=.25;o2.connect(g2);g2.connect(g);o.connect(g);
@@ -1320,16 +1333,21 @@ function makeAudio(){const A={ctx:null,ch:{},timer:0,on:false,levels:{rain:.6,fi
   while(A.nx.drop<ah){if(L.rain>.01){const t=A.nx.drop;A.burst(t,.02+Math.random()*.04,'bandpass',1800+Math.random()*3400,7,.05+Math.random()*.13,A.ch.rain);if(Math.random()<.08)A.tone(t,3000+Math.random()*2400,.09,.02,'sine',A.ch.rain);}A.nx.drop+=-Math.log(1-Math.random())*.07;}
   while(A.nx.crk<ah){if(L.fire>.01){const t=A.nx.crk,n=Math.random()<.3?3:1;for(let i=0;i<n;i++)A.burst(t+i*.02,.004+Math.random()*.014,'highpass',1300+Math.random()*1800,.7,.18+Math.random()*.4,A.ch.fire);}A.nx.crk+=.04+Math.random()*.5;}
   while(A.nx.clink<ah){if(L.murmur>.01){const t=A.nx.clink,f=2300+Math.random()*900;A.tone(t,f,.6,.035,'sine',A.ch.murmur);A.tone(t+.01,f*1.51,.4,.02,'sine',A.ch.murmur);}A.nx.clink+=4+Math.random()*9;}
-  const beat=60/76;while(A.nx.beat<ah){const t=A.nx.beat,i=A.bi,bar=Math.floor(i/4)%4,pos=i%4,ch=PROG[bar],out=A.mus;
+  const S=STATIONS[A.st]||STATIONS[0],P=S.prog,beat=60/S.bpm;while(A.nx.beat<ah){const t=A.nx.beat,i=A.bi,bar=Math.floor(i/4)%4,pos=i%4,ch=P[bar],out=A.mus,R=(m,dt,d,v)=>A.rhodes(t+dt,mtof(m),d,v,out),B=(dt,m,d,v)=>A.tone(t+dt,mtof(m),d,v,'triangle',out,.01);
    if(L.music>.01&&!A.song){const sw=pos%2?beat*.08:0;
-    if(pos===0)ch.v.forEach((m,j)=>A.rhodes(t+j*.018,mtof(m),beat*3.6,.9,out));
-    if(pos===2&&Math.random()<.6)ch.v.forEach((m,j)=>A.rhodes(t+beat*.66+j*.012,mtof(m),beat*1.2,.5,out));
-    const walk=[ch.b,ch.b+7,ch.b+12,PROG[(bar+1)%4].b+(Math.random()<.5?1:-1)][pos];A.tone(t+sw,mtof(walk),beat*.9,.16,'triangle',out,.01);
-    A.burst(t,beat*.8,'bandpass',2600,.6,.018,out);if(pos===1||pos===3){A.burst(t+sw,.12,'highpass',6000,.7,.03,out);A.tone(t+sw,5200,.35,.006,'sine',out);}
-    if(pos===0||(pos===2&&Math.random()<.5))A.kick(t,out);if(pos===1||pos===3)A.burst(t+sw,.16,'bandpass',1700,.9,.045,out);
-    const ph=MEL[Math.floor(i/16)%3];
-    if(ph){const row=ph[bar];for(let h=0;h<2;h++){const k=pos*2+h,m=row[k];if(!m)continue;let n=1;while(k+n<8&&!row[k+n])n++;A.lead(t+h*beat*.56,mtof(m),n*beat*.5*.92,out);}}
-    else if(Math.random()<.3){const m=ch.v[Math.floor(Math.random()*4)]+12;A.rhodes(t+beat*.5+sw,mtof(m),beat*1.4,.55,out);}}
+    if(S.comp==='pad'){if(pos===0)ch.v.forEach((m,j)=>A.tone(t+j*.03,mtof(m),beat*3.9,.022,'sine',out,.4));}
+    else if(S.comp==='bossa'){if(pos===0||pos===2)ch.v.forEach((m,j)=>R(m,(pos?beat*.5:0)+j*.01,beat*.9,.6));}
+    else if(S.comp==='stabs'){if(pos%2)ch.v.forEach((m,j)=>R(m,j*.01,beat*.7,.55));}
+    else{if(pos===0)ch.v.forEach((m,j)=>R(m,j*.018,beat*3.6,.9));if(pos===2&&Math.random()<.6)ch.v.forEach((m,j)=>R(m,beat*.66+j*.012,beat*1.2,.5));}
+    if(S.bass==='walk')B(sw,[ch.b,ch.b+7,ch.b+12,P[(bar+1)%4].b+(Math.random()<.5?1:-1)][pos],beat*.9,.16);
+    else if(S.bass==='root'){if(pos%2===0)A.tone(t,mtof(ch.b+12+(pos?7:0)),beat*1.8,.1,'sine',out,.02);}
+    else [()=>B(0,ch.b,beat*.9,.16),()=>B(beat*.5,ch.b+7,beat*.9,.14),()=>B(0,ch.b+7,beat*.9,.14),()=>B(beat*.5,ch.b,beat*.5,.14)][pos]();/* bossa: 1, and-of-2, 3, and-of-4 */
+    if(S.drums==='lofi'){A.burst(t,beat*.8,'bandpass',2600,.6,.018,out);if(pos%2){A.burst(t+sw,.12,'highpass',6000,.7,.03,out);A.tone(t+sw,5200,.35,.006,'sine',out);A.burst(t+sw,.16,'bandpass',1700,.9,.045,out);}if(pos===0||(pos===2&&Math.random()<.5))A.kick(t,out);}
+    else if(S.drums==='brush'){A.burst(t,beat*.9,'bandpass',4200,.5,.014,out);A.tone(t,5600,.5,.005,'sine',out);A.tone(t+beat*S.swing,5600,.25,.003,'sine',out);if(pos%2)A.burst(t,.1,'highpass',6500,.7,.03,out);}
+    else if(S.drums==='bossa'){A.burst(t,.04,'highpass',5000,.7,.02,out);A.burst(t+beat*.5,.04,'highpass',5000,.7,.012,out);if(pos%2===0)A.kick(t,out);const rim=[0,.5,-1,0][pos];if(rim>=0)A.burst(t+beat*rim,.03,'bandpass',1900,4,.07,out);}
+    const ph=S.mel[Math.floor(i/16)%3];
+    if(ph){const row=ph[bar];for(let h=0;h<2;h++){const k=pos*2+h,m=row[k];if(!m)continue;let n=1;while(k+n<8&&!row[k+n])n++;const tt=t+h*beat*S.swing;if(S.lead==='box')A.box(tt,mtof(m),out);else A.lead(tt,mtof(m),n*beat*.5*.92,out);}}
+    else if(Math.random()<.3){const m=ch.v[Math.floor(Math.random()*ch.v.length)]+12;if(S.lead==='box')A.box(t+beat*.5,mtof(m),out);else R(m,beat*.5+sw,beat*1.4,.55);}}
    A.bi++;A.nx.beat+=beat;}};
  A.setAll=function(){if(!A.ctx)return;const t=A.ctx.currentTime;for(const k in A.ch)A.ch[k].gain.setTargetAtTime((A.levels[k]||0)*GAIN[k],t,.15);};
  A.set=function(k,v){A.levels[k]=v;A.setAll();};
@@ -1395,7 +1413,7 @@ class Component extends DCLogic{
  constructor(props){super(props);
   this.state={phase:'ticket',nick:'',species:'human',fur:'#E8A05A',pattern:'solid',body:'female',skin:'#F6CFAE',eyes:'#6B3F2A',hairStyle:'long',hairColor:'#5A3A28',top:'sweater',outfit:'#DF6B52',bottom:'pants',bottomColor:'#4A3448',extras:[],face:'dots',tab:'look',mood:'open',
    roomId:'main',roomCode:'',codes:{},seated:false,focused:false,focusMine:false,ver:0,menuOpen:false,mixerOpen:false,roomsOpen:false,logOpen:false,
-   chat:'',log:[],moreOpen:false,radioOn:false,levels:{rain:60,fire:35,murmur:25,music:45},weather:'rain',weatherOpen:false,song:null,autoWeather:true,status:'none',statusOpen:false,catsOpen:false,buddy:null,libOpen:false,book:null,page:0,bookPos:{},joinCode:'',joinMsg:'',copied:false,fading:false,lastItem:null};
+   chat:'',log:[],moreOpen:false,radioOn:false,levels:{rain:60,fire:35,murmur:25,music:45},weather:'rain',weatherOpen:false,song:null,station:0,autoWeather:true,status:'none',statusOpen:false,catsOpen:false,buddy:null,libOpen:false,book:null,page:0,bookPos:{},joinCode:'',joinMsg:'',copied:false,fading:false,lastItem:null};
   this.ticketNo=String(100+Math.floor(Math.random()*900));try{const q=(new URLSearchParams(location.search).get('code')||'').toUpperCase();if(/^(VRD|BTH)-[A-Z0-9]{4,6}$/.test(q))this.inviteCode=q;}catch(_){}this.timers=[];
   this.eng=(typeof document!=='undefined')?new Engine(this):null;this.audio=makeAudio();this.net=makeNet(this);this.online=1;
   this.setRoot=(el)=>{if(el&&el!==this.root){this.root=el;if(this.eng)this.eng.attachRoot(el);}};
@@ -1459,6 +1477,7 @@ class Component extends DCLogic{
   const go=()=>this.audio.playFile(f).then(ok=>{if(ok){this.setState({song:f.name.replace(/\.[^.]+$/,'').slice(0,40)});this.log('','Now playing your song: '+f.name.replace(/\.[^.]+$/,'').slice(0,40)+'.','sys');}else this.log('','The radio could not play that file.','sys');});
   if(!this.state.radioOn)this.togglePower();go();}
  stopSong(){this.audio.stopFile();this.setState({song:null});}
+ pickStation(i){if(this.state.song)this.stopSong();this.audio.setStation(i);this.setState({station:i});if(!this.state.radioOn)this.togglePower();}
  togglePower(){if(this.state.radioOn){this.audio.off();this.setState({radioOn:false});}else{const L=this.state.levels,l={};for(const k in L)l[k]=L[k]/100;this.audio.start(l);this.setState({radioOn:true});}}
  setLevel(k,v){v=Math.max(0,Math.min(100,Math.round(v)));this.setState(s=>({levels:Object.assign({},s.levels,{[k]:v})}));this.audio.set(k,v/100);if(k==='rain'&&this.eng)this.eng.rainAmt=.2+.8*v/100;}
  grabKnob(k,e){const pt=e.touches?e.touches[0]:e;this.knob={k,y:pt.clientY,x:pt.clientX,v:this.state.levels[k]};if(e.preventDefault)e.preventDefault();
@@ -1494,9 +1513,9 @@ class Component extends DCLogic{
  renderVals(){const S=this.state,E=this.eng,R=E?E.R:null;
   const opt=(arr,key,cls)=>arr.map(o=>({v:o.v,label:o.label,on:o.v===S[key],cls:cls+(o.v===S[key]?' on':''),pick:()=>this.setState({[key]:o.v})}));
   const zones=R?R.zones.map((z,i)=>{const seats=R.seats.filter(s=>s.zone===z.id),free=seats.filter(s=>!s.occ).length,mine=seats.some(s=>s.occ==='me');return {label:z.label,cls:'rb rs tw-zone '+(ZONE_FILL[z.id]||'cream')+(i%2?' tilt-r':' tilt-l'),full:free===0&&!mine,freeText:mine?'you are here':(free===0?'all taken':free+' of '+seats.length+' open'),go:()=>{if(mine)this.backToSeat();else this.sitZone(z.id);}};}):[];
-  const lv=S.levels,chDefs=[['rain','Rain on glass'],['fire','Fireplace'],['murmur','Café murmur'],['music',S.song?'My song':'Rhodes & lo-fi']];
+  const lv=S.levels,chDefs=[['rain','Rain on glass'],['fire','Fireplace'],['murmur','Café murmur'],['music',S.song?'Your song':'Music']];
   const channels=chDefs.map(a=>({id:'tw-ch-'+a[0],label:a[1],val:lv[a[0]],pct:lv[a[0]]+'%',deg:Math.round(-135+lv[a[0]]*2.7),onChange:(e)=>this.setLevel(a[0],+e.target.value),grab:(e)=>this.grabKnob(a[0],e)}));
-  const tot=lv.rain+lv.fire+lv.murmur+lv.music,inCafe=S.phase==='cafe';
+  const inCafe=S.phase==='cafe';
   return {
    setRoot:this.setRoot,setCanvas:this.setCanvas,setLogBox:this.setLogBox,previewRef:this.previewRef,
    inCafe,showTicket:S.phase!=='cafe',roomLabel:(R?R.name:'Main café')+(S.roomCode?' · '+S.roomCode:' · twilight coffee house')+(this.online>1?' · '+this.online+' here':''),
@@ -1509,8 +1528,10 @@ class Component extends DCLogic{
    menuOpen:S.menuOpen,mixerOpen:S.mixerOpen,roomsOpen:S.roomsOpen,logOpen:S.logOpen,
    radioBtnCls:'rb rs tilt-l '+(S.radioOn?'coral':'mint'),logCount:String(S.log.length),logEmpty:S.log.length===0,padTable:'Table: '+(E&&E.me&&E.me.seat?this.zoneLabel(E.me.seat.zone):'not seated'),
    log:S.log.map(m=>({who:m.who?m.who+':':'·',text:m.text,time:m.time,cls:'tw-pad-line'+(m.kind==='me'?' tw-pad-me':m.kind==='sys'?' tw-pad-sys':'')})),
-   song:S.song,hasSong:!!S.song,onSong:(e)=>this.pickSong(e),stopSong:()=>this.stopSong(),radioOn:S.radioOn,powerCls:'tw-power'+(S.radioOn?' on':''),powerLabel:S.radioOn?'On air':'Power',togglePower:()=>this.togglePower(),
-   needle:Math.round(6+tot/400*88),dialNote:S.radioOn&&S.song?'now playing · '+S.song:S.radioOn?'now playing · '+({rain:'twilight rain',cloudy:'grey sky',sunny:'golden hour',snow:'first snow'})[S.weather]+' session':'press power to warm up the tubes',channels,
+   song:S.song,hasSong:!!S.song,onSong:(e)=>this.pickSong(e),stopSong:()=>this.stopSong(),
+   stations:this.audio.stations.map((x,i)=>({label:x.label,on:!S.song&&S.station===i,cls:'tw-chip tw-st'+(!S.song&&S.station===i?' on':''),pick:()=>this.pickStation(i)})),
+   songChipCls:'tw-chip tw-st'+(S.song?' on':''),songChipLabel:S.song?'♪ '+S.song:'+ Your song',radioOn:S.radioOn,powerCls:'tw-power'+(S.radioOn?' on':''),powerLabel:S.radioOn?'On air':'Power',togglePower:()=>this.togglePower(),
+   needle:S.song?92:12+S.station*24,dialNote:S.radioOn?'now playing · '+(S.song||this.audio.stations[S.station].label.toLowerCase()):'press power to warm up the tubes',channels,
    menuItems:Object.keys(ITEMS).map(k=>({name:ITEMS[k].name,desc:ITEMS[k].desc,tag:ITEMS[k].tag,ref:this._icons[k],cls:'tw-item'+(S.lastItem===k?' on':''),pick:()=>this.order(k)})),
    roomList:ROOMS.map(r=>({name:r.name,desc:r.desc,badge:r.id===S.roomId?'you are here':r.badge,color:r.color,on:r.id===S.roomId,cls:'tw-room'+(r.id===S.roomId?' on':''),go:()=>this.goRoom(r.id)})),
    inPrivate:S.roomId!=='main'&&S.roomId!=='loft',roomCode:S.roomCode,copyLabel:S.copied?'Link copied':(typeof navigator!=='undefined'&&navigator.share?'Share link':'Copy link'),inviteLink:S.roomCode?this.inviteLink():'',copyCode:()=>this.copyCode(),
