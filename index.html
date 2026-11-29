@@ -38,6 +38,9 @@ a{color:#DF6B52}a:hover{color:#F3ECD0}
 .tw-more-item{display:flex;justify-content:space-between;align-items:baseline;gap:12px;background:none;border:none;border-radius:10px;padding:9px 12px;cursor:pointer;font-family:'Pixelify Sans',monospace;color:#241B17;text-align:left;min-height:44px}
 .tw-more-item:hover,.tw-more-item:focus-visible{background:rgba(223,107,82,.18);outline:none}
 .tw-more-name{white-space:nowrap;font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.tw-langs{display:flex;gap:4px;margin-left:auto;flex:none}.tw-langs-menu{margin:6px 12px 4px}
+.tw-lang{font-family:'Pixelify Sans',monospace;font-size:12px;font-weight:700;letter-spacing:.06em;padding:3px 8px;min-height:30px;border:2px solid #241B17;border-radius:6px 10px 6px 9px;background:#FFF8E0;color:#241B17;cursor:pointer}
+.tw-lang.on{background:#DF6B52;color:#FFF8E0}
 .tw-more-sub{font-size:12px;color:#5E544B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tw-feed{align-self:stretch;max-width:520px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:4px;pointer-events:none}
 .tw-feed-line{align-self:flex-start;max-width:100%;box-sizing:border-box;background:rgba(243,236,208,.92);color:#241B17;border:2px solid #241B17;border-radius:10px 14px 12px 4px;padding:3px 10px;font-size:14px;line-height:1.3;overflow-wrap:anywhere;box-shadow:3px 4px 0 rgba(0,0,0,.35)}
@@ -227,7 +230,7 @@ a{color:#DF6B52}a:hover{color:#F3ECD0}
 <div id="app"></div>
 <template id="tpl">
 <div class="tw" ref="{{ setRoot }}" tabIndex="0" aria-label="Ame Café at twilight, a cozy pixel-art café">
-<canvas class="tw-canvas" ref="{{ setCanvas }}" role="img" aria-label="Pixel-art café at twilight. Click an empty seat to sit, drag or scroll to look around, Escape to step back."></canvas>
+<canvas class="tw-canvas" ref="{{ setCanvas }}" role="img" aria-label="Pixel-art café at twilight. Tap the floor to walk or an empty seat to sit, drag or scroll to look around, Escape to step back."></canvas>
 
 <header class="tw-top">
 <div class="tw-brand rs caramel tilt-l">
@@ -247,6 +250,7 @@ Menu</button>
 <sc-if value="{{ moreOpen }}" hint-placeholder-val="{{ false }}">
 <nav class="tw-more rs cream tw-pop" aria-label="Café menu">
 <sc-for list="{{ moreItems }}" as="mi" hint-placeholder-count="8"><button class="tw-more-item" onClick="{{ mi.go }}"><span class="tw-more-name">{{ mi.label }}</span><span class="tw-more-sub">{{ mi.sub }}</span></button></sc-for>
+<div class="tw-langs tw-langs-menu" role="group" aria-label="Language"><sc-for list="{{ langs }}" as="lg" hint-placeholder-count="4"><button class="{{ lg.cls }}" onClick="{{ lg.pick }}" aria-pressed="{{ lg.on }}" title="{{ lg.name }}">{{ lg.code }}</button></sc-for></div>
 </nav>
 </sc-if>
 
@@ -438,9 +442,10 @@ Step back · Room view</button>
 <span class="tw-no">No. {{ ticketNo }} · twilight</span>
 </div>
 <div class="tw-form">
-<div style="display: flex; align-items: center; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
 <h1 class="tw-title script">{{ badgeTitle }}</h1>
 <svg class="tw-star" viewBox="0 0 44 26" aria-hidden="true"><path d="M2 19 Q 14 13 25 14" fill="none" stroke="#DF6B52" stroke-width="2.5" stroke-linecap="round"></path><path d="M32 2 L34.6 10.4 L43 13 L34.6 15.6 L32 24 L29.4 15.6 L21 13 L29.4 10.4 Z" fill="#FFD25A" stroke="#241B17" stroke-width="1.5"></path></svg>
+<div class="tw-langs" role="group" aria-label="Language"><sc-for list="{{ langs }}" as="lg" hint-placeholder-count="4"><button class="{{ lg.cls }}" onClick="{{ lg.pick }}" aria-pressed="{{ lg.on }}" title="{{ lg.name }}">{{ lg.code }}</button></sc-for></div>
 </div>
 <p class="tw-lede">A twilight coffee house. Make your regular, pick a sign, find a seat.</p>
 <label class="tw-label" for="tw-nick">Your name</label>
@@ -469,6 +474,140 @@ Step back · Room view</button>
 </div>
 </template>
 <script>
+/* ---------- i18n: English is the key; each entry is [es, fr, ru]. Missing → English. ---------- */
+const LANGS=[['en','EN','English'],['es','ES','Español'],['fr','FR','Français'],['ru','RU','Русский']];
+const I18N={
+"Ame Café at twilight, a cozy pixel-art café":["Ame Café al atardecer, un acogedor café en pixel art","Ame Café au crépuscule, un café douillet en pixel art","Ame Café в сумерках — уютное пиксельное кафе"],
+"Pixel-art café at twilight. Tap the floor to walk or an empty seat to sit, drag or scroll to look around, Escape to step back.":["Café en pixel art al atardecer. Toca el suelo para andar o un asiento libre para sentarte; arrastra o usa la rueda para mirar; Escape para alejarte.","Café en pixel art au crépuscule. Touche le sol pour marcher ou une place libre pour t'asseoir ; fais glisser ou défile pour regarder ; Échap pour reculer.","Пиксельное кафе в сумерках. Нажми на пол, чтобы идти, или на свободное место, чтобы сесть; перетаскивай или крути колёсико, чтобы осмотреться; Esc — отойти."],
+"Menu":["Menú","Menu","Меню"],
+"Order bar":["Barra","Comptoir","Барная стойка"],"Hearth corner":["Rincón de la chimenea","Coin de la cheminée","У камина"],"Window booth":["Banco de la ventana","Banquette de la fenêtre","Диванчик у окна"],"Bookshelf sofa":["Sofá de la estantería","Canapé de la bibliothèque","Диван у полки"],
+"Long oak table":["Mesa larga de roble","Grande table en chêne","Длинный дубовый стол"],"Corner tables":["Mesas del rincón","Tables du coin","Угловые столики"],"Porch bench":["Banco del porche","Banc du porche","Скамейка на крыльце"],"Bistro table":["Mesa bistró","Table bistrot","Столик бистро"],
+"Velvet booth":["Reservado de terciopelo","Box en velours","Бархатная кабинка"],"Window nook":["Rincón de la ventana","Coin fenêtre","Уголок у окна"],"Reading chairs":["Sillones de lectura","Fauteuils de lecture","Кресла для чтения"],"Café menu":["Menú del café","Menu du café","Меню кафе"],"Tables in this room":["Mesas de esta sala","Tables de cette salle","Столики в этом зале"],
+"Step back · Room view":["Alejarse · Ver la sala","Reculer · Vue de la salle","Назад · Весь зал"],"Back to my seat":["Volver a mi sitio","Retour à ma place","К моему месту"],
+"Message your table":["Mensaje a tu mesa","Message à ta table","Сообщение столику"],"Send":["Enviar","Envoyer","Отправить"],
+"Diner pad chat history":["Historial del chat","Historique du chat","История чата"],"Guest check":["La cuenta","L'addition","Счёт"],"Close diner pad":["Cerrar la libreta","Fermer le carnet","Закрыть блокнот"],
+"No. {{ ticketNo }}":["N.º {{ ticketNo }}","N° {{ ticketNo }}","№ {{ ticketNo }}"],"No. {{ ticketNo }} · twilight":["N.º {{ ticketNo }} · atardecer","N° {{ ticketNo }} · crépuscule","№ {{ ticketNo }} · сумерки"],
+"Nothing on the check yet. Take a seat and say hello.":["Todavía no hay nada en la cuenta. Siéntate y saluda.","Rien sur l'addition pour l'instant. Assieds-toi et dis bonjour.","В счёте пока пусто. Присаживайся и поздоровайся."],
+"Ambient sound mixer":["Mezclador de sonido ambiente","Mixeur d'ambiance","Микшер атмосферы"],"Close radio":["Cerrar la radio","Fermer la radio","Закрыть радио"],"Radiola":["Radiola","Radiola","Радиола"],
+"Stations":["Emisoras","Stations","Станции"],"Stop your song":["Quitar tu canción","Arrêter ta chanson","Выключить твою песню"],
+"Weather":["Tiempo","Météo","Погода"],"Weather outside":["El tiempo fuera","La météo dehors","Погода за окном"],"Close weather":["Cerrar el tiempo","Fermer la météo","Закрыть погоду"],
+"Change the sky in every window.":["Cambia el cielo de todas las ventanas.","Change le ciel dans toutes les fenêtres.","Меняй небо во всех окнах."],
+"Your status":["Tu estado","Ton statut","Твой статус"],"What are you up to?":["¿Qué estás haciendo?","Tu fais quoi ?","Чем занимаешься?"],"Close status":["Cerrar estado","Fermer le statut","Закрыть статус"],
+"Your chibi acts it out, and your table sees it on your name tag.":["Tu chibi lo representa y tu mesa lo ve en tu etiqueta.","Ton chibi le joue, et ta table le voit sur ton badge.","Твой чиби это изображает, а соседи видят на твоей табличке."],
+"Bookshelf":["Estantería","Bibliothèque","Книжная полка"],"The bookshelf":["La estantería","La bibliothèque","Книжная полка"],"Close bookshelf":["Cerrar la estantería","Fermer la bibliothèque","Закрыть полку"],
+"Classics from Project Gutenberg, free to read. Pick one and stay a while.":["Clásicos de Project Gutenberg (en inglés), gratis. Elige uno y quédate un rato.","Des classiques du Project Gutenberg (en anglais), gratuits. Choisis-en un et reste un moment.","Классика из Project Gutenberg (на английском), бесплатно. Выбери книгу и посиди подольше."],
+"Reading":["Leyendo","Lecture","Читаю"],"Shelf":["Estantería","Étagère","Полка"],"Close book":["Cerrar el libro","Fermer le livre","Закрыть книгу"],"‹ Back":["‹ Atrás","‹ Retour","‹ Назад"],"Next ›":["Siguiente ›","Suivant ›","Далее ›"],
+"Read it at my seat":["Leerlo en mi sitio","Le lire à ma place","Читать на своём месте"],"Text from Project Gutenberg · public domain":["Texto de Project Gutenberg · dominio público","Texte du Project Gutenberg · domaine public","Текст из Project Gutenberg · общественное достояние"],
+"Café cats":["Gatos del café","Chats du café","Кошки кафе"],"Close cats":["Cerrar gatos","Fermer les chats","Закрыть кошек"],
+"Pick one of the house cats. It keeps you company at your seat all evening.":["Elige uno de los gatos de la casa. Te hará compañía en tu sitio toda la tarde.","Choisis un des chats de la maison. Il te tiendra compagnie à ta place toute la soirée.","Выбери одну из здешних кошек. Она весь вечер будет сидеть рядом с тобой."],
+"Today's special menu":["Menú del día","Menu du jour","Меню дня"],"Today's Special":["Especial del día","Suggestion du jour","Блюдо дня"],"Close menu":["Cerrar menú","Fermer le menu","Закрыть меню"],
+"Order something and it lands on your table.":["Pide algo y aparecerá en tu mesa.","Commande quelque chose et ça arrive sur ta table.","Закажи что-нибудь — и оно появится на твоём столе."],
+"Rooms":["Salas","Salles","Залы"],"Through the door":["Al otro lado de la puerta","De l'autre côté de la porte","За дверью"],"Close rooms":["Cerrar salas","Fermer les salles","Закрыть залы"],"Invite code":["Código de invitación","Code d'invitation","Код приглашения"],
+"Copy the link and send it to a friend: it opens this same room. Anyone who clicks the room in the list instead gets a room of their own.":["Copia el enlace y envíaselo a alguien: abre esta misma sala. Quien pulse la sala en la lista tendrá una sala propia.","Copie le lien et envoie-le à quelqu'un : il ouvre cette même salle. Qui clique sur la salle dans la liste en obtient une à lui.","Скопируй ссылку и отправь другу: она откроет этот же зал. Кто нажмёт на зал в списке, получит свой собственный."],
+"Have an invite code?":["¿Tienes un código de invitación?","Tu as un code d'invitation ?","Есть код приглашения?"],"Open":["Abrir","Ouvrir","Открыть"],
+"Café entry badge":["Entrada del café","Ticket d'entrée du café","Входной билет в кафе"],"ADMIT ONE":["ENTRADA","ENTRÉE","ВХОД"],"Your pixel avatar":["Tu avatar en píxeles","Ton avatar en pixels","Твой пиксельный аватар"],
+"A twilight coffee house. Make your regular, pick a sign, find a seat.":["Un café al atardecer. Crea tu personaje, elige tu cartel y busca sitio.","Un café au crépuscule. Crée ton habitué, choisis ton panneau, trouve une place.","Кафе в сумерках. Создай своего гостя, выбери табличку и найди место."],
+"Your name":["Tu nombre","Ton nom","Твоё имя"],"Customize your avatar":["Personaliza tu avatar","Personnalise ton avatar","Настрой аватар"],"Table sign":["Cartel de mesa","Panneau de table","Табличка на столе"],"Language":["Idioma","Langue","Язык"],
+"{n} of {m} open":["{n} de {m} libres","{n} sur {m} libres","свободно {n} из {m}"],"you are here":["estás aquí","tu es ici","ты здесь"],"all taken":["todo ocupado","tout est pris","всё занято"],
+"Rain on glass":["Lluvia en el cristal","Pluie sur la vitre","Дождь по стеклу"],"Fireplace":["Chimenea","Cheminée","Камин"],"Café murmur":["Murmullo del café","Brouhaha du café","Гул кафе"],"Your song":["Tu canción","Ta chanson","Твоя песня"],"Music":["Música","Musique","Музыка"],
+"Main café":["Café principal","Café principal","Главный зал"],"Reading loft":["Altillo de lectura","Mezzanine de lecture","Читальный чердак"],"Back veranda":["Porche trasero","Véranda","Задняя веранда"],"Private booth":["Reservado","Box privé","Отдельная кабинка"],
+"twilight coffee house":["café al atardecer","café du crépuscule","кафе в сумерках"],"{n} here":["{n} aquí","{n} ici","здесь {n}"],
+"Tap the floor to get up and walk, an open seat to move, or a guest to peek at their table.":["Toca el suelo para levantarte y andar, un asiento libre para cambiarte o a alguien para ver su mesa.","Touche le sol pour te lever et marcher, une place libre pour changer, ou quelqu'un pour voir sa table.","Нажми на пол, чтобы встать и пойти, на свободное место — чтобы пересесть, или на гостя — чтобы заглянуть за его столик."],
+"Tap the floor to walk, or an open seat to sit. Drag to look around, scroll to zoom.":["Toca el suelo para andar o un asiento libre para sentarte. Arrastra para mirar y usa la rueda para acercar.","Touche le sol pour marcher ou une place libre pour t'asseoir. Fais glisser pour regarder, défile pour zoomer.","Нажми на пол, чтобы идти, или на свободное место, чтобы сесть. Перетаскивай, чтобы осмотреться, крути колёсико для зума."],
+"Jot a note to yourself…":["Apunta algo para ti…","Note quelque chose pour toi…","Запиши заметку для себя…"],"Say something to your table…":["Di algo a tu mesa…","Dis quelque chose à ta table…","Скажи что-нибудь столику…"],"Say something to the room…":["Di algo a la sala…","Dis quelque chose à la salle…","Скажи что-нибудь залу…"],
+"Table: {t}":["Mesa: {t}","Table : {t}","Столик: {t}"],"not seated":["sin sentarte","pas assis","не за столиком"],"+ Your song":["+ Tu canción","+ Ta chanson","+ Твоя песня"],"On air":["En el aire","À l'antenne","В эфире"],"Power":["Encender","Allumer","Включить"],
+"now playing · {x}":["sonando · {x}","en cours · {x}","сейчас играет · {x}"],"press power to warm up the tubes":["pulsa encender para calentar las válvulas","appuie sur allumer pour chauffer les lampes","нажми «включить», чтобы прогреть лампы"],
+"Twilight lo-fi":["Lo-fi del atardecer","Lo-fi du crépuscule","Сумеречный lo-fi"],"Late jazz":["Jazz de madrugada","Jazz tardif","Поздний джаз"],"Music box":["Caja de música","Boîte à musique","Музыкальная шкатулка"],"Rainy bossa":["Bossa de lluvia","Bossa sous la pluie","Дождливая босса"],
+"Spiced chai":["Chai especiado","Chaï épicé","Пряный чай"],"cardamom, cinnamon, steamed milk":["cardamomo, canela, leche espumada","cardamome, cannelle, lait chaud","кардамон, корица, горячее молоко"],"house fave":["favorito de la casa","le chouchou de la maison","любимец заведения"],
+"Espresso":["Espresso","Espresso","Эспрессо"],"a short, dark, little wake-up":["un despertar corto y oscuro","un petit réveil court et serré","короткое тёмное пробуждение"],"quick one":["rapidito","vite fait","на бегу"],
+"Hot cocoa":["Chocolate caliente","Chocolat chaud","Горячий какао"],"marshmallows, no regrets":["con nubes, sin remordimientos","guimauves, zéro regret","маршмеллоу и никаких сожалений"],"cozy pick":["para acurrucarse","choix douillet","для уюта"],
+"Pumpkin pie":["Tarta de calabaza","Tarte à la citrouille","Тыквенный пирог"],"a warm slice with whipped cream":["una porción templada con nata","une part tiède avec de la chantilly","тёплый кусочек со сливками"],"seasonal":["de temporada","de saison","сезонное"],
+"Matcha":["Matcha","Matcha","Матча"],"whisked in a little clay bowl":["batido en un cuenco de barro","fouetté dans un petit bol en terre","взбитый в глиняной пиале"],"calm cup":["taza tranquila","tasse zen","спокойная чашка"],
+"candlelit, with company":["a la luz de las velas, con compañía","aux chandelles, en compagnie","при свечах, в компании"],"up the stairs · books and a round window":["escaleras arriba · libros y una ventana redonda","en haut de l'escalier · livres et fenêtre ronde","вверх по лестнице · книги и круглое окно"],
+"rain on the garden, string lights":["lluvia en el jardín, guirnaldas de luces","pluie sur le jardin, guirlandes lumineuses","дождь в саду, гирлянды"],"velvet seats, one candle":["asientos de terciopelo, una vela","banquettes en velours, une bougie","бархатные диваны, одна свеча"],
+"public":["pública","publique","общий"],"private":["privada","privée","приватный"],"Link copied":["Enlace copiado","Lien copié","Ссылка скопирована"],"Share link":["Compartir enlace","Partager le lien","Поделиться ссылкой"],"Copy link":["Copiar enlace","Copier le lien","Копировать ссылку"],
+"Sit next to {name}":["Sentarte junto a {name}","T'asseoir près de {name}","Сесть рядом: {name}"],"{name}'s table is full":["La mesa de {name} está llena","La table de {name} est pleine","{name}: за столиком нет мест"],
+"Look":["Aspecto","Look","Внешность"],"Hair":["Pelo","Cheveux","Волосы"],"Clothes":["Ropa","Vêtements","Одежда"],"Extras":["Extras","Extras","Аксессуары"],
+"Who":["Quién","Qui","Кто"],"Person":["Persona","Humain","Человек"],"Cat":["Gato","Chat","Кот"],"Fox":["Zorro","Renard","Лиса"],"Bunny":["Conejo","Lapin","Зайка"],"Bear":["Oso","Ours","Мишка"],
+"Eyes":["Ojos","Yeux","Глаза"],"Dots":["Puntos","Points","Точки"],"Calm":["Calma","Calme","Спокойные"],"Happy":["Feliz","Joyeux","Радостные"],"Wink":["Guiño","Clin d'œil","Подмигивание"],"Blush":["Rubor","Rougissant","Румянец"],
+"Wear":["Llevar","Porter","Надеть"],"Glasses":["Gafas","Lunettes","Очки"],"Headphones":["Cascos","Casque","Наушники"],"Scarf":["Bufanda","Écharpe","Шарф"],"Beanie":["Gorro","Bonnet","Шапка"],"Bow":["Lazo","Nœud","Бантик"],"Freckles":["Pecas","Taches de rousseur","Веснушки"],
+"Fur":["Pelaje","Pelage","Шёрстка"],"Ginger":["Pelirrojo","Roux","Рыжий"],"Cream":["Crema","Crème","Кремовый"],"Grey":["Gris","Gris","Серый"],"Cocoa":["Cacao","Cacao","Какао"],"Peach":["Melocotón","Pêche","Персиковый"],"Midnight":["Medianoche","Minuit","Полночь"],"Butter":["Mantequilla","Beurre","Сливочный"],"Snow":["Nieve","Neige","Снежный"],
+"Pattern":["Dibujo","Motif","Окрас"],"Solid":["Liso","Uni","Однотонный"],"Tabby":["Atigrado","Tigré","Полосатый"],"Patches":["Manchas","Taches","Пятнистый"],"Points":["Colorpoint","Colourpoint","Колор-пойнт"],"Tuxedo":["Esmoquin","Smoking","Фрачный"],
+"Style":["Estilo","Coupe","Стрижка"],"Bob":["Bob","Carré","Каре"],"Long":["Largo","Longs","Длинные"],"Buns":["Moños","Chignons","Пучки"],"Ponytail":["Coleta","Queue de cheval","Хвост"],"Curly":["Rizado","Bouclés","Кудрявые"],"Short":["Corto","Courts","Короткие"],"Spiky":["De punta","Hérissés","Ёжик"],
+"Color":["Color","Couleur","Цвет"],"Auburn":["Caoba","Auburn","Каштановый"],"Honey":["Miel","Miel","Медовый"],"Ink":["Tinta","Encre","Чернильный"],"Rose":["Rosa","Rose","Розовый"],"Seafoam":["Verde mar","Écume","Морская пена"],"Silver":["Plata","Argent","Серебро"],
+"Top":["Arriba","Haut","Верх"],"Sweater":["Jersey","Pull","Свитер"],"Hoodie":["Sudadera","Sweat à capuche","Худи"],"Jacket":["Chaqueta","Veste","Куртка"],"Cardigan":["Rebeca","Cardigan","Кардиган"],
+"Coral":["Coral","Corail","Коралловый"],"Mint":["Menta","Menthe","Мятный"],"Caramel":["Caramelo","Caramel","Карамельный"],"Sage":["Salvia","Sauge","Шалфей"],"Ochre":["Ocre","Ocre","Охра"],"Lilac":["Lila","Lilas","Сиреневый"],"Pistachio":["Pistacho","Pistache","Фисташковый"],
+"Bottom":["Abajo","Bas","Низ"],"Pants":["Pantalón","Pantalon","Брюки"],"Skirt":["Falda","Jupe","Юбка"],"Shorts":["Pantalón corto","Short","Шорты"],"Plum":["Ciruela","Prune","Сливовый"],"Denim":["Vaquero","Denim","Деним"],"Brown":["Marrón","Brun","Коричневый"],"Black":["Negro","Noir","Чёрный"],"Slate":["Pizarra","Ardoise","Сланцевый"],
+"Body":["Cuerpo","Corps","Тело"],"Girl":["Chica","Fille","Девушка"],"Boy":["Chico","Garçon","Парень"],"Neutral":["Neutro","Neutre","Нейтрально"],"Skin":["Piel","Peau","Кожа"],"Light":["Clara","Claire","Светлая"],"Warm":["Cálida","Chaude","Тёплая"],"Tan":["Morena","Hâlée","Смуглая"],"Deep":["Oscura","Foncée","Тёмная"],
+"Your look":["Tu look","Ton look","Твой образ"],"Welcome in!":["¡Adelante!","Entre donc !","Заходи!"],"Save my look":["Guardar mi look","Enregistrer mon look","Сохранить образ"],"Punch the badge & come in":["Picar la entrada y pasar","Composter le ticket et entrer","Пробить билет и войти"],
+"Open to chat":["Con ganas de charlar","Envie de discuter","Можно поболтать"],"say hi anytime":["salúdame cuando quieras","dis bonjour quand tu veux","здоровайся в любой момент"],"Quiet company":["Compañía tranquila","Compagnie tranquille","Тихая компания"],"together, softly":["juntos, en voz baja","ensemble, tout doux","вместе, тихонько"],
+"Solo mode":["Modo solo","Mode solo","Наедине с собой"],"heads-down focus":["concentración total","concentration totale","полная сосредоточенность"],
+"Weather · {w}":["Tiempo · {w}","Météo · {w}","Погода · {w}"],"Rainy":["Lluvioso","Pluvieux","Дождь"],"rain on the glass":["lluvia en el cristal","pluie sur la vitre","дождь по стеклу"],"Cloudy":["Nublado","Nuageux","Облачно"],"soft grey sky":["cielo gris y suave","ciel gris et doux","мягкое серое небо"],
+"Sunny":["Soleado","Ensoleillé","Солнечно"],"golden daylight":["luz dorada","lumière dorée","золотой свет"],"Snowy":["Nevado","Neigeux","Снег"],"quiet flurries":["copos tranquilos","flocons paisibles","тихий снегопад"],
+"Changes on its own every few minutes":["Cambia solo cada pocos minutos","Change tout seul toutes les quelques minutes","Меняется сама каждые несколько минут"],"Stays as you set it":["Se queda como lo pongas","Reste comme tu l'as réglé","Остаётся как ты выставишь"],
+"Status · {s}":["Estado · {s}","Statut · {s}","Статус · {s}"]," · bookmarked":[" · con marcapáginas"," · marque-page"," · с закладкой"],"Page {a} of {b}":["Página {a} de {b}","Page {a} sur {b}","Страница {a} из {b}"],
+"{name} is with you":["{name} está contigo","{name} est avec toi","{name} с тобой"],"Choose a café cat":["Elige un gato del café","Choisis un chat du café","Выбери кошку кафе"],
+"ginger tabby · loves the fire":["atigrado pelirrojo · adora el fuego","tigré roux · adore le feu","рыжий полосатый · обожает камин"],"fluffy white · very polite":["blanco y esponjoso · muy educado","blanc et duveteux · très poli","белый пушистик · очень вежливый"],
+"black cat · lucky, sleepy":["gato negro · da suerte, dormilón","chat noir · porte-bonheur, endormi","чёрный кот · к удаче, сонный"],"calico · a little nosy":["tricolor · un poco cotilla","tricolore · un peu curieuse","трёхцветная · немного любопытная"],"grey tabby · dignified":["atigrado gris · muy digno","tigré gris · plein de dignité","серый полосатый · полон достоинства"],
+"With you · let go":["Contigo · soltar","Avec toi · relâcher","С тобой · отпустить"],"Choose":["Elegir","Choisir","Выбрать"],
+"Just sitting":["Sin hacer nada","Juste là","Просто сижу"],"Sipping tea":["Tomando té","Thé en main","Пью чай"],"Working":["Trabajando","Au travail","Работаю"],"Journaling":["Escribiendo un diario","J'écris mon journal","Веду дневник"],"Listening to music":["Escuchando música","J'écoute de la musique","Слушаю музыку"],"Daydreaming":["En las nubes","Dans la lune","Витаю в облаках"],
+"Headphones on · not chatting":["Con cascos · sin charla","Casque sur les oreilles · pas de discussion","В наушниках · не болтаю"],"*slips on headphones*":["*se pone los cascos*","*enfile son casque*","*надевает наушники*"],
+"Radio":["Radio","Radio","Радио"],"on air":["en el aire","à l'antenne","в эфире"],"off":["apagada","éteinte","выключено"],"Diner pad":["Libreta","Carnet","Блокнот"],"{n} notes":["{n} notas","{n} notes","заметок: {n}"],"Wardrobe":["Vestuario","Garde-robe","Гардероб"],"change your look":["cambia tu look","change ton look","смени образ"],
+"Today's special":["Especial del día","Suggestion du jour","Блюдо дня"],"order to your table":["pide a tu mesa","commande à ta table","заказ к столику"],"Status":["Estado","Statut","Статус"],"Café cat":["Gato del café","Chat du café","Кошка кафе"],"choose one":["elige uno","choisis-en un","выбери"],
+"That code does not open any door here. Codes look like VRD-4KQ2.":["Ese código no abre ninguna puerta. Los códigos son como VRD-4KQ2.","Ce code n'ouvre aucune porte ici. Les codes ressemblent à VRD-4KQ2.","Этот код не открывает ни одну дверь. Коды выглядят так: VRD-4KQ2."],
+"free seat · move here":["asiento libre · cambiarte aquí","place libre · venir ici","свободно · пересесть сюда"],"free seat · sit down":["asiento libre · sentarte","place libre · s'asseoir","свободно · сесть"],"{name} (you)":["{name} (tú)","{name} (toi)","{name} (ты)"],"barista":["barista","barista","бариста"],
+"mix the ambience":["mezcla el ambiente","mixe l'ambiance","настрой атмосферу"],"Wooden door":["Puerta de madera","Porte en bois","Деревянная дверь"],"back veranda · private booth":["porche · reservado","véranda · box privé","веранда · кабинка"],"borrow a book · read a while":["coge un libro · lee un rato","emprunte un livre · lis un moment","возьми книгу · почитай"],
+"Staircase":["Escalera","Escalier","Лестница"],"up to the reading loft":["sube al altillo de lectura","monte à la mezzanine","наверх, на чердак"],"Stairs down":["Bajar","Descendre","Лестница вниз"],"back to the café":["vuelve al café","retour au café","обратно в кафе"],"take a sip":["da un sorbo","bois une gorgée","сделать глоток"],
+"your cat tonight · purring":["tu gato esta noche · ronronea","ton chat ce soir · ronronne","твоя кошка на вечер · мурчит"],"café cat · napping":["gato del café · durmiendo","chat du café · fait la sieste","кошка кафе · дремлет"],"café cat · tap to choose":["gato del café · tócalo para elegirlo","chat du café · touche pour le choisir","кошка кафе · нажми, чтобы выбрать"],
+"Badge punched. {name} came in from the rain.":["Entrada picada. {name} llega huyendo de la lluvia.","Ticket composté. {name} entre en fuyant la pluie.","Билет пробит. {name} заходит, спасаясь от дождя."],
+"Badge punched. {name} came in from the grey afternoon.":["Entrada picada. {name} llega de una tarde gris.","Ticket composté. {name} arrive d'un après-midi gris.","Билет пробит. {name} заходит с серой улицы."],
+"Badge punched. {name} came in from the sunshine.":["Entrada picada. {name} llega del sol de la calle.","Ticket composté. {name} arrive du grand soleil.","Билет пробит. {name} заходит с солнечной улицы."],
+"Badge punched. {name} came in from the snow.":["Entrada picada. {name} llega de la nieve.","Ticket composté. {name} arrive de la neige.","Билет пробит. {name} заходит, отряхивая снег."],
+"New look saved. Looking good, {name}.":["Look guardado. Te queda genial, {name}.","Look enregistré. Ça te va bien, {name}.","Образ сохранён. Отлично выглядишь, {name}."],"Now playing your song: {s}.":["Suena tu canción: {s}.","Ta chanson passe : {s}.","Играет твоя песня: {s}."],
+"Ordered: {item}.":["Pedido: {item}.","Commandé : {item}.","Заказано: {item}."],"Someone just took that seat.":["Alguien acaba de coger ese sitio.","Quelqu'un vient de prendre cette place.","Это место только что заняли."],"Someone left.":["Alguien se ha ido.","Quelqu'un est parti.","Кто-то ушёл."],
+"Status: {s}.":["Estado: {s}.","Statut : {s}.","Статус: {s}."],"That file is not a song the radio can play.":["Ese archivo no es una canción que la radio pueda poner.","Ce fichier n'est pas une chanson que la radio peut jouer.","Это не песня, которую может сыграть радио."],
+"The radio could not play that file.":["La radio no ha podido poner ese archivo.","La radio n'a pas pu lire ce fichier.","Радио не смогло воспроизвести этот файл."],"You stood up.":["Te levantas.","Tu te lèves.","Ты встаёшь."],"You took {book} off the shelf.":["Coges {book} de la estantería.","Tu prends {book} sur l'étagère.","Ты берёшь с полки «{book}»."],
+"The weather shifted outside: {w}.":["Fuera ha cambiado el tiempo: {w}.","Le temps a changé dehors : {w}.","Погода за окном сменилась: {w}."],"The sky outside turned {w}.":["El cielo de fuera ahora está así: {w}.","Le ciel dehors est maintenant : {w}.","Небо за окном теперь: {w}."],
+"Moved to the {z}.":["Te cambias a: {z}.","Tu changes de place : {z}.","Ты пересаживаешься: {z}."],"Sat down at the {z}.":["Te sientas en: {z}.","Tu t'assois : {z}.","Ты садишься: {z}."],
+"{cat} wanders off for a nap.":["{cat} se va a echar la siesta.","{cat} s'en va faire la sieste.","{cat} уходит вздремнуть."],"{cat} will wait for you in the main café.":["{cat} te esperará en el café principal.","{cat} t'attendra dans le café principal.","{cat} будет ждать тебя в главном зале."],
+"{cat} is coming to sit with you.":["{cat} viene a sentarse contigo.","{cat} vient s'asseoir avec toi.","{cat} идёт посидеть с тобой."],"{name} came in.":["Llega {name}.","{name} arrive.","{name} заходит."],
+"Up the stairs to the reading loft.":["Subes al altillo de lectura.","Tu montes à la mezzanine de lecture.","Ты поднимаешься на читальный чердак."],"Back down the stairs to the café.":["Bajas de nuevo al café.","Tu redescends au café.","Ты спускаешься обратно в кафе."],
+"Through the door to the {room}{code}.":["Cruzas la puerta: {room}{code}.","Tu passes la porte : {room}{code}.","Ты проходишь в дверь: {room}{code}."],
+"this room is private. to bring someone in: Menu → Rooms → Copy link":["esta sala es privada. para traer a alguien: Menú → Salas → Copiar enlace","cette salle est privée. pour inviter quelqu'un : Menu → Salles → Copier le lien","это приватный зал. чтобы позвать кого-то: Меню → Залы → Копировать ссылку"],
+"evening, {name}! sit anywhere you like":["¡buenas tardes, {name}! siéntate donde quieras","bonsoir, {name} ! installe-toi où tu veux","добрый вечер, {name}! садись куда хочешь"],"good afternoon, {name}! sit anywhere you like":["¡buenas, {name}! siéntate donde quieras","bonjour, {name} ! installe-toi où tu veux","добрый день, {name}! садись куда хочешь"],
+"one {item}, enjoy!":["marchando: {item}. ¡que aproveche!","et voilà : {item}. bonne dégustation !","{item} — приятного аппетита!"],"careful, it is warm~":["cuidado, está calentito~","attention, c'est chaud~","осторожно, горячо~"],"good choice. that one is my favorite":["buena elección. es mi favorito","bon choix. c'est mon préféré","хороший выбор. мой любимый"],
+"oh hi! pull up a chair":["¡ay, hola! acerca una silla","oh, salut ! prends une chaise","о, привет! бери стул"],"what can i get you?":["¿qué te pongo?","je te sers quoi ?","что тебе принести?"],"the pumpkin pie is still warm":["la tarta de calabaza aún está calentita","la tarte à la citrouille est encore tiède","тыквенный пирог ещё тёплый"],"take your time~":["sin prisa~","prends ton temps~","не торопись~"],
+"*sip*":["*sorbo*","*gorgée*","*глоток*"],"mm, perfect":["mm, perfecto","mm, parfait","мм, идеально"],"*happy sip*":["*sorbo feliz*","*gorgée heureuse*","*счастливый глоток*"],"mrrp!":["¡mrrp!","mrrp !","мрр!"],"*trots over happily*":["*se acerca trotando feliz*","*trottine joyeusement*","*радостно прибегает*"],"prrrr~":["prrrr~","prrrr~","мррр~"],
+"*stretches*":["*se estira*","*s'étire*","*потягивается*"],"*opens a book*":["*abre un libro*","*ouvre un livre*","*открывает книгу*"],"*pours some tea*":["*se sirve té*","*se verse du thé*","*наливает чай*"],"*opens the laptop*":["*abre el portátil*","*ouvre l'ordi*","*открывает ноутбук*"],
+"*uncaps a pen*":["*destapa un boli*","*débouche un stylo*","*открывает ручку*"],"*puts on headphones*":["*se pone los cascos*","*met son casque*","*надевает наушники*"],"*gazes out the window*":["*mira por la ventana*","*regarde par la fenêtre*","*смотрит в окно*"],
+"looks like it might rain later":["parece que lloverá luego","on dirait qu'il va pleuvoir plus tard","похоже, позже пойдёт дождь"],"so grey out there. perfect for cocoa":["qué gris está fuera. perfecto para un chocolate","tout est gris dehors. parfait pour un chocolat","как серо на улице. самое время для какао"],
+"so much sun today!":["¡cuánto sol hoy!","que de soleil aujourd'hui !","сколько сегодня солнца!"],"the light through the windows is so pretty":["qué bonita la luz por las ventanas","la lumière à travers les fenêtres est si jolie","какой красивый свет в окнах"],
+"it is snowing! look at the windows":["¡está nevando! mira las ventanas","il neige ! regarde les fenêtres","снег идёт! посмотри в окна"],"first snow of the year~":["la primera nieve del año~","la première neige de l'année~","первый снег в этом году~"],"oh, the rain is back":["anda, ha vuelto la lluvia","oh, la pluie est revenue","о, дождь вернулся"],
+"the rain is so loud tonight. i love it":["qué fuerte suena la lluvia esta noche. me encanta","la pluie est si forte ce soir. j'adore","дождь сегодня такой громкий. обожаю"],"this chai is perfect":["este chai está perfecto","ce chaï est parfait","этот чай идеален"],
+"anyone reading something good?":["¿alguien está leyendo algo bueno?","quelqu'un lit un bon livre ?","кто-нибудь читает что-то хорошее?"],"the lamps make everything look like a painting":["las lámparas hacen que todo parezca un cuadro","avec ces lampes, tout ressemble à un tableau","от ламп всё похоже на картину"],
+"*turns a page*":["*pasa una página*","*tourne une page*","*переворачивает страницу*"],"mm, chapter twelve...":["mm, capítulo doce...","mm, chapitre douze...","мм, двенадцатая глава..."],"*sips the matcha quietly*":["*sorbe el matcha en silencio*","*sirote son matcha en silence*","*тихо пьёт матчу*"],
+"*taps along to the record*":["*sigue el ritmo del disco*","*tapote au rythme du disque*","*отстукивает ритм пластинки*"],"espresso number two. deadline in three hours.":["espresso número dos. entrega en tres horas.","deuxième espresso. deadline dans trois heures.","второй эспрессо. дедлайн через три часа."],"*nods to the beat*":["*mueve la cabeza al ritmo*","*hoche la tête en rythme*","*кивает в такт*"],
+"pumpkin pie just came out of the oven":["la tarta de calabaza acaba de salir del horno","la tarte à la citrouille sort du four","тыквенный пирог только из духовки"],"chai for the booth, coming up":["chai para el reservado, ¡marchando!","un chaï pour le box, ça arrive","чай для кабинки, уже несу"],
+"careful, the cocoa is hot":["cuidado, el chocolate quema","attention, le chocolat est brûlant","осторожно, какао горячий"],"refills are on the house tonight":["esta noche rellenar es gratis","les resservis sont offerts ce soir","сегодня добавка за счёт заведения"],
+"*purrs into the teacup*":["*ronronea dentro de la taza*","*ronronne dans la tasse*","*мурчит в чашку*"],"mrrp. good tea.":["mrrp. buen té.","mrrp. bon thé.","мрр. хороший чай."],"*slow tail swish*":["*mueve la cola despacio*","*balance lentement la queue*","*медленно машет хвостом*"],
+"this book has a carrot cake recipe!":["¡este libro tiene una receta de tarta de zanahoria!","ce livre a une recette de gâteau aux carottes !","в этой книге есть рецепт морковного торта!"],"*wiggles nose*":["*mueve la nariz*","*remue le nez*","*шевелит носиком*"],"the window seat is the best seat":["el sitio de la ventana es el mejor","la place près de la fenêtre est la meilleure","место у окна — самое лучшее"],
+"*turns a page very slowly*":["*pasa una página muy despacio*","*tourne une page très lentement*","*очень медленно переворачивает страницу*"],"the loft is the quietest place in town":["el altillo es el sitio más tranquilo de la ciudad","la mezzanine est l'endroit le plus calme de la ville","чердак — самое тихое место в городе"],
+"have you read Moby Dick? it is mostly whales.":["¿has leído Moby Dick? casi todo son ballenas.","tu as lu Moby Dick ? c'est surtout des baleines.","читал «Моби Дика»? там в основном киты."],"shh... chapter one is the best part":["shh... el capítulo uno es lo mejor","chut... le chapitre un est le meilleur","тсс... первая глава — лучшая"],
+"prrr...":["prrr...","prrr...","мррр..."],"*stretches by the fire*":["*se estira junto al fuego*","*s'étire près du feu*","*потягивается у камина*"],"mew.":["miau.","miaou.","мяу."],"*tucks paws in*":["*recoge las patitas*","*replie ses pattes*","*поджимает лапки*"],"*blinks slowly at you*":["*te parpadea despacio*","*te cligne lentement des yeux*","*медленно моргает тебе*"],
+"mrrrow":["miaaau","miaaou","мяяу"],"*yawns*":["*bosteza*","*bâille*","*зевает*"],"mrrp?":["¿mrrp?","mrrp ?","мрр?"],"*sniffs your cup*":["*olfatea tu taza*","*renifle ta tasse*","*нюхает твою чашку*"],"*kneads the floor*":["*amasa el suelo*","*pétrit le sol*","*мнёт лапками пол*"],
+"*judges the music quietly*":["*juzga la música en silencio*","*juge la musique en silence*","*молча оценивает музыку*"],"prrrt.":["prrrt.","prrrt.","мррт."],
+"hi hi! nice to have company":["¡hola, hola! qué bien tener compañía","coucou ! ça fait plaisir d'avoir de la compagnie","привет-привет! приятно, что ты здесь"],"evening~ cozy in here, right?":["buenas~ qué a gusto se está aquí, ¿verdad?","bonsoir~ on est bien ici, hein ?","добрый вечер~ уютно тут, правда?"],"hey! welcome to the table":["¡hey! únete a la mesa","hé ! bienvenue à la table","эй! добро пожаловать за столик"],
+"the rain is perfect tonight":["la lluvia está perfecta esta noche","la pluie est parfaite ce soir","дождь сегодня идеальный"],"i could listen to this rain all night":["podría escuchar esta lluvia toda la noche","je pourrais écouter cette pluie toute la nuit","этот дождь можно слушать всю ночь"],"right? the windows are all foggy":["¿verdad? las ventanas están empañadas","hein ? les vitres sont toutes embuées","правда? окна совсем запотели"],
+"i am on a mystery right now. no spoilers!":["ahora estoy con una novela de misterio. ¡sin spoilers!","je lis un polar en ce moment. pas de spoilers !","я сейчас читаю детектив. без спойлеров!"],"the shelves by the sofa have good ones":["en las estanterías del sofá hay buenos","les étagères près du canapé en ont de bons","на полках у дивана есть хорошие"],
+"the chai here is unreal":["el chai de aquí es increíble","le chaï ici est incroyable","чай тут нереальный"],"you have to try the pumpkin pie":["tienes que probar la tarta de calabaza","il faut que tu goûtes la tarte à la citrouille","обязательно попробуй тыквенный пирог"],"cocoa is the correct choice tonight":["esta noche lo suyo es un chocolate","ce soir, le bon choix c'est le chocolat","сегодня правильный выбор — какао"],
+"you have got this. one sip at a time":["tú puedes. sorbo a sorbo","tu vas y arriver. une gorgée à la fois","ты справишься. по глоточку"],"same here. quiet focus buddies?":["yo igual. ¿nos concentramos juntos?","pareil. on se concentre ensemble ?","я тоже. тихо работаем вместе?"],
+"hmm, good question...":["mmm, buena pregunta...","hmm, bonne question...","хм, хороший вопрос..."],"ooh, let me think about that":["uy, déjame pensarlo","oh, laisse-moi réfléchir","ох, дай подумать"],"mm, that sounds nice":["mm, suena bien","mm, ça a l'air sympa","мм, звучит здорово"],"haha, same":["jaja, igual","haha, pareil","ха-ха, у меня так же"],
+"cozy vibes only":["solo buen rollo","que des bonnes ondes","только уют"],"glad you sat down":["qué bien que te hayas sentado","ravi de t'avoir à table","хорошо, что ты с нами"]};
+let LANG=(()=>{try{const s=localStorage.getItem('tw-lang');if(LANGS.some(l=>l[0]===s))return s;}catch(_){}const n=((navigator.languages&&navigator.languages[0])||navigator.language||'en').slice(0,2).toLowerCase();return LANGS.some(l=>l[0]===n)?n:'en';})();
+/* L('Sat down at the {z}.',{z}) → translated template with params filled in */
+try{document.documentElement.lang=LANG;}catch(_){}
+function L(s,p){const i=LANGS.findIndex(l=>l[0]===LANG)-1,r=i>=0&&Object.prototype.hasOwnProperty.call(I18N,s)&&I18N[s];let t=(r&&r[i])||s;if(p)t=t.replace(/\{(\w+)\}/g,(m,k)=>k in p?p[k]:m);return t;}
+console.assert(Object.entries(I18N).every(([k,v])=>v.length===3&&v.every(t=>t&&(k.match(/\{\w+\}/g)||[]).every(q=>t.includes(q))))&&L('Sat down at the {z}.',{z:'bar'})===(LANG==='en'?'Sat down at the bar.':L('Sat down at the {z}.',{z:'bar'})),'i18n self-check');
 // Stand-in for the Claude Design canvas runtime: renders <template id="tpl"> with React, filling {{ holes }}, <sc-if>, <sc-for>.
 const DCLogic=(()=>{const h=React.createElement,F=React.Fragment,HOLE=/\{\{\s*([\w$.]+)\s*\}\}/g,ONE=/^\s*\{\{\s*([\w$.]+)\s*\}\}\s*$/;
  const ATTR={class:'className',for:'htmlFor',tabindex:'tabIndex',maxlength:'maxLength',autocomplete:'autoComplete',onclick:'onClick',onchange:'onChange',onkeydown:'onKeyDown',onmousedown:'onMouseDown',ontouchstart:'onTouchStart'};
@@ -476,16 +615,19 @@ const DCLogic=(()=>{const h=React.createElement,F=React.Fragment,HOLE=/\{\{\s*([
  const get=(sc,p)=>p.split('.').reduce((o,k)=>o==null?o:o[k],sc);
  const str=(t,sc)=>t.replace(HOLE,(_,p)=>{const v=get(sc,p);return v==null?'':v;});
  const val=(t,sc)=>{const m=ONE.exec(t);return m?get(sc,m[1]):str(t,sc);};
+ /* translate static text (key = raw template text) and string hole values, except user-written content */
+ const RAW=new Set(['m.text','m.who','fl.text','fl.who','nick','chat','joinCode','roomCode','inviteLink','p.t','bk.title','bk.author','readTitle','readAuthor','readRun','song','lg.code','lg.name']),TXT=/^(placeholder|aria-label|title|alt)$/;
+ const tr=(t,sc)=>{const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(t);return m[1]+L(m[2]).replace(HOLE,(_,p)=>{const v=get(sc,p);return v==null?'':(typeof v==='string'&&!RAW.has(p)?L(v):v);})+m[3];};
  const css=s=>Object.fromEntries(s.split(';').map(d=>d.split(':')).filter(d=>d.length>1&&d[0].trim()).map(([k,...v])=>[k.trim().startsWith('--')?k.trim():camel(k.trim()),v.join(':').trim()]));
  const kids=(node,sc)=>Array.from(node.childNodes,n=>el(n,sc));
  function el(n,sc){
-  if(n.nodeType===3)return /^\s*$/.test(n.data)&&n.data.includes('\n')?null:str(n.data,sc);
+  if(n.nodeType===3)return /^\s*$/.test(n.data)&&n.data.includes('\n')?null:tr(n.data,sc);
   if(n.nodeType!==1)return null;
   const tag=n.localName;
   if(tag==='sc-if')return val(n.getAttribute('value'),sc)?h(F,null,...kids(n,sc)):null;
   if(tag==='sc-for'){const as=n.getAttribute('as'),list=val(n.getAttribute('list'),sc)||[];return h(F,null,...list.map((it,j)=>h(F,{key:j},...kids(n,{...sc,[as]:it}))));}
   const p={};for(const a of n.attributes){if(a.name.startsWith('hint-'))continue;
-   const k=ATTR[a.name]||(/^(aria|data)-/.test(a.name)?a.name:camel(a.name));p[k]=k==='style'?css(str(a.value,sc)):val(a.value,sc);}
+   const k=ATTR[a.name]||(/^(aria|data)-/.test(a.name)?a.name:camel(a.name));p[k]=k==='style'?css(str(a.value,sc)):TXT.test(a.name)?tr(a.value,sc):val(a.value,sc);}
   return h(tag,p,...kids(n,sc));}
  const tpl=document.getElementById('tpl').content;
  return class extends React.Component{render(){return h(F,null,...kids(tpl,this.renderVals()));}};})();
@@ -1159,9 +1301,9 @@ function bakeGlass(R,wx){const s=new Spr(R.W,R.H);for(const p of R.panes)for(let
 const AMB={cloudy:'#675C84',snow:'#5D5E8E',sunny:'#C2AE94'};
 const WIN_LIGHT={rain:['120,130,200',.55,1],cloudy:['150,150,190',.6,1.1],snow:['165,175,225',.6,1.1],sunny:['255,236,190',1,1.9]};
 const WX_LINES={rain:[],cloudy:['looks like it might rain later','so grey out there. perfect for cocoa'],sunny:['so much sun today!','the light through the windows is so pretty'],snow:['it is snowing! look at the windows','first snow of the year~']};
-const STATUSES=[{v:'none',label:'Just sitting'},{v:'reading',label:'Reading'},{v:'tea',label:'Sipping tea'},{v:'working',label:'Working'},{v:'writing',label:'Journaling'},{v:'music',label:'Listening to music'},{v:'daydream',label:'Daydreaming'}];
+const STATUSES=[{v:'none',label:'Just sitting'},{v:'reading',label:'Reading'},{v:'tea',label:'Sipping tea'},{v:'working',label:'Working'},{v:'writing',label:'Journaling'},{v:'music',label:'Listening to music'},{v:'dnd',label:'Headphones on · not chatting'},{v:'daydream',label:'Daydreaming'}];
 function statusLabel(v){const s=STATUSES.find(x=>x.v===(v||'none'));return s?s.label:'Just sitting';}
-const STATUS_SAY={none:'*stretches*',reading:'*opens a book*',tea:'*pours some tea*',working:'*opens the laptop*',writing:'*uncaps a pen*',music:'*puts on headphones*',daydream:'*gazes out the window*'};
+const STATUS_SAY={none:'*stretches*',reading:'*opens a book*',tea:'*pours some tea*',working:'*opens the laptop*',writing:'*uncaps a pen*',music:'*puts on headphones*',dnd:'*slips on headphones*',daydream:'*gazes out the window*'};
 function laptopPiece(screen){return piece('prop:laptop'+(screen?'S':'B'),13,9,6,8,(D)=>{const {R}=D;if(screen){R(1,0,11,6,'#3A3352');R(2,1,9,4,C.mint);R(3,2,5,1,C.cream);R(3,3,3,1,C.slate);}else{R(1,0,11,6,C.chrome2);R(5,2,3,2,C.cream);}R(0,6,13,2,C.chrome);R(0,7,13,1,C.chrome2);});}
 function notebookPiece(){return piece('prop:notebook',12,6,6,5,(D)=>{const {R,L}=D;R(0,1,11,4,C.cream);R(5,1,1,4,C.slate);R(1,2,3,1,'#B8B09A');R(7,2,3,1,'#B8B09A');R(1,3,2,1,'#B8B09A');R(7,3,2,1,'#B8B09A');L(9,0,11,4,C.coral);});}
 const WEATHERS=[{v:'rain',label:'Rainy',sub:'rain on the glass'},{v:'cloudy',label:'Cloudy',sub:'soft grey sky'},{v:'sunny',label:'Sunny',sub:'golden daylight'},{v:'snow',label:'Snowy',sub:'quiet flurries'}];
@@ -1229,7 +1371,7 @@ class Engine{
   if(sipNow||false)f.act='sip';else if(st==='tea')f.act=((t+ph)%4.5)<1.4?'sip':'hold';else if(st==='reading'){f.act='read';f.fr=((t+ph)%5)<.35?1:0;}
   else if((o.view==='side'||o.walker)&&(ITEMS[who.item]||{}).cup)f.act=((t+ph)%4.5)<1.4?'sip':'hold';/* side seats: no room on the table, so the cup stays in hand and gets sipped */
   if(f.act==='sip'||f.act==='hold'){const it=ITEMS[who.item]||{};f.cup=it.cup||C.cream;f.liq=({chai:'#B5703A',espresso:'#3A1E18',cocoa:C.wd1,matcha:'#9DB45E'})[who.item]||'#B5703A';}
-  if(st==='music'){const nc=normCfg(cfg);if(nc.extras.indexOf('headphones')<0)cfg=Object.assign({},nc,{extras:nc.extras.concat(['headphones'])});}
+  if(st==='music'||st==='dnd'){const nc=normCfg(cfg);if(nc.extras.indexOf('headphones')<0)cfg=Object.assign({},nc,{extras:nc.extras.concat(['headphones'])});}
   if(st==='daydream')cfg=Object.assign({},cfg,{face:'sleepy'});
   if(o.walker)f.stand=o.walker.path.length?2+(Math.floor(t*7)%2):1;
   if(st!=='daydream'&&((t+ph)%4.1)<.13)f.blink=1;const pc=chibiPiece(cfg,o.view,o.flip,f);o.cur=pc;
@@ -1258,7 +1400,7 @@ class Engine{
  focusMine(){if(this.me&&this.me.seat)this.focus=this.me.seat.id;}
  placeItem(type){if(!this.me||!this.me.seat)return;this.me.item=type;this.me.itemT=performance.now();this.buildDyn();const sp=this.me.seat.spot;this.sparkle(sp[0],sp[1]-4);}
  sip(){if(!this.me||!this.me.item)return;this.me.sipT=performance.now();this.say('me',pick(['*sip*','mm, perfect','*happy sip*']));}
- say(who,text){const now=performance.now();this.bubbles=this.bubbles.filter(b=>b.who!==who);this.bubbles.push({who,text,t:now,dur:Math.min(8000,Math.max(3600,2400+text.length*70))});if(this.bubbles.length>5)this.bubbles.shift();}
+ say(who,text,raw){if(!raw)text=L(text);const now=performance.now();this.bubbles=this.bubbles.filter(b=>b.who!==who);this.bubbles.push({who,text,t:now,dur:Math.min(8000,Math.max(3600,2400+text.length*70))});if(this.bubbles.length>5)this.bubbles.shift();}
  anchor(who){for(const o of this.order)if(o.who===who)return [o.ax,(o.topY!==undefined?o.topY:o.ay-(o.head||20))];return null;}
  pDown(e){if(this.root)try{this.root.focus({preventScroll:true});}catch(_){}this.m.down=true;this.m.drag=false;this.m.sx=e.clientX;this.m.sy=e.clientY;this.m.lx=e.clientX;this.m.ly=e.clientY;this.pMove(e);}
  pMove(e){const r=this.cv.getBoundingClientRect();this.m.x=e.clientX-r.left;this.m.y=e.clientY-r.top;this.m.on=true;
@@ -1320,11 +1462,11 @@ class Engine{
   const vg=c.createRadialGradient(sw/2,sh/2,Math.min(sw,sh)*.4,sw/2,sh/2,Math.max(sw,sh)*.72);vg.addColorStop(0,'rgba(28,21,36,0)');vg.addColorStop(1,'rgba(28,21,36,.45)');c.fillStyle=vg;c.fillRect(0,0,sw,sh);
   if(this.fa>.01){const f=this.focusPt(),p=this.toS(f[0],f[1]),r=Math.min(sw,sh)*.34;const g=c.createRadialGradient(p[0],p[1],r*.55,p[0],p[1],r*1.7);g.addColorStop(0,'rgba(28,21,36,0)');g.addColorStop(1,'rgba(28,21,36,'+(.62*this.fa)+')');c.fillStyle=g;c.fillRect(0,0,sw,sh);}
   this.hov=this.hitTest();if(this.cv)this.cv.style.cursor=this.hov?'pointer':(this.focus?'default':(this.m.down&&this.m.drag?'grabbing':'grab'));
-  if(this.focus&&this.fa>.6){const fs=R.seatMap[this.focus];for(const s of R.seats){if(!s.occ||s.zone!==fs.zone)continue;const who=this.person(s.occ);if(!who)continue;const a=this.anchor(s.occ==='me'?'me':who.id);if(!a)continue;const p=this.toS(a[0],a[1]);this.tag(c,p[0],p[1]-8,who.name+(s.occ==='me'?' (you)':'')+(who.status&&who.status!=='none'?' · '+statusLabel(who.status).toLowerCase():''),MOODS[who.mood]||MOODS.open);}}
+  if(this.focus&&this.fa>.6){const fs=R.seatMap[this.focus];for(const s of R.seats){if(!s.occ||s.zone!==fs.zone)continue;const who=this.person(s.occ);if(!who)continue;const a=this.anchor(s.occ==='me'?'me':who.id);if(!a)continue;const p=this.toS(a[0],a[1]);this.tag(c,p[0],p[1]-8,(s.occ==='me'?L('{name} (you)',{name:who.name}):who.name)+(who.status&&who.status!=='none'?' · '+L(statusLabel(who.status)).toLowerCase():''),MOODS[who.mood]||MOODS.open);}}
   this.bubbles=this.bubbles.filter(b=>now-b.t<b.dur);for(const b of this.bubbles){const a=this.anchor(b.who);if(!a)continue;const p=this.toS(a[0],a[1]);const lift=(this.focus&&this.fa>.6)?26:6;this.bubble(c,p[0],p[1]-lift,b.text,now-b.t,b.dur-(now-b.t),b.who==='me');}
-  if(this.hov&&!this.m.down)this.tip(c,this.m.x,this.m.y,this.tipText(this.hov));}
+  if(this.hov&&!this.m.down){const tt=this.tipText(this.hov),nm=/^(me|guest|staff|cat)$/.test(this.hov.type);/* names stay as typed */this.tip(c,this.m.x,this.m.y,[nm?tt[0]:L(tt[0]),L(tt[1])]);}}
  tipText(h){const R=this.R;if(h.type==='seat'){const s=R.seatMap[h.id];const zl=(R.zones.find(q=>q.id===s.zone)||{}).label;return [zl,this.me&&this.me.seat?'free seat · move here':'free seat · sit down'];}
-  if(h.type==='me')return [this.me.name+' (you)',statusLabel(this.me.status)+' · '+(MOODS[this.me.mood]||MOODS.open).label];if(h.type==='guest'||h.type==='staff'){const p=PEOPLE[h.id];return [p.name,h.type==='staff'?'barista':statusLabel(p.status)+' · '+(MOODS[p.mood]||MOODS.open).label];}
+  if(h.type==='me')return [L('{name} (you)',{name:this.me.name}),L(statusLabel(this.me.status))+' · '+L((MOODS[this.me.mood]||MOODS.open).label)];if(h.type==='guest'||h.type==='staff'){const p=PEOPLE[h.id];return [p.name,h.type==='staff'?'barista':L(statusLabel(p.status))+' · '+L((MOODS[p.mood]||MOODS.open).label)];}
   if(h.type==='radio')return ['Radiola','mix the ambience'];if(h.type==='door')return ['Wooden door','back veranda · private booth'];if(h.type==='books')return ['Bookshelf','borrow a book · read a while'];if(h.type==='stairs')return h.id==='up'?['Staircase','up to the reading loft']:['Stairs down','back to the café'];if(h.type==='item')return [ITEMS[h.id].name,'take a sip'];if(h.type==='cat'){const k=this.order.find(o=>o.who===h.id);return [CAFE_CATS[h.id].name,k&&k.buddy?'your cat tonight · purring':(k&&k.state==='sleep'?'café cat · napping':'café cat · tap to choose')];}return ['',''];}
  tip(c,x,y,tx){c.save();c.font='26px Yellowtail, cursive';const w1=c.measureText(tx[0]).width;c.font='700 11px "Pixelify Sans", monospace';const w2=c.measureText(tx[1].toUpperCase()).width;const w=Math.max(w1,w2)+30,h=54;let px=x+18,py=y+20;if(px+w>this.sw-10)px=x-w-14;if(py+h>this.sh-10)py=y-h-14;
   c.translate(px,py);c.rotate(-.025);c.fillStyle='rgba(0,0,0,.45)';sign(c,5,7,w,h);c.fill();c.lineWidth=2;c.strokeStyle=C.coral;c.save();c.translate(-5,-4);c.rotate(-.02);sign(c,0,0,w,h);c.stroke();c.restore();
@@ -1428,11 +1570,11 @@ function drawPreview(el,cfg){if(!el)return;const g=el.getContext('2d');g.setTran
  const gr=g.createRadialGradient(bx,by-70,10,bx,by-70,120);gr.addColorStop(0,'rgba(255,210,90,.18)');gr.addColorStop(1,'rgba(255,210,90,0)');g.fillStyle=gr;g.fillRect(0,0,el.width,el.height);}
 function drawIcon(el,type){if(!el)return;const g=el.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,el.width,el.height);g.imageSmoothingEnabled=false;const pc=itemPiece(type),sc=3;g.drawImage(pc.cv2||pc.cv,Math.round((el.width-pc.w*sc)/2),Math.round((el.height-pc.h*sc)/2)+2,pc.w*sc,pc.h*sc);}
 function replyFor(text){const t=text.toLowerCase();
- if(/\b(hi|hello|hey|hiya|evening|morning)\b/.test(t))return pick(['hi hi! nice to have company','evening~ cozy in here, right?','hey! welcome to the table']);
- if(/rain|weather|storm|cold/.test(t))return pick(['the rain is perfect tonight','i could listen to this rain all night','right? the windows are all foggy']);
- if(/book|read|novel/.test(t))return pick(['i am on a mystery right now. no spoilers!','the shelves by the sofa have good ones']);
- if(/coffee|espresso|chai|matcha|cocoa|pie/.test(t))return pick(['the chai here is unreal','you have to try the pumpkin pie','cocoa is the correct choice tonight']);
- if(/work|study|deadline|exam|focus/.test(t))return pick(['you have got this. one sip at a time','same here. quiet focus buddies?']);
+ if(/\b(hi|hello|hey|hiya|evening|morning|hola|buenas|salut|bonjour|bonsoir|coucou)\b|привет|здравств|добр(ый|ое) (вечер|утро|день)/.test(t))return pick(['hi hi! nice to have company','evening~ cozy in here, right?','hey! welcome to the table']);
+ if(/rain|weather|storm|cold|lluvi|llueve|tiempo|frío|pluie|pleut|météo|froid|дожд|погод|холод/.test(t))return pick(['the rain is perfect tonight','i could listen to this rain all night','right? the windows are all foggy']);
+ if(/book|read|novel|libro|leer|leyendo|novela|livre|lire|roman|книг|чита|роман/.test(t))return pick(['i am on a mystery right now. no spoilers!','the shelves by the sofa have good ones']);
+ if(/coffee|espresso|chai|matcha|cocoa|pie|café|cafe|té\b|tarta|chocolate|thé|tarte|chocolat|кофе|чай|какао|пирог|матч/.test(t))return pick(['the chai here is unreal','you have to try the pumpkin pie','cocoa is the correct choice tonight']);
+ if(/work|study|deadline|exam|focus|trabaj|estudi|travail|étud|boulot|работ|учёб|учеб|экзамен/.test(t))return pick(['you have got this. one sip at a time','same here. quiet focus buddies?']);
  if(/\?\s*$/.test(t))return pick(['hmm, good question...','ooh, let me think about that']);
  return pick(['mm, that sounds nice','haha, same','cozy vibes only','glad you sat down']);}
 function hhmm(){const d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
@@ -1494,12 +1636,12 @@ class Component extends DCLogic{
  componentDidMount(){this._wake=()=>this.audio.wake();window.addEventListener('pointerdown',this._wake);window.addEventListener('keydown',this._wake);if(this.eng)this.eng.start();this.nextWx=Date.now()+this.wxGap();this.wxTimer=setInterval(()=>this.autoWx(),15000);}
  wxGap(){return (240+Math.random()*300)*1000;}
  autoWx(){const S=this.state;if(!S.autoWeather||S.phase!=='cafe'||Date.now()<this.nextWx)return;const pool=['rain','rain','rain','cloudy','cloudy','cloudy','sunny','sunny','snow'].filter(w=>w!==S.weather);this.setWeather(pick(pool),true);}
- setStatus(v){const e=this.eng;e.setStatus(v);this.setState({status:v,statusOpen:false});this.later(()=>this.net.track(),0);this.log('','Status: '+statusLabel(v).toLowerCase()+'.','sys');if(e.me&&e.me.seat){e.say('me',STATUS_SAY[v]);if(v==='tea'&&!e.me.item)e.placeItem('chai');}}
+ setStatus(v){const e=this.eng;e.setStatus(v);this.setState({status:v,statusOpen:false});this.later(()=>this.net.track(),0);this.log('',L('Status: {s}.',{s:L(statusLabel(v)).toLowerCase()}),'sys');if(e.me){e.say('me',STATUS_SAY[v]);if(e.me.seat&&v==='tea'&&!e.me.item)e.placeItem('chai');}}
  toggleCats(force){const v=force===true?true:!this.state.catsOpen;this.setState({catsOpen:v,menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false});}
- pickCat(id){const S=this.state,e=this.eng,nid=S.buddy===id?null:id;e.adoptCat(nid);this.setState({buddy:nid,catsOpen:false});if(nid)this.log('',CAFE_CATS[nid].name+(e.R&&e.R.id!=='main'?' will wait for you in the main café.':' is coming to sit with you.'),'sys');else this.log('',CAFE_CATS[id].name+' wanders off for a nap.','sys');}
+ pickCat(id){const S=this.state,e=this.eng,nid=S.buddy===id?null:id;e.adoptCat(nid);this.setState({buddy:nid,catsOpen:false});if(nid)this.log('',L(e.R&&e.R.id!=='main'?'{cat} will wait for you in the main café.':'{cat} is coming to sit with you.',{cat:CAFE_CATS[nid].name}),'sys');else this.log('',L('{cat} wanders off for a nap.',{cat:CAFE_CATS[id].name}),'sys');}
  openLibrary(){this.setState({libOpen:true,book:null,catsOpen:false,menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false});}
  closeLibrary(){const S=this.state;this.setState({libOpen:false,book:null,bookPos:S.book?Object.assign({},S.bookPos,{[S.book]:S.page}):S.bookPos});}
- openBook(id){const S=this.state;this.setState({book:id,page:S.bookPos[id]||0});this.log('','You took '+LIB.find(b=>b.id===id).title+' off the shelf.','sys');}
+ openBook(id){const S=this.state;this.setState({book:id,page:S.bookPos[id]||0});this.log('',L('You took {book} off the shelf.',{book:LIB.find(b=>b.id===id).title}),'sys');}
  backToShelf(){const S=this.state;this.setState({book:null,bookPos:Object.assign({},S.bookPos,{[S.book]:S.page})});}
  turnPage(d){const S=this.state,b=LIB.find(x=>x.id===S.book);if(!b)return;const n=bookPages(b).length,pg=Math.max(0,Math.min(n-1,S.page+d));if(pg!==S.page)this.setState({page:pg});}
  toggleStatus(){const v=!this.state.statusOpen;this.setState({catsOpen:false,statusOpen:v,menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false});}
@@ -1508,17 +1650,17 @@ class Component extends DCLogic{
  netMe(){const S=this.state,e=this.eng,m=e&&e.me;return {id:this.net.id,name:this.myName||'Guest',cfg:this.cfg(),mood:S.mood,status:S.status,item:m&&m.item,seat:m&&m.seat?m.seat.id:null,pos:m&&!m.seat&&m.wk?(m.wk.goal||[m.wk.x,m.wk.y]).map(v=>Math.round(v)):null};}
  netSync(state){const R=this.eng.R,list=[];for(const k in state){if(k===this.net.id)continue;const metas=state[k];if(metas&&metas.length)list.push(cleanGuest(Object.assign({},metas[metas.length-1],{id:k}),R.seatMap));}
   const before=new Set(Object.keys(PEOPLE).filter(k=>k.startsWith('n_')));this.eng.setRemotes(list);this.online=list.length+1;
-  for(const g of list)if(!before.has('n_'+g.id))this.log('',g.name+' came in.','sys');for(const k of before)if(!PEOPLE[k])this.log('','Someone left.','sys');this.sync();}
- netSay(p){const who='n_'+String(p.id||'').replace(/[^a-z0-9]/g,'').slice(0,12),g=PEOPLE[who],now=Date.now();this._lastSay=this._lastSay||{};if(now-(this._lastSay[who]||0)<600)return;this._lastSay[who]=now;const text=censor(cut(p.text||'',120).trim());if(!g||!text)return;this.eng.say(who,text);this.log(g.name,text,'them');}
+  for(const g of list)if(!before.has('n_'+g.id))this.log('',L('{name} came in.',{name:g.name}),'sys');for(const k of before)if(!PEOPLE[k])this.log('','Someone left.','sys');this.sync();}
+ netSay(p){const who='n_'+String(p.id||'').replace(/[^a-z0-9]/g,'').slice(0,12),g=PEOPLE[who],now=Date.now();this._lastSay=this._lastSay||{};if(now-(this._lastSay[who]||0)<600)return;this._lastSay[who]=now;const text=censor(cut(p.text||'',120).trim());if(!g||!text)return;this.eng.say(who,text,true);this.log(g.name,text,'them',true);}
  later(fn,ms){this.timers.push(setTimeout(fn,ms));}
  cfg(){const s=this.state;return {species:s.species,fur:s.fur,pattern:s.pattern,body:s.body,skin:s.skin,eyes:s.eyes,hairStyle:s.hairStyle,hairColor:s.hairColor,top:s.top,outfit:s.outfit,bottom:s.bottom,bottomColor:s.bottomColor,extras:s.extras.slice(),face:s.face};}
  sync(){const e=this.eng;if(!e)return;const seated=!!(e.me&&e.me.seat),focused=!!e.focus,focusMine=focused&&seated&&e.focus===e.me.seat.id;let next=null;const fs=focused&&e.R.seatMap[e.focus];
   if(fs&&fs.occ&&fs.occ!=='me'&&e.me){const who=PEOPLE[fs.occ];let best=null,bd=1e9,mine=false;for(const q of e.R.seats){if(q.zone!==fs.zone)continue;if(q.occ==='me'){mine=true;break;}if(q.occ)continue;const d=Math.hypot(q.x-fs.x,q.y-fs.y);if(d<bd){bd=d;best=q;}}if(!mine)next={name:who?who.name:'them',seat:best?best.id:null};}
   this.setState(s=>({seated,focused,focusMine,next,ver:s.ver+1}));}
- log(who,text,kind){this.setState(s=>({log:s.log.slice(-80).concat([{who,text,time:hhmm(),kind:kind||'them'}])}));}
- enter(){const S=this.state,name=censor((S.nick||'').trim()||'Pebble');if(S.phase==='wardrobe'){this.myName=name;this.eng.updateMe(this.cfg(),name,S.mood);this.setState({phase:'cafe'});this.log('','New look saved. Looking good, '+name+'.','sys');this.later(()=>this.net.track(),0);return;}this.myName=name;this.eng.setMe(this.cfg(),name,S.mood,S.status);if(!S.radioOn){const L=S.levels,l={};for(const k in L)l[k]=L[k]/100;try{this.audio.start(l);}catch(err){}}this.setState({phase:'cafe',radioOn:true});this.net.join(this.state.roomId,this.state.roomCode);
+ log(who,text,kind,raw){if(!raw&&kind!=='me')text=L(text);this.setState(s=>({log:s.log.slice(-80).concat([{who,text,time:hhmm(),kind:kind||'them'}])}));}
+ enter(){const S=this.state,name=censor((S.nick||'').trim()||'Pebble');if(S.phase==='wardrobe'){this.myName=name;this.eng.updateMe(this.cfg(),name,S.mood);this.setState({phase:'cafe'});this.log('',L('New look saved. Looking good, {name}.',{name}),'sys');this.later(()=>this.net.track(),0);return;}this.myName=name;this.eng.setMe(this.cfg(),name,S.mood,S.status);if(!S.radioOn){const L=S.levels,l={};for(const k in L)l[k]=L[k]/100;try{this.audio.start(l);}catch(err){}}this.setState({phase:'cafe',radioOn:true});this.net.join(this.state.roomId,this.state.roomCode);
   if(this.inviteCode){const c=this.inviteCode;this.inviteCode=null;try{history.replaceState(null,'',location.pathname);}catch(_){}this.later(()=>this.goRoom(c.startsWith('VRD')?'veranda':'booth',c),400);}
-  this.log('','Badge punched. '+name+' came in from the '+({rain:'rain',cloudy:'grey afternoon',sunny:'sunshine',snow:'snow'})[S.weather]+'.','sys');if(this.eng.R.id==='main')this.later(()=>{const l=(S.weather==='sunny'?'good afternoon, ':'evening, ')+name+'! sit anywhere you like';this.eng.say('juni',l);this.log('Juni',l,'them');},800);
+  this.log('',L('Badge punched. {name} came in from the '+({rain:'rain',cloudy:'grey afternoon',sunny:'sunshine',snow:'snow'})[S.weather]+'.',{name}),'sys');if(this.eng.R.id==='main')this.later(()=>{const l=L((S.weather==='sunny'?'good afternoon':'evening')+', {name}! sit anywhere you like',{name});this.eng.say('juni',l);this.log('Juni',l,'them');},800);
   this.later(()=>{try{this.root&&this.root.focus({preventScroll:true});}catch(_){}},50);}
  zoneLabel(z){const q=this.eng.R.zones.find(x=>x.id===z);return q?q.label:z;}
  onFloorTap(x,y){const e=this.eng;if(this.state.phase!=='cafe'||!e.me)return;const was=!!e.me.seat;if(!e.walkTo(x,y))return;if(was){e.overview();this.log('','You stood up.','sys');}this.sync();this.net.track();}
@@ -1527,8 +1669,8 @@ class Component extends DCLogic{
   /* walk over first; sit on arrival (or right away if the seat cannot be reached on foot) */
   if(e.walkTo(a[0],a[1],()=>this.sitNow(id))){if(was)e.overview();this.sync();this.net.track();}else this.sitNow(id);}
  sitNow(id){const e=this.eng,s=e.R.seatMap[id];if(!s||this.state.phase!=='cafe')return;if(s.occ&&s.occ!=='me'){this.log('','Someone just took that seat.','sys');return;}const moved=!!(e.me&&e.me.seat);if(!e.sit(id))return;this.sync();
-  this.log('',(moved?'Moved to the ':'Sat down at the ')+this.zoneLabel(s.zone).toLowerCase()+'.','sys');this.net.track();
-  if(e.R.id==='main'&&this.state.mood!=='solo'){const mate=e.R.guests.find(g=>e.R.seatMap[g.seat].zone===s.zone&&PEOPLE[g.p].mood==='open');if(mate)this.later(()=>{const l='oh hi! pull up a chair';e.say(mate.p,l);this.log(PEOPLE[mate.p].name,l,'them');},1300);}}
+  this.log('',L(moved?'Moved to the {z}.':'Sat down at the {z}.',{z:L(this.zoneLabel(s.zone)).toLowerCase()}),'sys');this.net.track();
+  if(e.R.id==='main'&&this.state.mood!=='solo'&&this.state.status!=='dnd'){const mate=e.R.guests.find(g=>e.R.seatMap[g.seat].zone===s.zone&&PEOPLE[g.p].mood==='open');if(mate)this.later(()=>{const l='oh hi! pull up a chair';e.say(mate.p,l);this.log(PEOPLE[mate.p].name,l,'them');},1300);}}
  autoSit(){const e=this.eng,R=e.R;if(this.state.phase!=='cafe'||!e.me||e.me.seat)return;const mate=R.seats.find(s=>s.occ&&s.occ.startsWith('n_'));
   const pick=(mate&&R.seats.find(s=>!s.occ&&s.zone===mate.zone))||R.seats.find(s=>!s.occ);if(pick)this.onSeatTap(pick.id);}
  sitZone(z){const e=this.eng,s=e.R.seats.find(x=>x.zone===z&&!x.occ);if(s)this.onSeatTap(s.id);}
@@ -1538,17 +1680,18 @@ class Component extends DCLogic{
  toggleMixer(force){const v=force===true?true:!this.state.mixerOpen;this.setState({catsOpen:false,mixerOpen:v,menuOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false});}
  toggleRooms(force){const v=force===true?true:!this.state.roomsOpen;this.setState({catsOpen:false,roomsOpen:v,menuOpen:false,mixerOpen:false,weatherOpen:false,statusOpen:false,joinMsg:''});}
  toggleWeather(force){const v=force===true?true:!this.state.weatherOpen;this.setState({catsOpen:false,weatherOpen:v,menuOpen:false,mixerOpen:false,roomsOpen:false,statusOpen:false});}
- setWeather(w,auto){if(w===this.state.weather)return;this.nextWx=Date.now()+this.wxGap();this.eng.setWeather(w);this.setState({weather:w});this.setLevel('rain',w==='rain'?40:0);const n=WEATHERS.find(x=>x.v===w);this.log('',(auto?'The weather shifted outside: ':'The sky outside turned ')+n.label.toLowerCase()+'.','sys');if(this.eng.R.id==='main'){const L=WX_LINES[w]&&WX_LINES[w].length?WX_LINES[w]:['oh, the rain is back'];this.later(()=>this.eng.say('mochi',pick(L)),900);}}
+ setWeather(w,auto){if(w===this.state.weather)return;this.nextWx=Date.now()+this.wxGap();this.eng.setWeather(w);this.setState({weather:w});this.setLevel('rain',w==='rain'?40:0);const n=WEATHERS.find(x=>x.v===w);this.log('',L(auto?'The weather shifted outside: {w}.':'The sky outside turned {w}.',{w:L(n.label).toLowerCase()}),'sys');if(this.eng.R.id==='main'){const L=WX_LINES[w]&&WX_LINES[w].length?WX_LINES[w]:['oh, the rain is back'];this.later(()=>this.eng.say('mochi',pick(L)),900);}}
  toggleLog(){this.setState({logOpen:!this.state.logOpen});}
+ setLang(l){LANG=l;try{localStorage.setItem('tw-lang',l);}catch(_){}document.documentElement.lang=l;this.setState({lang:l});}
  toggleMore(){this.setState({moreOpen:!this.state.moreOpen,catsOpen:false,menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false,logOpen:false});}
  escape(){const S=this.state;if(S.libOpen){this.closeLibrary();return;}if(S.moreOpen){this.setState({moreOpen:false});return;}if(S.menuOpen||S.mixerOpen||S.roomsOpen||S.weatherOpen||S.statusOpen){this.setState({menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false});return;}if(this.eng.focus)this.stepBack();}
- order(type){const e=this.eng;if(!e.me||!e.me.seat)return;e.placeItem(type);this.setState({menuOpen:false,lastItem:type});this.net.track();const n=ITEMS[type].name.toLowerCase();this.log('','Ordered: '+n+'.','sys');
-  if(e.R.id==='main')this.later(()=>{const l=pick(['one '+n+', enjoy!','careful, it is warm~','good choice. that one is my favorite']);e.say('juni',l);this.log('Juni',l,'them');},900);}
- sendChat(){const S=this.state,text=censor((S.chat||'').trim()),e=this.eng;if(!text||!e.me)return;e.say('me',text);this.log(this.myName||'You',text,'me');this.setState({chat:''});this.net.say(text);
-  if(e.R.id!=='main'||S.mood==='solo'||!e.me.seat)return;const mz=e.me.seat.zone;const near=e.R.guests.filter(g=>e.R.seatMap[g.seat].zone===mz&&PEOPLE[g.p].mood!=='solo');
+ order(type){const e=this.eng;if(!e.me||!e.me.seat)return;e.placeItem(type);this.setState({menuOpen:false,lastItem:type});this.net.track();const n=L(ITEMS[type].name).toLowerCase();this.log('',L('Ordered: {item}.',{item:n}),'sys');
+  if(e.R.id==='main')this.later(()=>{const l=pick([L('one {item}, enjoy!',{item:n}),'careful, it is warm~','good choice. that one is my favorite']);e.say('juni',l);this.log('Juni',l,'them');},900);}
+ sendChat(){const S=this.state,text=censor((S.chat||'').trim()),e=this.eng;if(!text||!e.me)return;e.say('me',text,true);this.log(this.myName||'You',text,'me');this.setState({chat:''});this.net.say(text);
+  if(e.R.id!=='main'||S.mood==='solo'||S.status==='dnd'||!e.me.seat)return;const mz=e.me.seat.zone;const near=e.R.guests.filter(g=>e.R.seatMap[g.seat].zone===mz&&PEOPLE[g.p].mood!=='solo');
   let who=near.length?near[0].p:(Math.random()<.6?'mochi':'juni');if(!near.length&&Math.random()<.25)return;const r=replyFor(text);this.later(()=>{e.say(who,r);this.log(PEOPLE[who].name,r,'them');},1500+Math.random()*1300);}
  pickSong(e){const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(!/^audio\//.test(f.type)&&!/\.(mp3|m4a|aac|wav|ogg|oga|flac|opus)$/i.test(f.name)){this.log('','That file is not a song the radio can play.','sys');return;}
-  const go=()=>this.audio.playFile(f).then(ok=>{if(ok){this.setState({song:f.name.replace(/\.[^.]+$/,'').slice(0,40)});this.log('','Now playing your song: '+f.name.replace(/\.[^.]+$/,'').slice(0,40)+'.','sys');}else this.log('','The radio could not play that file.','sys');});
+  const go=()=>this.audio.playFile(f).then(ok=>{if(ok){this.setState({song:f.name.replace(/\.[^.]+$/,'').slice(0,40)});this.log('',L('Now playing your song: {s}.',{s:f.name.replace(/\.[^.]+$/,'').slice(0,40)}),'sys');}else this.log('','The radio could not play that file.','sys');});
   if(!this.state.radioOn)this.togglePower();go();}
  stopSong(){this.audio.stopFile();this.setState({song:null});}
  pickStation(i){this.audio.wake();if(this.state.song)this.stopSong();this.audio.setStation(i);this.setState({station:i});if(!this.state.radioOn)this.togglePower();}
@@ -1560,7 +1703,7 @@ class Component extends DCLogic{
  endKnob(){this.knob=null;if(this._km){window.removeEventListener('mousemove',this._km);window.removeEventListener('mouseup',this._ku);window.removeEventListener('touchmove',this._km);window.removeEventListener('touchend',this._ku);this._km=null;}}
  genCode(id){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(6));let s='';for(let i=0;i<6;i++)s+=A[r[i]%A.length];return (id==='veranda'?'VRD-':'BTH-')+s;}
  goRoom(id,code){const S=this.state;if(id===S.roomId&&!code){this.setState({roomsOpen:false});return;}const c=(id==='main'||id==='loft')?'':(code||S.codes[id]||this.genCode(id));this.setState({fading:true,roomsOpen:false});
-  this.later(()=>{this.eng.setRoom(id,c);this.net.join(id,c);if(c)this.later(()=>this.autoSit(),1500);this.setState(s=>({roomId:id,roomCode:c,codes:Object.assign({},s.codes,c?{[id]:c}:{}),copied:false}));this.sync();const nm=ROOMS.find(r=>r.id===id).name;this.log('',id==='loft'?'Up the stairs to the reading loft.':(S.roomId==='loft'&&id==='main'?'Back down the stairs to the café.':'Through the door to the '+nm.toLowerCase()+(c?' ('+c+')':'')+'.'),'sys');if(c&&!code)this.log('Juni','this room is private. to bring someone in: Menu → Rooms → Copy link','them');},280);
+  this.later(()=>{this.eng.setRoom(id,c);this.net.join(id,c);if(c)this.later(()=>this.autoSit(),1500);this.setState(s=>({roomId:id,roomCode:c,codes:Object.assign({},s.codes,c?{[id]:c}:{}),copied:false}));this.sync();const nm=ROOMS.find(r=>r.id===id).name;this.log('',id==='loft'?'Up the stairs to the reading loft.':(S.roomId==='loft'&&id==='main'?'Back down the stairs to the café.':L('Through the door to the {room}{code}.',{room:L(nm).toLowerCase(),code:c?' ('+c+')':''})),'sys');if(c&&!code)this.log('Juni','this room is private. to bring someone in: Menu → Rooms → Copy link','them');},280);
   this.later(()=>this.setState({fading:false}),720);}
  joinRoom(){const c=(this.state.joinCode||'').trim().toUpperCase();const m=/^(VRD|BTH)-[A-Z0-9]{4,6}$/.exec(c);if(!m){this.setState({joinMsg:'That code does not open any door here. Codes look like VRD-4KQ2.'});return;}this.setState({joinCode:'',joinMsg:''});this.goRoom(m[1]==='VRD'?'veranda':'booth',c);}
  inviteLink(){return location.origin+location.pathname+'?code='+this.state.roomCode;}
@@ -1586,13 +1729,13 @@ class Component extends DCLogic{
 
  renderVals(){const S=this.state,E=this.eng,R=E?E.R:null;
   const opt=(arr,key,cls)=>arr.map(o=>({v:o.v,label:o.label,on:o.v===S[key],cls:cls+(o.v===S[key]?' on':''),pick:()=>this.setState({[key]:o.v})}));
-  const zones=R?R.zones.map((z,i)=>{const seats=R.seats.filter(s=>s.zone===z.id),free=seats.filter(s=>!s.occ).length,mine=seats.some(s=>s.occ==='me');return {label:z.label,cls:'rb rs tw-zone '+(ZONE_FILL[z.id]||'cream')+(i%2?' tilt-r':' tilt-l'),full:free===0&&!mine,freeText:mine?'you are here':(free===0?'all taken':free+' of '+seats.length+' open'),go:()=>{if(mine)this.backToSeat();else this.sitZone(z.id);}};}):[];
+  const zones=R?R.zones.map((z,i)=>{const seats=R.seats.filter(s=>s.zone===z.id),free=seats.filter(s=>!s.occ).length,mine=seats.some(s=>s.occ==='me');return {label:z.label,cls:'rb rs tw-zone '+(ZONE_FILL[z.id]||'cream')+(i%2?' tilt-r':' tilt-l'),full:free===0&&!mine,freeText:mine?'you are here':(free===0?'all taken':L('{n} of {m} open',{n:free,m:seats.length})),go:()=>{if(mine)this.backToSeat();else this.sitZone(z.id);}};}):[];
   const lv=S.levels,chDefs=[['rain','Rain on glass'],['fire','Fireplace'],['murmur','Café murmur'],['music',S.song?'Your song':'Music']];
   const channels=chDefs.map(a=>({id:'tw-ch-'+a[0],label:a[1],val:lv[a[0]],pct:lv[a[0]]+'%',deg:Math.round(-135+lv[a[0]]*2.7),onChange:(e)=>this.setLevel(a[0],+e.target.value),grab:(e)=>this.grabKnob(a[0],e)}));
   const inCafe=S.phase==='cafe';
   return {
    setRoot:this.setRoot,setCanvas:this.setCanvas,setLogBox:this.setLogBox,previewRef:this.previewRef,
-   inCafe,showTicket:S.phase!=='cafe',roomLabel:(R?R.name:'Main café')+(S.roomCode?' · '+S.roomCode:' · twilight coffee house')+(this.online>1?' · '+this.online+' here':''),
+   inCafe,showTicket:S.phase!=='cafe',roomLabel:L(R?R.name:'Main café')+(S.roomCode?' · '+S.roomCode:' · '+L('twilight coffee house'))+(this.online>1?' · '+L('{n} here',{n:this.online}):''),
    showZones:inCafe&&!S.focused,zones,hintText:S.seated?'Tap the floor to get up and walk, an open seat to move, or a guest to peek at their table.':'Tap the floor to walk, or an open seat to sit. Drag to look around, scroll to zoom.',
    focused:S.focused,seated:S.seated,showBackToSeat:S.seated&&!S.focusMine,
    chat:S.chat,chatPh:S.mood==='solo'?'Jot a note to yourself…':S.seated?'Say something to your table…':'Say something to the room…',inCafe,
@@ -1600,46 +1743,47 @@ class Component extends DCLogic{
    stepBack:()=>this.stepBack(),backToSeat:()=>this.backToSeat(),
    toggleMenu:()=>this.toggleMenu(),toggleMixer:()=>this.toggleMixer(),toggleRooms:()=>this.toggleRooms(),toggleLog:()=>this.toggleLog(),
    menuOpen:S.menuOpen,mixerOpen:S.mixerOpen,roomsOpen:S.roomsOpen,logOpen:S.logOpen,
-   radioBtnCls:'rb rs tilt-l '+(S.radioOn?'coral':'mint'),logCount:String(S.log.length),logEmpty:S.log.length===0,padTable:'Table: '+(E&&E.me&&E.me.seat?this.zoneLabel(E.me.seat.zone):'not seated'),
+   radioBtnCls:'rb rs tilt-l '+(S.radioOn?'coral':'mint'),logCount:String(S.log.length),logEmpty:S.log.length===0,padTable:L('Table: {t}',{t:E&&E.me&&E.me.seat?L(this.zoneLabel(E.me.seat.zone)):L('not seated')}),
    log:S.log.map(m=>({who:m.who?m.who+':':'·',text:m.text,time:m.time,cls:'tw-pad-line'+(m.kind==='me'?' tw-pad-me':m.kind==='sys'?' tw-pad-sys':'')})),
    song:S.song,hasSong:!!S.song,onSong:(e)=>this.pickSong(e),stopSong:()=>this.stopSong(),
    stations:this.audio.stations.map((x,i)=>({label:x.label,on:!S.song&&S.station===i,cls:'tw-chip tw-st'+(!S.song&&S.station===i?' on':''),pick:()=>this.pickStation(i)})),
    songChipCls:'tw-chip tw-st'+(S.song?' on':''),songChipLabel:S.song?'♪ '+S.song:'+ Your song',radioOn:S.radioOn,powerCls:'tw-power'+(S.radioOn?' on':''),powerLabel:S.radioOn?'On air':'Power',togglePower:()=>this.togglePower(),
-   needle:S.song?92:12+S.station*24,dialNote:S.radioOn?'now playing · '+(S.song||this.audio.stations[S.station].label.toLowerCase()):'press power to warm up the tubes',channels,
+   needle:S.song?92:12+S.station*24,dialNote:S.radioOn?L('now playing · {x}',{x:S.song||L(this.audio.stations[S.station].label).toLowerCase()}):'press power to warm up the tubes',channels,
    menuItems:Object.keys(ITEMS).map(k=>({name:ITEMS[k].name,desc:ITEMS[k].desc,tag:ITEMS[k].tag,ref:this._icons[k],cls:'tw-item'+(S.lastItem===k?' on':''),pick:()=>this.order(k)})),
    roomList:ROOMS.map(r=>({name:r.name,desc:r.desc,badge:r.id===S.roomId?'you are here':r.badge,color:r.color,on:r.id===S.roomId,cls:'tw-room'+(r.id===S.roomId?' on':''),go:()=>this.goRoom(r.id)})),
    inPrivate:S.roomId!=='main'&&S.roomId!=='loft',roomCode:S.roomCode,copyLabel:S.copied?'Link copied':(typeof navigator!=='undefined'&&navigator.share?'Share link':'Copy link'),inviteLink:S.roomCode?this.inviteLink():'',copyCode:()=>this.copyCode(),
    joinCode:S.joinCode,onJoin:(e)=>this.setState({joinCode:e.target.value.toUpperCase().slice(0,10)}),onJoinKey:(e)=>{if(e.key==='Enter'){e.preventDefault();this.joinRoom();}},joinRoom:()=>this.joinRoom(),hasJoinMsg:!!S.joinMsg,joinMsg:S.joinMsg,
    ticketNo:this.ticketNo,nick:S.nick,onNick:(e)=>this.setState({nick:cut(e.target.value,16)}),onNickKey:(e)=>{if(e.key==='Enter'){e.preventDefault();this.enter();}},
-   showSitNext:!!(S.next&&S.next.seat),showTableFull:!!(S.next&&!S.next.seat),sitNextLabel:S.next?('Sit next to '+S.next.name):'',tableFullLabel:S.next?(S.next.name+'\'s table is full'):'',sitNext:()=>{if(S.next&&S.next.seat)this.onSeatTap(S.next.seat);},
+   showSitNext:!!(S.next&&S.next.seat),showTableFull:!!(S.next&&!S.next.seat),sitNextLabel:S.next?L('Sit next to {name}',{name:S.next.name}):'',tableFullLabel:S.next?L("{name}'s table is full",{name:S.next.name}):'',sitNext:()=>{if(S.next&&S.next.seat)this.onSeatTap(S.next.seat);},
    tabs:(S.species==='human'?[['look','Look'],['hair','Hair'],['clothes','Clothes'],['extras','Extras']]:[['look','Look'],['extras','Extras']]).map(a=>({label:a[1],on:S.tab===a[0],cls:'tw-tab'+(S.tab===a[0]?' on':''),pick:()=>this.setState({tab:a[0]})})),
    rows:this.rows(),badgeTitle:S.phase==='wardrobe'?'Your look':'Welcome in!',enterLabel:S.phase==='wardrobe'?'Save my look':'Punch the badge & come in',openWardrobe:()=>this.setState({phase:'wardrobe',tab:'look',menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false}),
    moods:Object.keys(MOODS).map(k=>({label:MOODS[k].label,sub:MOODS[k].sub,color:MOODS[k].color,on:S.mood===k,cls:'tw-mood'+(S.mood===k?' on':''),pick:()=>this.setState({mood:k})})),
-   weatherOpen:S.weatherOpen,toggleWeather:()=>this.toggleWeather(),weatherLabel:'Weather · '+WEATHERS.find(x=>x.v===S.weather).label,
+   weatherOpen:S.weatherOpen,toggleWeather:()=>this.toggleWeather(),weatherLabel:L('Weather · {w}',{w:L(WEATHERS.find(x=>x.v===S.weather).label)}),
    weathers:WEATHERS.map(w=>({label:w.label,sub:w.sub,on:w.v===S.weather,cls:'tw-wx'+(w.v===S.weather?' on':''),isRain:w.v==='rain',isCloudy:w.v==='cloudy',isSunny:w.v==='sunny',isSnow:w.v==='snow',pick:()=>this.setWeather(w.v)})),
    autoWeather:S.autoWeather,autoWxCls:'tw-power tw-auto'+(S.autoWeather?' on':''),autoWxLabel:S.autoWeather?'Changes on its own every few minutes':'Stays as you set it',toggleAutoWx:()=>{this.nextWx=Date.now()+this.wxGap();this.setState({autoWeather:!S.autoWeather});},
-   statusOpen:S.statusOpen,toggleStatus:()=>this.toggleStatus(),statusBtn:'Status · '+statusLabel(S.status),
+   statusOpen:S.statusOpen,toggleStatus:()=>this.toggleStatus(),statusBtn:L('Status · {s}',{s:L(statusLabel(S.status))}),
    libOpen:S.libOpen,libList:S.libOpen&&!S.book,libReading:S.libOpen&&!!S.book,closeLibrary:()=>this.closeLibrary(),backToShelf:()=>this.backToShelf(),
    libBooks:LIB.map(b=>({title:b.title,author:b.author,year:String(b.year),col:b.col,tc:b.tc,mark:S.bookPos[b.id]?' · bookmarked':'',open:()=>this.openBook(b.id)})),
    ...(()=>{const b=S.book&&LIB.find(x=>x.id===S.book);if(!b)return {readTitle:'',readAuthor:'',readRun:'',readParas:[],pageLabel:'',prevPage:()=>{},nextPage:()=>{},pageRef:()=>{}};const pg=bookPages(b),P=pg[Math.min(S.page,pg.length-1)],key=b.id+':'+S.page;
-     return {readTitle:b.title,readAuthor:b.author+' · '+b.year,readRun:P.h,readParas:P.ps.map(t=>t.charAt(0)==='§'?{t:t.slice(1),cls:'ptitle'}:{t,cls:t.indexOf('\n')>=0?'poem':''}),pageLabel:'Page '+(S.page+1)+' of '+pg.length,
+     return {readTitle:b.title,readAuthor:b.author+' · '+b.year,readRun:P.h,readParas:P.ps.map(t=>t.charAt(0)==='§'?{t:t.slice(1),cls:'ptitle'}:{t,cls:t.indexOf('\n')>=0?'poem':''}),pageLabel:L('Page {a} of {b}',{a:S.page+1,b:pg.length}),
       prevPage:()=>this.turnPage(-1),nextPage:()=>this.turnPage(1),pageRef:(el)=>{if(el&&this._pgKey!==key){this._pgKey=key;el.scrollTop=0;}}};})(),
    showReadHere:S.libOpen&&!!S.book&&S.seated&&S.status!=='reading',readHere:()=>{this.setStatus('reading');},
-   catsOpen:S.catsOpen,toggleCats:()=>this.toggleCats(),catsBtn:S.buddy?(CAFE_CATS[S.buddy].name+' is with you'):'Choose a café cat',
+   catsOpen:S.catsOpen,toggleCats:()=>this.toggleCats(),catsBtn:S.buddy?L('{name} is with you',{name:CAFE_CATS[S.buddy].name}):'Choose a café cat',
    cats:Object.keys(CAFE_CATS).map(k=>({name:CAFE_CATS[k].name,desc:CAFE_CATS[k].desc,tag:S.buddy===k?'With you · let go':'Choose',ref:this._catIcons[k],cls:'tw-item'+(S.buddy===k?' on':''),pick:()=>this.pickCat(k)})),
    statuses:STATUSES.map(x=>({label:x.label,on:x.v===S.status,cls:'tw-chip'+(x.v===S.status?' on':''),pick:()=>this.setStatus(x.v)})),
    enter:()=>this.enter(),fading:S.fading,
+   langs:LANGS.map(l=>({code:l[1],name:l[2],on:l[0]===LANG,cls:'tw-lang'+(l[0]===LANG?' on':''),pick:()=>this.setLang(l[0])})),
    ...(()=>{const f=S.log.filter(m=>m.kind!=='sys').slice(-4);return {hasFeed:inCafe&&f.length>0,feed:f.map(m=>({who:m.who+':',text:m.text,cls:'tw-feed-line'+(m.kind==='me'?' me':'')}))};})(),
    moreOpen:S.moreOpen,toggleMore:()=>this.toggleMore(),
    moreItems:(()=>{const go=fn=>()=>{this.setState({moreOpen:false});fn();};const it=[
     {label:'Radio',sub:S.radioOn?'on air':'off',go:go(()=>this.toggleMixer(true))},
-    {label:'Weather',sub:WEATHERS.find(x=>x.v===S.weather).label.toLowerCase(),go:go(()=>this.toggleWeather(true))},
-    {label:'Diner pad',sub:S.log.length+' notes',go:go(()=>this.setState({logOpen:true}))},
-    {label:'Rooms',sub:(R?R.name:'Main café').toLowerCase(),go:go(()=>this.toggleRooms(true))},
+    {label:'Weather',sub:L(WEATHERS.find(x=>x.v===S.weather).label).toLowerCase(),go:go(()=>this.toggleWeather(true))},
+    {label:'Diner pad',sub:L('{n} notes',{n:S.log.length}),go:go(()=>this.setState({logOpen:true}))},
+    {label:'Rooms',sub:L(R?R.name:'Main café').toLowerCase(),go:go(()=>this.toggleRooms(true))},
     {label:'Wardrobe',sub:'change your look',go:go(()=>this.setState({phase:'wardrobe',tab:'look'}))}];
+    it.splice(0,0,{label:'Status',sub:L(statusLabel(S.status)).toLowerCase(),go:go(()=>this.setState({statusOpen:true,catsOpen:false,menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false}))});
     if(S.seated)it.splice(0,0,{label:"Today's special",sub:'order to your table',go:go(()=>this.toggleMenu(true))},
-     {label:'Status',sub:statusLabel(S.status).toLowerCase(),go:go(()=>this.setState({statusOpen:true,catsOpen:false,menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false}))},
-     {label:'Café cat',sub:S.buddy?CAFE_CATS[S.buddy].name+' is with you':'choose one',go:go(()=>this.toggleCats(true))});
+     {label:'Café cat',sub:S.buddy?L('{name} is with you',{name:CAFE_CATS[S.buddy].name}):'choose one',go:go(()=>this.toggleCats(true))});
     return it;})()
   };}
 }
