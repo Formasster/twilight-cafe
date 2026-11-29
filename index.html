@@ -8,7 +8,7 @@
 <style>
 body{margin:0;background:#262321}
 a{color:#DF6B52}a:hover{color:#F3ECD0}
-.tw{position:relative;width:100%;height:100vh;min-height:620px;overflow:hidden;color:#241B17;font-family:'Pixelify Sans',monospace;outline:none;-webkit-user-select:none;user-select:none;background:repeating-linear-gradient(0deg,#262321 0 3px,#1E1B1A 3px 5px)}
+.tw{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;color:#241B17;font-family:'Pixelify Sans',monospace;outline:none;-webkit-user-select:none;user-select:none;background:repeating-linear-gradient(0deg,#262321 0 3px,#1E1B1A 3px 5px)}
 .tw-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;image-rendering:pixelated}
 .tw-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tw-ico{width:18px;height:18px;flex:none}
@@ -172,8 +172,14 @@ a{color:#DF6B52}a:hover{color:#F3ECD0}
 .tw-mood.on{opacity:1;box-shadow:0 0 0 3px #F3ECD0,0 0 0 5px #241B17;transform:translateY(-2px) rotate(-1.5deg)}
 .tw-mood-name{font-family:'Yellowtail',cursive;font-size:21px;line-height:1.05}
 .tw-mood-sub{font-size:11px;line-height:1.15}
-.tw-enter{align-self:flex-end;margin-top:8px;font-size:14px}
+.tw-enter{align-self:flex-end;margin-top:8px;font-size:14px;position:sticky;bottom:12px;z-index:3}
 .tw-fade{position:absolute;inset:0;background:#1C1524;z-index:30;pointer-events:none;animation:twFade .7s ease forwards}
+ @media (max-height:520px){
+.tw-top{top:8px}.tw-brand{padding:2px 12px 4px 8px}.tw-brand .tw-star{display:none}.tw-brand-name{font-size:22px}.tw-brand-sub{font-size:10px}
+.tw-bottom{bottom:8px;gap:6px}.tw-hint{display:none}.rb{min-height:36px;padding:4px 12px}
+.tw-feed-line:nth-last-child(n+3){display:none}
+.tw-more,.tw-radio,.tw-rooms,.tw-weather,.tw-menu,.tw-status{top:8px;bottom:8px;max-height:none;overflow:auto}
+}
 @keyframes twFade{0%{opacity:0}40%{opacity:1}100%{opacity:0}}
 @media (max-width:680px){
 .tw-stub{flex-basis:100%;border-right:none;border-bottom:3px dashed #F3ECD0;border-radius:13px 31px 0 0;flex-direction:row;flex-wrap:wrap}
@@ -275,7 +281,7 @@ Step back · Room view</button>
 <sc-if value="{{ seated }}" hint-placeholder-val="{{ false }}">
 <div class="tw-chat rs cream">
 <label class="tw-sr" for="tw-chat-in">Message your table</label>
-<input id="tw-chat-in" class="tw-chat-input" value="{{ chat }}" onChange="{{ onChat }}" onKeyDown="{{ onChatKey }}" placeholder="{{ chatPh }}" maxLength="120" autoComplete="off">
+<input id="tw-chat-in" class="tw-chat-input" value="{{ chat }}" onChange="{{ onChat }}" onKeyDown="{{ onChatKey }}" placeholder="{{ chatPh }}" maxLength="300" autoComplete="off">
 <button class="rb rs coral" onClick="{{ sendChat }}">Send</button>
 </div>
 </sc-if>
@@ -438,7 +444,7 @@ Step back · Room view</button>
 </div>
 <p class="tw-lede">A twilight coffee house. Make your regular, pick a sign, find a seat.</p>
 <label class="tw-label" for="tw-nick">Your name</label>
-<input id="tw-nick" class="tw-name" value="{{ nick }}" onChange="{{ onNick }}" onKeyDown="{{ onNickKey }}" placeholder="Pebble" maxLength="16" autoComplete="off">
+<input id="tw-nick" class="tw-name" value="{{ nick }}" onChange="{{ onNick }}" onKeyDown="{{ onNickKey }}" placeholder="Pebble" maxLength="40" autoComplete="off">
 <div class="tw-tabs" role="tablist" aria-label="Customize your avatar">
 <sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="4"><button class="{{ tb.cls }}" role="tab" aria-selected="{{ tb.on }}" onClick="{{ tb.pick }}">{{ tb.label }}</button></sc-for>
 </div>
@@ -1126,7 +1132,8 @@ function notebookPiece(){return piece('prop:notebook',12,6,6,5,(D)=>{const {R,L}
 const WEATHERS=[{v:'rain',label:'Rainy',sub:'rain on the glass'},{v:'cloudy',label:'Cloudy',sub:'soft grey sky'},{v:'sunny',label:'Sunny',sub:'golden daylight'},{v:'snow',label:'Snowy',sub:'quiet flurries'}];
 function makeGlow(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,240,190,1)');gr.addColorStop(.25,'rgba(255,210,120,.55)');gr.addColorStop(1,'rgba(255,170,80,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);return c;}
 function sign(c,x,y,w,h){c.beginPath();c.moveTo(x+8,y+2);c.quadraticCurveTo(x+w*.5,y-2,x+w-12,y);c.quadraticCurveTo(x+w+2,y,x+w,y+12);c.lineTo(x+w-2,y+h-8);c.quadraticCurveTo(x+w-2,y+h+1,x+w-14,y+h);c.lineTo(x+10,y+h-2);c.quadraticCurveTo(x-1,y+h-2,x,y+h-12);c.lineTo(x+1,y+10);c.quadraticCurveTo(x+1,y+2,x+8,y+2);c.closePath();}
-function wrapText(c,text,maxW){const words=String(text).split(/\s+/),lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(c.measureText(t).width>maxW&&cur){lines.push(cur);cur=w;}else cur=t;}if(cur)lines.push(cur);return lines.slice(0,4);}
+function wrapText(c,text,maxW){const words=[],lines=[];let cur='';for(const w of String(text).split(/\s+/)){if(c.measureText(w).width<=maxW){words.push(w);continue;}let part='';for(const ch of Array.from(w)){if(c.measureText(part+ch).width>maxW&&part){words.push(part);part=ch;}else part+=ch;}if(part)words.push(part);}
+ for(const w of words){const t=cur?cur+' '+w:w;if(c.measureText(t).width>maxW&&cur){lines.push(cur);cur=w;}else cur=t;}if(cur)lines.push(cur);return lines.slice(0,4);}
 
 /* ---------- engine ---------- */
 class Engine{
@@ -1156,9 +1163,9 @@ class Engine{
  updateMe(cfg,name,mood){if(!this.me)return;Object.assign(this.me,{cfg,name,mood});this.me.dropT=performance.now();this.me.popped=false;this.buildDyn();}
  setMe(cfg,name,mood,status){this.me={id:'me',cfg,name,mood,status:status||'none',seat:null,item:null,dropT:0,itemT:0};this.buildDyn();}
  person(id){return id==='me'?this.me:PEOPLE[id];}
- setRemotes(list){for(const k in this.rooms)this.rooms[k].seats.forEach(s=>{if(s.occ&&s.occ.startsWith('n_'))s.occ=null;});
+ setRemotes(list){for(const k in this.rooms){const rm=this.rooms[k];rm.seats.forEach(s=>{if(s.occ&&s.occ.startsWith('n_'))s.occ=null;});(rm.guests||[]).forEach(g=>{const q=rm.seatMap[g.seat];if(q&&!q.occ)q.occ=g.p;});}/* house guests come back to seats real guests left */
   for(const k in PEOPLE)if(k.startsWith('n_'))delete PEOPLE[k];
-  for(const r of list){const id='n_'+r.id;PEOPLE[id]=Object.assign({lines:['hi!']},r,{id});/* id last: bubbles and tags look the guest up by its n_ id */let s=OWN(this.R.seatMap,r.seat)&&this.R.seatMap[r.seat];if(s&&s.occ)s=this.R.seats.find(q=>q.zone===s.zone&&!q.occ);if(s)s.occ=id;}
+  for(const r of list){const id='n_'+r.id;PEOPLE[id]=Object.assign({lines:['hi!']},r,{id});/* id last: bubbles and tags look the guest up by its n_ id */let s=OWN(this.R.seatMap,r.seat)&&this.R.seatMap[r.seat];if(s&&s.occ){const z=s.zone,Q=this.R.seats,npc=q=>q.occ&&q.occ!=='me'&&!q.occ.startsWith('n_');s=Q.find(q=>q.zone===z&&!q.occ)||Q.find(q=>q.zone===z&&npc(q))||Q.find(q=>!q.occ)||Q.find(npc);}if(s)s.occ=id;}
   this.buildDyn();}
  buildDyn(){const R=this.R,objs=R.statics.slice();
   for(const s of R.seats){objs.push(...s.objs);if(!s.occ)continue;const isMe=s.occ==='me',who=isMe?this.me:PEOPLE[s.occ];if(!who)continue;
@@ -1268,14 +1275,14 @@ class Engine{
   c.translate(px,py);c.rotate(-.025);c.fillStyle='rgba(0,0,0,.45)';sign(c,5,7,w,h);c.fill();c.lineWidth=2;c.strokeStyle=C.coral;c.save();c.translate(-5,-4);c.rotate(-.02);sign(c,0,0,w,h);c.stroke();c.restore();
   c.fillStyle=C.mint;sign(c,0,0,w,h);c.fill();c.strokeStyle=C.cream;c.lineWidth=3;c.stroke();c.strokeStyle=C.ink;c.lineWidth=1.5;sign(c,-2,-2,w+4,h+4);c.stroke();
   c.fillStyle=C.ink;c.font='26px Yellowtail, cursive';c.textBaseline='alphabetic';c.fillText(tx[0],14,28);c.font='700 11px "Pixelify Sans", monospace';c.fillText(tx[1].toUpperCase(),15,44);c.restore();}
- tag(c,x,y,text,m){c.save();c.font='700 11px "Pixelify Sans", monospace';const w=c.measureText(text).width+20,h=18;c.translate(x-w/2,y-h);c.fillStyle='rgba(0,0,0,.4)';sign(c,2,3,w,h);c.fill();c.fillStyle=m.color;sign(c,0,0,w,h);c.fill();c.strokeStyle=C.cream;c.lineWidth=2;c.stroke();c.strokeStyle=C.ink;c.lineWidth=1;sign(c,-1.5,-1.5,w+3,h+3);c.stroke();c.fillStyle=C.ink;c.textAlign='center';c.textBaseline='middle';c.fillText(text,w/2,h/2+1);c.restore();}
- bubble(c,x,y,text,age,left,me){c.save();const fs=Math.round(Math.max(14,Math.min(17,this.cam.z*4)));c.font='600 '+fs+'px "Pixelify Sans", monospace';const lines=wrapText(c,text,Math.max(160,fs*12));const lh=fs*1.25;let w=0;for(const l of lines)w=Math.max(w,c.measureText(l).width);w+=28;const h=lines.length*lh+16;
+ tag(c,x,y,text,m){c.save();c.font='700 11px "Pixelify Sans", monospace';const w=c.measureText(text).width+20,h=18;x=Math.max(w/2+4,Math.min(this.sw-w/2-4,x));c.translate(x-w/2,y-h);c.fillStyle='rgba(0,0,0,.4)';sign(c,2,3,w,h);c.fill();c.fillStyle=m.color;sign(c,0,0,w,h);c.fill();c.strokeStyle=C.cream;c.lineWidth=2;c.stroke();c.strokeStyle=C.ink;c.lineWidth=1;sign(c,-1.5,-1.5,w+3,h+3);c.stroke();c.fillStyle=C.ink;c.textAlign='center';c.textBaseline='middle';c.fillText(text,w/2,h/2+1);c.restore();}
+ bubble(c,x,y,text,age,left,me){c.save();const fs=Math.round(Math.max(14,Math.min(17,this.cam.z*4)));c.font='600 '+fs+'px "Pixelify Sans", monospace';const lines=wrapText(c,text,Math.min(Math.max(160,fs*12),this.sw-60));const lh=fs*1.25;let w=0;for(const l of lines)w=Math.max(w,c.measureText(l).width);w+=28;const h=lines.length*lh+16;
   const pop=easeBack(Math.min(1,age/260)),fade=Math.min(1,left/350);c.globalAlpha=Math.max(0,fade);c.translate(x,y);c.scale(pop,pop);c.rotate(me?.02:-.02);
-  const bx=-w/2,by=-h-14;c.fillStyle='rgba(0,0,0,.45)';sign(c,bx+5,by+6,w,h);c.fill();
+  let dx=0;if(x-w/2<8)dx=8-(x-w/2);else if(x+w/2>this.sw-8)dx=this.sw-8-(x+w/2);  const bx=-w/2+dx,by=-h-14;c.fillStyle='rgba(0,0,0,.45)';sign(c,bx+5,by+6,w,h);c.fill();
   c.save();c.translate(4,-5);c.rotate(.02);c.strokeStyle=me?C.mint:C.coral;c.lineWidth=2;sign(c,bx,by,w,h);c.stroke();c.restore();
   c.fillStyle=me?'#FFF4D0':C.cream;sign(c,bx,by,w,h);c.fill();c.strokeStyle=C.ink;c.lineWidth=2;c.stroke();
-  c.beginPath();c.moveTo(-8,by+h-3);c.lineTo(-2,-4);c.lineTo(6,by+h-3);c.closePath();c.fill();c.beginPath();c.moveTo(-8,by+h-1);c.lineTo(-2,-4);c.lineTo(6,by+h-1);c.stroke();c.fillRect(-7,by+h-5,12,4);
-  c.fillStyle=C.ink;c.textAlign='center';c.textBaseline='top';lines.forEach((l,i)=>c.fillText(l,0,by+9+i*lh));c.restore();}
+  const tx=Math.max(bx+12,Math.min(bx+w-12,-2));/* tail stays on the box even when the box is pushed back on screen */c.beginPath();c.moveTo(tx-6,by+h-3);c.lineTo(tx,-4);c.lineTo(tx+8,by+h-3);c.closePath();c.fill();c.beginPath();c.moveTo(tx-6,by+h-1);c.lineTo(tx,-4);c.lineTo(tx+8,by+h-1);c.stroke();c.fillRect(tx-5,by+h-5,12,4);
+  c.fillStyle=C.ink;c.textAlign='center';c.textBaseline='top';lines.forEach((l,i)=>c.fillText(l,dx,by+9+i*lh));c.restore();}
 }
 
 /* ---------- audio: rain, fire, murmur, Rhodes jazz (all synthesized) ---------- */
@@ -1383,10 +1390,12 @@ const SUPA_URL='https://vbuhqahelixcuqbpmgvo.supabase.co',SUPA_KEY='sb_publishab
 const BAD=['fuck','motherf','shit','bullshit','bitch','cunt','nigg','fagg','whore','slut','dick','pussy','asshole','bastard','wank','twat',
  'puta','puto','hijoputa','hijodeputa','mierd','cabron','gilipoll','pendej','maricon','joder','jodid','zorra','follar','polla','verga','chinga','culero','mamon','imbecil','subnormal','capullo',
  'хуй','хуе','хуё','нахуй','похуй','пизд','бля','ебат','ебан','ебл','заеб','наеб','уеб','выеб','поеб','долбоеб','сука','суки','мудак','мудил','пидор','гандон','шлюх'];
+const cut=(t,n)=>Array.from(String(t)).slice(0,n).join('');
 const LEET={'0':'o','1':'i','3':'e','4':'a','@':'a','$':'s','5':'s','7':'t','!':'i'};
 function normWord(w){return w.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ё/g,'е').replace(/[013457@$!]/g,c=>LEET[c]);}
 const squash=w=>w.replace(/(.)\1+/g,'$1'),BADN=BAD.map(normWord),BADS=BADN.filter(b=>squash(b)===b);/* stretched letters only checked for stems without double letters, so "polla" never matches "polar" */
 function censor(t){return String(t).replace(/[\p{L}\p{N}@$!]+/gu,w=>{const n=normWord(w),q=squash(n);return BADN.some(b=>n.startsWith(b))||BADS.some(b=>q.startsWith(b))?w.charAt(0)+'*'.repeat(Math.max(2,w.length-1)):w;});}
+console.assert(cut('a'+'😀'.repeat(10),8)==='a'+'😀'.repeat(7),'cut self-check');
 console.assert(censor('hola puta')==='hola p***'&&censor('computadora')==='computadora'&&censor('m1erda!')!=='m1erda!'&&censor('FUUUCK')==='F*****'&&censor('polar night conocer follaje')==='polar night conocer follaje'&&censor('сука блять')==='с*** б****'&&censor('Pebble')==='Pebble','censor self-check');
 const OWN=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k),HEX=/^#[0-9a-fA-F]{6}$/,WORD=/^[a-z]{1,12}$/,ONE_OF=(v,a,d)=>a.indexOf(v)>=0?v:d;
 function cleanGuest(r,seatMap){r=r&&typeof r==='object'?r:{};const c=r.cfg&&typeof r.cfg==='object'?r.cfg:{},cfg={};
@@ -1394,7 +1403,7 @@ function cleanGuest(r,seatMap){r=r&&typeof r==='object'?r:{};const c=r.cfg&&type
  for(const k of ['pattern','hairStyle','top','bottom','face'])if(WORD.test(c[k]))cfg[k]=c[k];
  cfg.species=ONE_OF(c.species,['human','cat','fox','bunny','bear'],'human');cfg.body=ONE_OF(c.body,['female','male','nb'],'female');
  cfg.extras=Array.isArray(c.extras)?c.extras.filter(x=>['glasses','headphones','scarf','beanie','bow','freckles'].indexOf(x)>=0):[];
- return {id:String(r.id||'').replace(/[^a-z0-9]/g,'').slice(0,12),name:censor(String(r.name||'Guest').slice(0,16)),cfg,
+ return {id:String(r.id||'').replace(/[^a-z0-9]/g,'').slice(0,12),name:censor(cut(r.name||'Guest',16)),cfg,
   mood:OWN(MOODS,r.mood)?r.mood:'open',status:STATUSES.some(x=>x.v===r.status)?r.status:'none',item:OWN(ITEMS,r.item)?r.item:null,seat:OWN(seatMap,r.seat)?r.seat:null};}
 console.assert((g=>g.cfg.species==='human'&&!g.cfg.skin&&g.cfg.extras.join()==='bow'&&g.item===null&&g.seat===null&&g.name.length<=16)(cleanGuest({cfg:{species:'dragon',skin:'red;x',extras:['x','bow']},item:'gold',seat:'nope',name:'x'.repeat(40)},{}))&&(g=>g.seat===null&&g.mood==='open'&&g.item===null)(cleanGuest({seat:'__proto__',mood:'constructor',item:'toString'},{})),'cleanGuest self-check');
 function makeNet(host){const sb=(SUPA_URL&&SUPA_KEY&&window.supabase)?window.supabase.createClient(SUPA_URL,SUPA_KEY):null;
@@ -1440,7 +1449,7 @@ class Component extends DCLogic{
  netSync(state){const R=this.eng.R,list=[];for(const k in state){if(k===this.net.id)continue;const metas=state[k];if(metas&&metas.length)list.push(cleanGuest(Object.assign({},metas[metas.length-1],{id:k}),R.seatMap));}
   const before=new Set(Object.keys(PEOPLE).filter(k=>k.startsWith('n_')));this.eng.setRemotes(list);this.online=list.length+1;
   for(const g of list)if(!before.has('n_'+g.id))this.log('',g.name+' came in.','sys');for(const k of before)if(!PEOPLE[k])this.log('','Someone left.','sys');this.sync();}
- netSay(p){const who='n_'+String(p.id||'').replace(/[^a-z0-9]/g,'').slice(0,12),g=PEOPLE[who],now=Date.now();this._lastSay=this._lastSay||{};if(now-(this._lastSay[who]||0)<600)return;this._lastSay[who]=now;const text=censor(String(p.text||'').slice(0,120).trim());if(!g||!text)return;this.eng.say(who,text);this.log(g.name,text,'them');}
+ netSay(p){const who='n_'+String(p.id||'').replace(/[^a-z0-9]/g,'').slice(0,12),g=PEOPLE[who],now=Date.now();this._lastSay=this._lastSay||{};if(now-(this._lastSay[who]||0)<600)return;this._lastSay[who]=now;const text=censor(cut(p.text||'',120).trim());if(!g||!text)return;this.eng.say(who,text);this.log(g.name,text,'them');}
  later(fn,ms){this.timers.push(setTimeout(fn,ms));}
  cfg(){const s=this.state;return {species:s.species,fur:s.fur,pattern:s.pattern,body:s.body,skin:s.skin,eyes:s.eyes,hairStyle:s.hairStyle,hairColor:s.hairColor,top:s.top,outfit:s.outfit,bottom:s.bottom,bottomColor:s.bottomColor,extras:s.extras.slice(),face:s.face};}
  sync(){const e=this.eng;if(!e)return;const seated=!!(e.me&&e.me.seat),focused=!!e.focus,focusMine=focused&&seated&&e.focus===e.me.seat.id;let next=null;const fs=focused&&e.R.seatMap[e.focus];
@@ -1523,7 +1532,7 @@ class Component extends DCLogic{
    showZones:inCafe&&!S.focused,zones,hintText:S.seated?'Click an open seat to move, or a guest to peek at their table.':'Click an open seat to sit. Drag to look around, scroll to zoom.',
    focused:S.focused,seated:S.seated,showBackToSeat:S.seated&&!S.focusMine,
    chat:S.chat,chatPh:S.mood==='solo'?'Jot a note to yourself…':'Say something to your table…',
-   onChat:(e)=>this.setState({chat:e.target.value.slice(0,120)}),onChatKey:(e)=>{if(e.key==='Enter'){e.preventDefault();this.sendChat();}},sendChat:()=>this.sendChat(),
+   onChat:(e)=>this.setState({chat:cut(e.target.value,120)}),onChatKey:(e)=>{if(e.key==='Enter'){e.preventDefault();this.sendChat();}},sendChat:()=>this.sendChat(),
    stepBack:()=>this.stepBack(),backToSeat:()=>this.backToSeat(),
    toggleMenu:()=>this.toggleMenu(),toggleMixer:()=>this.toggleMixer(),toggleRooms:()=>this.toggleRooms(),toggleLog:()=>this.toggleLog(),
    menuOpen:S.menuOpen,mixerOpen:S.mixerOpen,roomsOpen:S.roomsOpen,logOpen:S.logOpen,
@@ -1537,7 +1546,7 @@ class Component extends DCLogic{
    roomList:ROOMS.map(r=>({name:r.name,desc:r.desc,badge:r.id===S.roomId?'you are here':r.badge,color:r.color,on:r.id===S.roomId,cls:'tw-room'+(r.id===S.roomId?' on':''),go:()=>this.goRoom(r.id)})),
    inPrivate:S.roomId!=='main'&&S.roomId!=='loft',roomCode:S.roomCode,copyLabel:S.copied?'Link copied':(typeof navigator!=='undefined'&&navigator.share?'Share link':'Copy link'),inviteLink:S.roomCode?this.inviteLink():'',copyCode:()=>this.copyCode(),
    joinCode:S.joinCode,onJoin:(e)=>this.setState({joinCode:e.target.value.toUpperCase().slice(0,10)}),onJoinKey:(e)=>{if(e.key==='Enter'){e.preventDefault();this.joinRoom();}},joinRoom:()=>this.joinRoom(),hasJoinMsg:!!S.joinMsg,joinMsg:S.joinMsg,
-   ticketNo:this.ticketNo,nick:S.nick,onNick:(e)=>this.setState({nick:e.target.value.slice(0,16)}),onNickKey:(e)=>{if(e.key==='Enter'){e.preventDefault();this.enter();}},
+   ticketNo:this.ticketNo,nick:S.nick,onNick:(e)=>this.setState({nick:cut(e.target.value,16)}),onNickKey:(e)=>{if(e.key==='Enter'){e.preventDefault();this.enter();}},
    showSitNext:!!(S.next&&S.next.seat),showTableFull:!!(S.next&&!S.next.seat),sitNextLabel:S.next?('Sit next to '+S.next.name):'',tableFullLabel:S.next?(S.next.name+'\'s table is full'):'',sitNext:()=>{if(S.next&&S.next.seat)this.onSeatTap(S.next.seat);},
    tabs:(S.species==='human'?[['look','Look'],['hair','Hair'],['clothes','Clothes'],['extras','Extras']]:[['look','Look'],['extras','Extras']]).map(a=>({label:a[1],on:S.tab===a[0],cls:'tw-tab'+(S.tab===a[0]?' on':''),pick:()=>this.setState({tab:a[0]})})),
    rows:this.rows(),badgeTitle:S.phase==='wardrobe'?'Your look':'Welcome in!',enterLabel:S.phase==='wardrobe'?'Save my look':'Punch the badge & come in',openWardrobe:()=>this.setState({phase:'wardrobe',tab:'look',menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false}),
