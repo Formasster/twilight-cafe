@@ -525,7 +525,7 @@ const I18N={
 "Focus notebook":["Libreta de concentración","Carnet de concentration","Блокнот для фокуса"],"Close focus notebook":["Cerrar la libreta","Fermer le carnet","Закрыть блокнот"],"Focus · 25 min":["Foco · 25 min","Focus · 25 min","Фокус · 25 мин"],"Break · 5 min":["Descanso · 5 min","Pause · 5 min","Перерыв · 5 мин"],
 "Start":["Empezar","Démarrer","Старт"],"Pause":["Pausa","Pause","Пауза"],"Reset":["Reiniciar","Réinitialiser","Сброс"],"Tasks":["Tareas","Tâches","Задачи"],"New task":["Nueva tarea","Nouvelle tâche","Новая задача"],"What are you working on?":["¿En qué estás trabajando?","Tu travailles sur quoi ?","Над чем работаешь?"],"Add":["Añadir","Ajouter","Добавить"],
 "No tasks yet. Add one, then pin it as your status so others see what you are on.":["Aún no hay tareas. Añade una y ponla como estado para que los demás vean en qué estás.","Pas encore de tâches. Ajoutes-en une, puis mets-la en statut pour que les autres voient ce que tu fais.","Задач пока нет. Добавь одну и сделай её статусом — другие увидят, чем ты занят."],
-"Mark done":["Marcar como hecha","Marquer comme faite","Отметить как сделанную"],"Mark not done":["Marcar como pendiente","Marquer comme à faire","Снять отметку"],"✓ Your status":["✓ Tu estado","✓ Ton statut","✓ Твой статус"],"As status":["Como estado","En statut","В статус"],"Delete task":["Borrar tarea","Supprimer la tâche","Удалить задачу"],"{n} tasks":["{n} tareas","{n} tâches","задач: {n}"],
+"Mark done":["Marcar como hecha","Marquer comme faite","Отметить как сделанную"],"Mark not done":["Marcar como pendiente","Marquer comme à faire","Снять отметку"],"✓ Your status":["✓ Tu estado","✓ Ton statut","✓ Твой статус"],"As status":["Como estado","En statut","В статус"],"Delete task":["Borrar tarea","Supprimer la tâche","Удалить задачу"],"{n} tasks":["{n} tareas","{n} tâches","задач: {n}"],"{n} task":["{n} tarea","{n} tâche","задач: {n}"],
 "Focus round done. Take a five-minute break.":["Ronda de concentración terminada. Descansa cinco minutos.","Session de concentration terminée. Fais une pause de cinq minutes.","Раунд фокуса окончен. Отдохни пять минут."],"Break is over. Ready for another round?":["Se acabó el descanso. ¿Otra ronda?","La pause est finie. Prêt pour une autre session ?","Перерыв окончен. Ещё раунд?"],
 "Working on a task":["Con una tarea","Sur une tâche","Занят задачей"],"*opens the notebook*":["*abre la libreta*","*ouvre son carnet*","*открывает блокнот*"],
 "Order bar":["Barra","Comptoir","Барная стойка"],"Hearth corner":["Rincón de la chimenea","Coin de la cheminée","У камина"],"Window booth":["Banco de la ventana","Banquette de la fenêtre","Диванчик у окна"],"Bookshelf sofa":["Sofá de la estantería","Canapé de la bibliothèque","Диван у полки"],
@@ -1605,8 +1605,12 @@ function makeAudio(){const A={ctx:null,ch:{},timer:0,on:false,wx:'rain',levels:{
  A.bell=function(){if(!A.ctx||!A.on||A.ctx.state!=='running')return;const t=A.ctx.currentTime+.02;
   [0,.16,.3].forEach((d,j)=>{const f=1750*(j===1?1.12:1);[[1,.05],[2.76,.02],[5.4,.01],[8.9,.005]].forEach(p=>A.tone(t+d,f*p[0],1.6-d*2,p[1]*(j?.7:1),'sine',A.fx,.002));});};
  /* timer chime: plays even with the radio off (wakes the context for a moment) */
- A.chime=function(){const c=A.ctx;if(!c)return;const go=()=>{const t=c.currentTime+.05;[880,1108.7,1318.5].forEach((f,i)=>{A.tone(t+i*.22,f,1.4,.07,'sine',A.fx,.004);A.tone(t+i*.22,f*2,.6,.015,'sine',A.fx,.002);});if(!A.on)setTimeout(()=>{if(!A.on&&c.state==='running')c.suspend();},2500);};
-  if(c.state!=='running')c.resume().then(go,()=>{});else go();};
+ A.oneShot=function(fn,ms){const c=A.ctx;if(!c)return;const go=()=>{fn(c.currentTime+.04);if(!A.on)setTimeout(()=>{if(!A.on&&c.state==='running')c.suspend();},ms);};if(c.state!=='running')c.resume().then(go,()=>{});else go();};
+ A.chime=function(){A.oneShot(t=>[880,1108.7,1318.5].forEach((f,i)=>{A.tone(t+i*.22,f,1.4,.07,'sine',A.fx,.004);A.tone(t+i*.22,f*2,.6,.015,'sine',A.fx,.002);}),2500);};
+ /* pencil tick "чирк-чирк": two quick strokes of noise sweeping up through a band-pass */
+ A.scratch=function(){A.oneShot(t=>[0,.17].forEach((d,i)=>{const c=A.ctx,s=c.createBufferSource();s.buffer=A.white;const bp=c.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.4;
+  bp.frequency.setValueAtTime(i?3200:2400,t+d);bp.frequency.linearRampToValueAtTime(i?5200:4200,t+d+.11);const g=c.createGain();g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.35,t+d+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d+.13);
+  s.connect(bp);bp.connect(g);g.connect(A.fx);s.start(t+d,Math.random()*3,.16);}),800);};
  A.tick=function(){const ctx=A.ctx;if(!ctx||ctx.state!=='running')return;const now=ctx.currentTime,ah=now+.3,L=A.levels;
   while(A.nx.drop<ah){if(L.rain>.01){const t=A.nx.drop;A.burst(t,.02+Math.random()*.04,'bandpass',1800+Math.random()*3400,7,.05+Math.random()*.13,A.ch.rain);if(Math.random()<.08)A.tone(t,3000+Math.random()*2400,.09,.02,'sine',A.ch.rain);}A.nx.drop+=-Math.log(1-Math.random())*.07;}
   while(A.nx.crk<ah){if(L.fire>.01){const t=A.nx.crk,n=Math.random()<.3?3:1;for(let i=0;i<n;i++)A.burst(t+i*.02,.004+Math.random()*.014,'highpass',1300+Math.random()*1800,.7,.18+Math.random()*.4,A.ch.fire);}A.nx.crk+=.04+Math.random()*.5;}
@@ -1673,6 +1677,9 @@ function censor(t){return String(t).replace(/[\p{L}\p{N}@$!]+/gu,w=>{const n=nor
 console.assert(cut('a'+'😀'.repeat(10),8)==='a'+'😀'.repeat(7),'cut self-check');
 console.assert(censor('hola puta')==='hola p***'&&censor('computadora')==='computadora'&&censor('m1erda!')!=='m1erda!'&&censor('FUUUCK')==='F*****'&&censor('polar night conocer follaje')==='polar night conocer follaje'&&censor('сука блять')==='с*** б****'&&censor('Pebble')==='Pebble','censor self-check');
 const OWN=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k),HEX=/^#[0-9a-fA-F]{6}$/,WORD=/^[a-z]{1,12}$/,ONE_OF=(v,a,d)=>a.indexOf(v)>=0?v:d;
+/* your saved look, name, sign and status (this browser only); same whitelist as remote guests */
+function loadMe(tasks){try{const s=JSON.parse(localStorage.getItem('tw-me')||'null');if(!s||typeof s!=='object')return {};const g=cleanGuest({cfg:s.cfg,mood:s.mood,status:s.status},{}),o=Object.assign({},g.cfg,{mood:g.mood,status:g.status});
+ if(typeof s.nick==='string')o.nick=cut(s.nick,16);if(g.status==='task'){const t=typeof s.taskStatus==='string'&&tasks.find(x=>x.id===s.taskStatus&&!x.done);if(t)o.taskStatus=t.id;else o.status='none';}return o;}catch(_){return {};}}
 function cleanGuest(r,seatMap){r=r&&typeof r==='object'?r:{};const c=r.cfg&&typeof r.cfg==='object'?r.cfg:{},cfg={};
  for(const k of ['fur','skin','eyes','hairColor','outfit','bottomColor'])if(HEX.test(c[k]))cfg[k]=c[k];
  for(const k of ['pattern','hairStyle','top','bottom','face'])if(WORD.test(c[k]))cfg[k]=c[k];
@@ -1706,6 +1713,7 @@ class Component extends DCLogic{
    focusOpen:false,pomoMode:'focus',pomoLeft:1500,pomoRun:false,taskText:'',taskStatus:null,
    tasks:(()=>{try{const a=JSON.parse(localStorage.getItem('tw-tasks')||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x.text==='string'&&typeof x.id==='string').slice(-12).map(x=>({id:x.id.slice(0,16),text:cut(x.text,60),done:!!x.done})):[];}catch(_){return [];}})(),
    chat:'',log:[],moreOpen:false,radioOn:false,levels:{rain:40,fire:30,murmur:20,music:70,thunder:45,wind:15,dishes:25,coffee:25,train:30},weather:'rain',weatherOpen:false,song:null,station:0,autoWeather:true,status:'none',statusOpen:false,focusOpen:false,catsOpen:false,buddy:null,libOpen:false,book:null,page:0,bookPos:{},joinCode:'',joinMsg:'',copied:false,fading:false,lastItem:null};
+  Object.assign(this.state,loadMe(this.state.tasks));
   this.ticketNo=String(100+Math.floor(Math.random()*900));try{const q=(new URLSearchParams(location.search).get('code')||'').toUpperCase();if(/^(VRD|BTH)-[A-Z0-9]{4,6}$/.test(q))this.inviteCode=q;}catch(_){}this.timers=[];
   this.eng=(typeof document!=='undefined')?new Engine(this):null;this.audio=makeAudio();this.audio.onThunder=(dt,far)=>{if(this.eng){this.eng.flashAt=performance.now()+dt*1000;this.eng.flashFar=far;}};this.net=makeNet(this);this.online=1;
   this.setRoot=(el)=>{if(el&&el!==this.root){this.root=el;if(this.eng)this.eng.attachRoot(el);}};
@@ -1725,7 +1733,7 @@ class Component extends DCLogic{
  backToShelf(){const S=this.state;this.setState({book:null,bookPos:Object.assign({},S.bookPos,{[S.book]:S.page})});}
  turnPage(d){const S=this.state,b=LIB.find(x=>x.id===S.book);if(!b)return;const n=bookPages(b).length,pg=Math.max(0,Math.min(n-1,S.page+d));if(pg!==S.page)this.setState({page:pg});}
  toggleStatus(){const v=!this.state.statusOpen;this.setState({catsOpen:false,focusOpen:false,statusOpen:v,menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false});}
- componentDidUpdate(){if(this.logBox)this.logBox.scrollTop=this.logBox.scrollHeight;if(this.state.phase!=='cafe'){const el=this.root&&this.root.querySelector('.tw-preview');if(el)drawPreview(el,this.cfg());}}
+ componentDidUpdate(){const me=JSON.stringify({cfg:this.cfg(),nick:this.state.nick,mood:this.state.mood,status:this.state.status,taskStatus:this.state.taskStatus});if(me!==this._savedMe){this._savedMe=me;try{localStorage.setItem('tw-me',me);}catch(_){}}if(this.logBox)this.logBox.scrollTop=this.logBox.scrollHeight;if(this.state.phase!=='cafe'){const el=this.root&&this.root.querySelector('.tw-preview');if(el)drawPreview(el,this.cfg());}}
  componentWillUnmount(){clearInterval(this.pomoT);window.removeEventListener('pointerdown',this._wake);window.removeEventListener('keydown',this._wake);this.net.leave();clearInterval(this.wxTimer);if(this.eng)this.eng.stop();this.audio.stop();this.timers.forEach(clearTimeout);this.endKnob();}
  netMe(){const S=this.state,e=this.eng,m=e&&e.me;return {id:this.net.id,name:this.myName||'Guest',cfg:this.cfg(),mood:S.mood,status:S.status,item:m&&m.item,seat:m&&m.seat?m.seat.id:null,task:S.status==='task'&&m&&m.task?m.task:null,pos:m&&!m.seat&&m.wk?(m.wk.goal||[m.wk.x,m.wk.y]).map(v=>Math.round(v)):null};}
  netSync(state){const R=this.eng.R,list=[];for(const k in state){if(k===this.net.id)continue;const metas=state[k];if(metas&&metas.length)list.push(cleanGuest(Object.assign({},metas[metas.length-1],{id:k}),R.seatMap));}
@@ -1771,7 +1779,7 @@ class Component extends DCLogic{
   clearInterval(this.pomoT);const brk=this.state.pomoMode==='focus';this.setState({pomoRun:false,pomoMode:brk?'break':'focus',pomoLeft:(brk?5:25)*60});this.audio.chime();this.log('',brk?'Focus round done. Take a five-minute break.':'Break is over. Ready for another round?','sys');}
  saveTasks(tasks){this.setState({tasks});try{localStorage.setItem('tw-tasks',JSON.stringify(tasks));}catch(_){}}
  addTask(){const t=censor(cut((this.state.taskText||'').trim(),60));if(!t)return;this.saveTasks(this.state.tasks.concat([{id:Date.now().toString(36),text:t,done:false}]).slice(-12));this.setState({taskText:''});}
- toggleTask(id){const tasks=this.state.tasks.map(x=>x.id===id?Object.assign({},x,{done:!x.done}):x);this.saveTasks(tasks);if(this.state.taskStatus===id&&tasks.find(x=>x.id===id).done)this.taskAsStatus(null);}
+ toggleTask(id){const tasks=this.state.tasks.map(x=>x.id===id?Object.assign({},x,{done:!x.done}):x);this.saveTasks(tasks);if((tasks.find(x=>x.id===id)||{}).done)this.audio.scratch();if(this.state.taskStatus===id&&tasks.find(x=>x.id===id).done)this.taskAsStatus(null);}
  delTask(id){this.saveTasks(this.state.tasks.filter(x=>x.id!==id));if(this.state.taskStatus===id)this.taskAsStatus(null);}
  taskAsStatus(id){const t=id&&this.state.tasks.find(x=>x.id===id);this.setState({taskStatus:t?id:null});this.eng.setTask(t?t.text:null);if(t)this.setStatus('task');else if(this.state.status==='task')this.setStatus('none');}
  setLang(l){LANG=l;try{localStorage.setItem('tw-lang',l);}catch(_){}document.documentElement.lang=l;this.setState({lang:l});}
@@ -1881,7 +1889,7 @@ class Component extends DCLogic{
     {label:'Diner pad',sub:L('{n} notes',{n:S.log.length}),go:go(()=>this.setState({logOpen:true}))},
     {label:'Rooms',sub:L(R?R.name:'Main café').toLowerCase(),go:go(()=>this.toggleRooms(true))},
     {label:'Wardrobe',sub:'change your look',go:go(()=>this.setState({phase:'wardrobe',tab:'look'}))}];
-    it.splice(0,0,{label:'Focus notebook',sub:(S.pomoRun?'▶ ':'')+mmss(S.pomoLeft)+' · '+L('{n} tasks',{n:openTasks}),go:go(()=>this.toggleFocus(true))});
+    it.splice(0,0,{label:'Focus notebook',sub:(S.pomoRun?'▶ ':'')+mmss(S.pomoLeft)+' · '+L(openTasks===1?'{n} task':'{n} tasks',{n:openTasks}),go:go(()=>this.toggleFocus(true))});
     it.splice(0,0,{label:'Status',sub:L(statusLabel(S.status)).toLowerCase(),go:go(()=>this.setState({statusOpen:true,catsOpen:false,menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,focusOpen:false}))});
     if(S.seated)it.splice(0,0,{label:"Today's special",sub:'order to your table',go:go(()=>this.toggleMenu(true))},
      {label:'Café cat',sub:S.buddy?L('{name} is with you',{name:CAFE_CATS[S.buddy].name}):'choose one',go:go(()=>this.toggleCats(true))});
