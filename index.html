@@ -278,7 +278,7 @@ Step back · Room view</button>
 <sc-if value="{{ showBackToSeat }}" hint-placeholder-val="{{ false }}">
 <button class="rb rs mint tilt-r" onClick="{{ backToSeat }}">Back to my seat</button>
 </sc-if>
-<sc-if value="{{ seated }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ inCafe }}" hint-placeholder-val="{{ false }}">
 <div class="tw-chat rs cream">
 <label class="tw-sr" for="tw-chat-in">Message your table</label>
 <input id="tw-chat-in" class="tw-chat-input" value="{{ chat }}" onChange="{{ onChat }}" onKeyDown="{{ onChatKey }}" placeholder="{{ chatPh }}" maxLength="300" autoComplete="off">
@@ -581,6 +581,15 @@ function chibiHD(c0,view,f){const c=normCfg(c0);f=f||{};const s=new Spr(22,28),o
  const caret=(x)=>{P(x,11,ink);P(x+1,10,ink);P(x+2,10,ink);P(x+3,11,ink);};
  const lap=()=>{if(c.bottom==='skirt'){R(4,18,10,3,bc);R(4,20,10,1,bd);P(6,19,bd);P(9,19,bd);P(12,19,bd);R(6,21,2,1,sk2);R(10,21,2,1,sk2);}
   else{R(5,19,8,2,bc);R(5,20,8,1,bd);P(9,19,bd);if(c.bottom==='shorts'){R(6,21,2,1,sk2);R(10,21,2,1,sk2);}}};
+ /* standing: f.stand 1 = idle, 2/3 = walk steps (one foot lifted 1px) */
+ const SD=f.stand,shoe=mix(bc,C.ol,.62),lA=SD===2?1:0,rA=SD===3?1:0;
+ const legs=()=>{if(c.bottom==='skirt'){R(6,21,2,2-lA,sk);R(10,21,2,2-rA,sk);R(4,18,10,3,bc);R(4,20,10,1,bd);P(6,19,bd);P(9,19,bd);P(12,19,bd);}
+  else if(c.bottom==='shorts'){R(5,19,8,2,bc);R(5,20,8,1,bd);R(6,21,2,2-lA,sk);R(10,21,2,2-rA,sk);}
+  else{R(5,19,8,1,bc);R(5,19,3,4-lA,bc);R(10,19,3,4-rA,bc);R(7,20,1,3-lA,bd);R(12,20,1,3-rA,bd);}
+  R(5,23-lA,3,1,shoe);R(10,23-rA,3,1,shoe);};
+ const legsS=()=>{if(c.bottom==='skirt'){R(5,18,7,3,bc);R(5,20,7,1,bd);}else R(6,19,5,c.bottom==='shorts'?2:1,bc);
+  const leg=(x,dark)=>{if(c.bottom==='pants')R(x,19,2,4,dark?bd:bc);else R(x,21,2,2,dark?sk2:sk);R(x,23,3,1,shoe);};
+  if(SD===2){leg(5,true);leg(9,false);}else leg(7,false);};
  const torso=(back)=>{R(5,14,8,5,tc);R(4,15,10,3,tc);R(4,15,1,3,tl);R(11,14,2,5,td);R(13,15,1,3,td);R(5,18,8,1,td);
   if(back){if(c.top==='hoodie')R(6,14,6,2,td);return;}
   if(c.top==='hoodie'){P(7,15,C.cream);P(10,15,C.cream);R(6,16,6,2,td);}
@@ -598,7 +607,7 @@ function chibiHD(c0,view,f){const c=normCfg(c0);f=f||{};const s=new Spr(22,28),o
   if(st==='buns'){E(2.5,1.5,2.4,2.4,hc);E(14.5,1.5,2.4,2.4,hc);P(1,0,hl);P(13,0,hl);}
   if(st==='ponytail'){R(17,4,2,10,hc);R(18,5,1,9,hd);}
   if(st==='curly'){E(1,12,2.2,2.6,hd);E(16,12,2.2,2.6,hd);}
-  lap();torso(false);
+  if(SD)legs();else lap();torso(false);
   R(2,15,2,3,tc);R(2,15,1,3,tl);R(14,15,2,3,td);
   if(f.act!=='hold'&&f.act!=='read'){R(2,18,2,1,sk);R(14,18,2,1,sk);}
   scarf(true);
@@ -627,7 +636,7 @@ function chibiHD(c0,view,f){const c=normCfg(c0);f=f||{};const s=new Spr(22,28),o
   beanie();bow();phones(false);
  }else if(view==='back'){
   if(st==='buns'){E(2.5,1.5,2.4,2.4,hc);E(14.5,1.5,2.4,2.4,hc);}
-  R(5,19,8,2,bc);R(5,20,8,1,bd);torso(true);R(2,15,2,3,td);R(14,15,2,3,td);
+  if(SD)legs();else{R(5,19,8,2,bc);R(5,20,8,1,bd);}torso(true);R(2,15,2,3,td);R(14,15,2,3,td);if(SD&&!f.act){R(2,18,2,1,sk);R(14,18,2,1,sk);}
   if(f.act==='sip'){R(14,12,2,3,td);P(14,11,sk);}else if(f.act==='hold'){R(2,14,2,2,td);R(14,14,2,2,td);}
   if(ex('scarf'))R(4,14,10,2,sc);
   rows(FACE_F,hc);rows(CAP,hc);rows(FACE_F,hd,12,14);R(7,15,4,1,sk2);
@@ -641,14 +650,15 @@ function chibiHD(c0,view,f){const c=normCfg(c0);f=f||{};const s=new Spr(22,28),o
   beanie();bow();phones(false);
  }else{
   if(st==='long')R(1,8,8,11,hc);else if(st==='bob')R(1,8,8,6,hc);if(st==='buns')E(3,1.5,2.4,2.4,hc);if(st==='ponytail'){R(0,5,2,10,hc);R(0,6,1,9,hd);}
-  if(c.bottom==='skirt'){R(6,18,8,3,bc);R(6,20,8,1,bd);R(12,21,2,1,sk2);}else{R(7,19,7,2,bc);R(7,20,7,1,bd);if(c.bottom==='shorts')R(12,21,2,1,sk2);}
-  R(12,22,3,1,C.ol);
+  if(SD)legsS();else{if(c.bottom==='skirt'){R(6,18,8,3,bc);R(6,20,8,1,bd);R(12,21,2,1,sk2);}else{R(7,19,7,2,bc);R(7,20,7,1,bd);if(c.bottom==='shorts')R(12,21,2,1,sk2);}
+  R(12,22,3,1,C.ol);}
   R(5,14,6,5,tc);R(5,14,2,5,td);R(10,14,1,4,tl);R(5,18,6,1,td);
   if(c.top==='hoodie')R(4,13,3,2,td);else if(c.top==='jacket'||c.top==='cardigan')R(10,14,1,5,C.cream);
   if(ex('scarf')){R(5,14,7,2,sc);R(4,16,2,3,sc);}
   if(f.act==='sip')R(10,13,3,2,td);
   else if(f.act==='hold')R(9,16,3,2,td);
   else if(f.act==='read'){R(10,14,5,4,C.coral);R(11,14,3,3,f.fr?'#E2D6B0':C.cream);R(9,16,2,2,sk);}
+  else if(SD){if(SD===2){R(8,15,2,3,td);R(9,18,2,1,sk);}else{R(7,15,2,3,td);R(7,18,2,1,sk);}}
   else{R(8,15,2,3,td);R(10,18,2,1,sk);}
   rows(FACE_S,sk);R(15,6,1,8,sk2);P(14,14,sk2);R(4,5,2,1,skL);
   rows(CAP,hc);for(const k in FACE_S){const y=+k;if(y>=8&&y<=12)R(FACE_S[k][0],y,Math.max(0,9-FACE_S[k][0]),1,hc);}
@@ -752,7 +762,7 @@ function animalSpr(c,view,f){f=f||{};const s=new Spr(22,28),o=2;
  s.outline(CH_OL);return s;}
 const _chib={};
 function chibiPiece(cfg,view,flip,f){const key=JSON.stringify(cfg)+view+flip+JSON.stringify(f||{});if(_chib[key])return _chib[key];const nc=normCfg(cfg);let sp=nc.species!=='human'?animalSpr(nc,view,f):chibiHD(cfg,view,f);if(flip)sp=sp.flip();
- const an=nc.species!=='human',cv=epx(sp,false);const pc={name:'char',spr:sp,cv:cv,cv2:cv,ox:view==='side'?(flip?12:10):11,oy:view==='side'?20:21,w:22,h:28};return (_chib[key]=pc);}
+ const an=nc.species!=='human',cv=epx(sp,false);const pc={name:'char',spr:sp,cv:cv,cv2:cv,ox:view==='side'?(flip?12:10):11,oy:f&&f.stand?(an?23:25):view==='side'?20:21,w:22,h:28};return (_chib[key]=pc);}
 
 /* ---------- items ---------- */
 const ITEMS={
@@ -1113,6 +1123,31 @@ function bookPages(b){if(b._pg)return b._pg;const pages=[],MAX=1000;
    for(const q of parts){if(len+q.length>MAX&&cur.ps.length)push();cur.ps.push(q);len+=q.length;}}
   push();}
  return b._pg=pages;}
+/* ---------- walking: floor box [x0,x1,y0,y1] + entry point per room, 4px grid, BFS + line-of-sight smoothing ---------- */
+const FLOORS={main:[8,472,96,262,[168,104]],veranda:[6,244,74,174,[46,84]],booth:[6,234,64,146,[176,76]],loft:[6,314,92,176,[74,152]]},CELL=4,WALK_SPEED=46;
+function walkGrid(R){if(R.grid)return R.grid;const F=FLOORS[R.id],gw=Math.ceil(R.W/CELL),gh=Math.ceil(R.H/CELL),g=new Uint8Array(gw*gh);
+ for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const x=i*CELL+2,y=j*CELL+2;g[j*gw+i]=(x>=F[0]&&x<=F[1]&&y>=F[2]&&y<=F[3])?1:0;}
+ const block=(x0,y0,x1,y1)=>{for(let j=Math.max(0,Math.floor(y0/CELL));j<=Math.min(gh-1,Math.floor(y1/CELL));j++)for(let i=Math.max(0,Math.floor(x0/CELL));i<=Math.min(gw-1,Math.floor(x1/CELL));i++)g[j*gw+i]=0;};
+ /* furniture blocks the lower half of its sprite (its footprint on the floor) */
+ const foot=o=>{if(!o.pc||o.cat||/^candle/.test(o.pc.name))return;const d=Math.max(4,Math.min(22,Math.round(o.pc.h*.5)));block(o.x+3,o.sortY-d,o.x+o.pc.w-4,o.sortY);};
+ R.statics.forEach(foot);R.seats.forEach(s=>s.objs.forEach(foot));return R.grid={g,gw,gh};}
+function floorCell(R,p){const {g,gw,gh}=walkGrid(R),k0=Math.max(0,Math.min(gh-1,Math.floor(p[1]/CELL)))*gw+Math.max(0,Math.min(gw-1,Math.floor(p[0]/CELL)));if(g[k0])return k0;
+ const seen=new Uint8Array(gw*gh),q=[k0];seen[k0]=1;for(let h=0;h<q.length;h++){const c=q[h];if(g[c])return c;const i=c%gw,j=(c/gw)|0;for(const d of [[1,0],[-1,0],[0,1],[0,-1]]){const ni=i+d[0],nj=j+d[1];if(ni<0||nj<0||ni>=gw||nj>=gh)continue;const n=nj*gw+ni;if(!seen[n]){seen[n]=1;q.push(n);}}}return -1;}
+const cellPt=(R,k)=>{const gw=walkGrid(R).gw;return [(k%gw)*CELL+CELL/2,((k/gw)|0)*CELL+CELL/2];};
+function snapFloor(R,p){const k=floorCell(R,p),G=walkGrid(R);if(k<0)return FLOORS[R.id][4].slice();const k0=Math.floor(p[1]/CELL)*G.gw+Math.floor(p[0]/CELL);return k===k0?[Math.round(p[0]),Math.round(p[1])]:cellPt(R,k);}
+function clearLine(R,a,b){const {g,gw,gh}=walkGrid(R),n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2);for(let s=0;s<=n;s++){const x=a[0]+(b[0]-a[0])*s/(n||1),y=a[1]+(b[1]-a[1])*s/(n||1),i=Math.floor(x/CELL),j=Math.floor(y/CELL);if(i<0||j<0||i>=gw||j>=gh||!g[j*gw+i])return false;}return true;}
+/* path from a to b as a list of points (a excluded); null if b cannot be reached */
+function findPath(R,a,b){const {g,gw}=walkGrid(R),s=floorCell(R,a),t=floorCell(R,b);if(s<0||t<0)return null;const from=new Int32Array(g.length).fill(-1),q=[s];from[s]=s;
+ for(let h=0;h<q.length&&from[t]<0;h++){const c=q[h],i=c%gw;for(const n of [c+1,c-1,c+gw,c-gw]){if(n<0||n>=g.length||!g[n]||from[n]>=0||(n===c+1&&i===gw-1)||(n===c-1&&i===0))continue;from[n]=c;q.push(n);}}
+ if(from[t]<0)return null;const cells=[];for(let c=t;c!==s;c=from[c])cells.push(c);cells.reverse();
+ const end=snapFloor(R,b),pts=cells.map(k=>cellPt(R,k));if(pts.length)pts[pts.length-1]=end;else pts.push(end);
+ const start=floorCell(R,a)===Math.floor(a[1]/CELL)*gw+Math.floor(a[0]/CELL)?a:cellPt(R,s),out=[];let cur=start,i=0;
+ if(start!==a)out.push(start);
+ while(i<pts.length){let j=pts.length-1;while(j>i&&!clearLine(R,cur,pts[j]))j--;out.push(pts[j]);cur=pts[j];i=j+1;}return out;}
+function stepWalk(w,dt){const tp=w.path[0];if(!tp)return;const dx=tp[0]-w.x,dy=tp[1]-w.y,d=Math.hypot(dx,dy),sp=WALK_SPEED*dt;
+ if(Math.abs(dx)>Math.abs(dy)*.8){w.view='side';w.flip=dx<0;}else{w.view=dy<0?'back':'front';w.flip=false;}
+ if(d>sp){w.x+=dx/d*sp;w.y+=dy/d*sp;return;}w.x=tp[0];w.y=tp[1];w.path.shift();
+ if(!w.path.length){if(w.view==='back')w.view='front';const cb=w.done;w.done=null;if(cb)setTimeout(cb,0);}}
 function buildRoom(id){const R=id==='veranda'?buildVeranda():id==='booth'?buildBooth():id==='loft'?buildLoft():buildMain();R.seatMap={};R.seats.forEach(s=>R.seatMap[s.id]=s);(R.guests||[]).forEach(g=>{R.seatMap[g.seat].occ=g.p;});
  R.panes.forEach((p,i)=>{p.drops=[];const area=(p.x1-p.x0)*(p.y1-p.y0),n=Math.round(area/22),rnd=rng(i*17+3);for(let k=0;k<n;k++)p.drops.push({x:p.x0+rnd()*(p.x1-p.x0+8),sp:70+rnd()*50,ph:rnd(),len:2+Math.floor(rnd()*3),k:rnd()});});
  if(R.garden){const g=R.garden,rnd=rng(77);R.garden.drops=[];for(let k=0;k<70;k++)R.garden.drops.push({x:g.x0+rnd()*(g.x1-g.x0+20),sp:90+rnd()*60,ph:rnd(),len:3+Math.floor(rnd()*3),k:rnd()});}
@@ -1150,7 +1185,7 @@ class Engine{
  stop(){cancelAnimationFrame(this.raf);this.raf=0;if(this.cv){const c=this.cv;c.removeEventListener('pointerdown',this._pd);c.removeEventListener('pointermove',this._pm);c.removeEventListener('pointerup',this._pu);c.removeEventListener('pointerleave',this._pl);c.removeEventListener('wheel',this._wh);}if(this.root&&this._kd)this.root.removeEventListener('keydown',this._kd);if(this.ro)this.ro.disconnect();}
  setRoom(id,code){if(!this.rooms[id])this.rooms[id]=buildRoom(id);const R=this.R=this.rooms[id];R.eng=this;R.code=code||null;
   this.buf.width=R.W*2;this.buf.height=R.H*2;this.bctx=this.buf.getContext('2d');this.bctx.imageSmoothingEnabled=false;this.lm.width=R.W;this.lm.height=R.H;
-  for(const k in this.rooms)this.rooms[k].seats.forEach(s=>{if(s.occ==='me')s.occ=null;});if(this.me){this.me.seat=null;this.me.item=null;}
+  for(const k in this.rooms)this.rooms[k].seats.forEach(s=>{if(s.occ==='me')s.occ=null;});if(this.me){this.me.seat=null;this.me.item=null;this.me.wk=this.newWk(FLOORS[id][4]);}for(const k in PEOPLE)if(k.startsWith('n_'))delete PEOPLE[k].wk;/* last room's walkers until the new channel syncs */
   this.focus=null;this.lvl=1;this.pan={x:0,y:0};this.bubbles=[];this.fx=[];this.camInit=false;this.talk={};this.buildDyn();}
  setWeather(w){if(w===this.weather)return;this.prevWx=this.weather;this.weather=w;this.wxT=performance.now();}
  setStatus(v){if(!this.me)return;this.me.status=v;this.buildDyn();}
@@ -1161,13 +1196,27 @@ class Engine{
  linesFor(id){let l=PEOPLE[id].lines;if(this.weather!=='rain')l=l.filter(x=>!/rain/.test(x));return l.concat(CAFE_CATS[id]?[]:(WX_LINES[this.weather]||[]));}
  snowIn(b,t,x0,x1,y0,y1,drops,mask){b.fillStyle='#F4F6FB';const span=y1-y0;for(const d of drops){if(d.k>.6)continue;const yy=Math.floor(y0+((t*d.sp*.16+d.ph*span)%span)),xx=Math.floor(d.x-8+Math.sin(t*1.3+d.ph*9)*2);if(xx<x0||xx>=x1)continue;if(mask&&!mask(xx,yy))continue;b.fillRect(xx,yy,.5,1);}}
  updateMe(cfg,name,mood){if(!this.me)return;Object.assign(this.me,{cfg,name,mood});this.me.dropT=performance.now();this.me.popped=false;this.buildDyn();}
- setMe(cfg,name,mood,status){this.me={id:'me',cfg,name,mood,status:status||'none',seat:null,item:null,dropT:0,itemT:0};this.buildDyn();}
+ setMe(cfg,name,mood,status){this.me={id:'me',cfg,name,mood,status:status||'none',seat:null,item:null,dropT:0,itemT:0,wk:this.newWk(FLOORS[this.R.id][4])};this.buildDyn();}
+ newWk(p){return {x:p[0],y:p[1],path:[],view:'front',flip:false,goal:null,done:null};}
+ approach(s){return [s.x,s.base+5];}
+ walkTo(x,y,done){const me=this.me,R=this.R;if(!me)return false;
+  if(me.seat){const s=me.seat;s.occ=null;me.seat=null;me.wk=this.newWk(snapFloor(R,this.approach(s)));this.focus=null;}
+  if(!me.wk)me.wk=this.newWk(FLOORS[R.id][4]);const w=me.wk,p=findPath(R,[w.x,w.y],[x,y]);
+  if(p){w.path=p;w.done=done||null;w.goal=p[p.length-1].slice();}this.buildDyn();return !!p;}
+ walkerObj(who,isMe){const w=who.wk,o=this.makeChar(who,w.view,w.flip,w.x,w.y,w.y,isMe);o.walker=w;o.hov={key:isMe?'me':'guest:'+who.id,type:isMe?'me':'guest',id:isMe?'me':who.id};
+  o.update=(now,dt)=>{stepWalk(w,dt);o.ax=w.x;o.ay=w.y;o.sortY=w.y;o.view=w.view;o.flip=w.flip;};return o;}
  person(id){return id==='me'?this.me:PEOPLE[id];}
  setRemotes(list){for(const k in this.rooms){const rm=this.rooms[k];rm.seats.forEach(s=>{if(s.occ&&s.occ.startsWith('n_'))s.occ=null;});(rm.guests||[]).forEach(g=>{const q=rm.seatMap[g.seat];if(q&&!q.occ)q.occ=g.p;});}/* house guests come back to seats real guests left */
-  for(const k in PEOPLE)if(k.startsWith('n_'))delete PEOPLE[k];
-  for(const r of list){const id='n_'+r.id;PEOPLE[id]=Object.assign({lines:['hi!']},r,{id});/* id last: bubbles and tags look the guest up by its n_ id */let s=OWN(this.R.seatMap,r.seat)&&this.R.seatMap[r.seat];if(s&&s.occ){const z=s.zone,Q=this.R.seats,npc=q=>q.occ&&q.occ!=='me'&&!q.occ.startsWith('n_');s=Q.find(q=>q.zone===z&&!q.occ)||Q.find(q=>q.zone===z&&npc(q))||Q.find(q=>!q.occ)||Q.find(npc);}if(s)s.occ=id;}
+  const prev={},R=this.R;for(const k in PEOPLE)if(k.startsWith('n_')){prev[k]=PEOPLE[k];delete PEOPLE[k];}
+  for(const r of list){const id='n_'+r.id,old=prev[id];PEOPLE[id]=Object.assign({lines:['hi!']},r,{id});/* id last: bubbles and tags look the guest up by its n_ id */let s=OWN(this.R.seatMap,r.seat)&&this.R.seatMap[r.seat];if(s&&s.occ){const z=s.zone,Q=this.R.seats,npc=q=>q.occ&&q.occ!=='me'&&!q.occ.startsWith('n_');s=Q.find(q=>q.zone===z&&!q.occ)||Q.find(q=>q.zone===z&&npc(q))||Q.find(q=>!q.occ)||Q.find(npc);}if(s){s.occ=id;PEOPLE[id].at=s.id;continue;}
+   /* standing: keep walking from where we last drew them (or their old seat, or the door) toward their new spot */
+   const goal=snapFloor(R,r.pos||FLOORS[R.id][4]),os=old&&old.at&&R.seatMap[old.at];let wk=old&&old.wk;
+   if(!wk)wk=this.newWk(os?snapFloor(R,this.approach(os)):FLOORS[R.id][4]);
+   if(!wk.goal||wk.goal[0]!==goal[0]||wk.goal[1]!==goal[1]){wk.path=findPath(R,[wk.x,wk.y],goal)||[];wk.goal=goal;}PEOPLE[id].wk=wk;}
   this.buildDyn();}
  buildDyn(){const R=this.R,objs=R.statics.slice();
+  if(this.me&&!this.me.seat&&this.me.wk)objs.push(this.walkerObj(this.me,true));
+  for(const k in PEOPLE)if(k.startsWith('n_')&&PEOPLE[k].wk&&!PEOPLE[k].at)objs.push(this.walkerObj(PEOPLE[k],false));
   for(const s of R.seats){objs.push(...s.objs);if(!s.occ)continue;const isMe=s.occ==='me',who=isMe?this.me:PEOPLE[s.occ];if(!who)continue;
    objs.push(this.chibiObj(s,who,isMe));const prop=(who.status==='working'||who.status==='writing')?who.status:null;if(prop)objs.push(this.propObj(s,prop));if(who.item&&who.status!=='tea'&&!(s.view==='side'&&ITEMS[who.item].cup))objs.push(this.itemObj(s,who.item,isMe,prop?this.offAxis(s,8):null));}
   if(R.staff){const p=PEOPLE[R.staff.p];const o=this.makeChar(p,'front',false,R.staff.x,R.staff.y,R.staff.y-6,false);o.hov={key:'guest:juni',type:'staff',id:'juni'};objs.push(o);}
@@ -1178,12 +1227,13 @@ class Engine{
  drawChar(o,c,t,now,h){const who=o.ref,ph=o.phase,st=who.status||'none';let f={},cfg=who.cfg;
   const sipNow=o.isMe&&this.me.sipT&&now-this.me.sipT<1100;
   if(sipNow||false)f.act='sip';else if(st==='tea')f.act=((t+ph)%4.5)<1.4?'sip':'hold';else if(st==='reading'){f.act='read';f.fr=((t+ph)%5)<.35?1:0;}
-  else if(o.view==='side'&&(ITEMS[who.item]||{}).cup)f.act=((t+ph)%4.5)<1.4?'sip':'hold';/* side seats: no room on the table, so the cup stays in hand and gets sipped */
+  else if((o.view==='side'||o.walker)&&(ITEMS[who.item]||{}).cup)f.act=((t+ph)%4.5)<1.4?'sip':'hold';/* side seats: no room on the table, so the cup stays in hand and gets sipped */
   if(f.act==='sip'||f.act==='hold'){const it=ITEMS[who.item]||{};f.cup=it.cup||C.cream;f.liq=({chai:'#B5703A',espresso:'#3A1E18',cocoa:C.wd1,matcha:'#9DB45E'})[who.item]||'#B5703A';}
   if(st==='music'){const nc=normCfg(cfg);if(nc.extras.indexOf('headphones')<0)cfg=Object.assign({},nc,{extras:nc.extras.concat(['headphones'])});}
   if(st==='daydream')cfg=Object.assign({},cfg,{face:'sleepy'});
+  if(o.walker)f.stand=o.walker.path.length?2+(Math.floor(t*7)%2):1;
   if(st!=='daydream'&&((t+ph)%4.1)<.13)f.blink=1;const pc=chibiPiece(cfg,o.view,o.flip,f);o.cur=pc;
-  const bobRate=st==='music'?6.5:(st==='working'||st==='writing')?9:1.6;const bob=Math.sin(t*bobRate+ph)>.5?1:0;let x=Math.round(o.ax-pc.ox),y=Math.round(o.ay-pc.oy)+bob,dy=0,sx=1,sy=1;
+  const bobRate=st==='music'?6.5:(st==='working'||st==='writing')?9:1.6;let bob=Math.sin(t*bobRate+ph)>.5?1:0;if(o.walker&&o.walker.path.length)bob=normCfg(cfg).species==='human'?0:-(Math.floor(t*7)%2)*2;/* animals hop */let x=Math.round(o.ax-pc.ox),y=Math.round(o.ay-pc.oy)+bob,dy=0,sx=1,sy=1;
   if(o.isMe&&this.me.dropT){const p=(now-this.me.dropT)/720;if(p<1){dy=-Math.round((1-easeBounce(p))*30);if(p>.3&&p<.8){const b=Math.sin((p-.3)/.5*Math.PI)*.16;sx=1+b;sy=1-b;}if(!this.me.popped&&p>.36){this.me.popped=true;this.sparkle(o.ax,o.ay);}}}
   o.dx=x;o.dy=y+dy;o.topY=y+dy+2;
   if(sx!==1){c.save();c.translate(x+pc.ox,y+dy+pc.oy);c.scale(sx,sy);blit(c,pc,-pc.ox,-pc.oy,h);c.restore();}else blit(c,pc,x,y+dy,h);
@@ -1202,7 +1252,7 @@ class Engine{
  offAxis(seat,d){return seat.view==='side'?[seat.spot[0],seat.spot[1]+d*.6]:[seat.spot[0]+d,seat.spot[1]];}
  propObj(seat,kind){const pc=kind==='working'?laptopPiece(seat.view==='back'):notebookPiece(),sp=seat.spot;const o=obj(pc,sp[0],sp[1],{sub:1});o.sortY=this.itemObj(seat,'chai',false).sortY;return o;}
  sparkle(x,y){const now=performance.now();for(let i=0;i<8;i++){const a=i/8*Math.PI*2;this.fx.push({x,y,vx:Math.cos(a)*26,vy:Math.sin(a)*14-8,t:now,c:i%2?C.lamp2:C.coral});}}
- sit(id){const s=this.R.seatMap[id];if(!s||!this.me)return false;if(s.occ&&s.occ!=='me')return false;if(this.me.seat&&this.me.seat!==s)this.me.seat.occ=null;s.occ='me';this.me.seat=s;this.me.dropT=performance.now();this.me.popped=false;if(this.me.item)this.me.itemT=performance.now()+300;this.focus=s.id;this.buildDyn();return true;}
+ sit(id){const s=this.R.seatMap[id];if(!s||!this.me)return false;if(s.occ&&s.occ!=='me')return false;if(this.me.seat&&this.me.seat!==s)this.me.seat.occ=null;s.occ='me';this.me.seat=s;if(this.me.wk){this.me.wk.path=[];this.me.wk.done=null;}this.me.dropT=performance.now();this.me.popped=false;if(this.me.item)this.me.itemT=performance.now()+300;this.focus=s.id;this.buildDyn();return true;}
  overview(){this.focus=null;this.lvl=1;this.pan={x:0,y:0};}
  focusSeat(id){this.focus=id;}
  focusMine(){if(this.me&&this.me.seat)this.focus=this.me.seat.id;}
@@ -1217,8 +1267,10 @@ class Engine{
  wheel(e){e.preventDefault();if(this.host.state.phase!=='cafe')return;const now=performance.now();if(this._wt&&now-this._wt<70)return;this._wt=now;
   if(e.deltaY>0){if(this.focus){this.overview();this.host.sync();}else{this.lvl=Math.max(1,this.lvl/1.3);if(this.lvl<1.05){this.lvl=1;this.pan={x:0,y:0};}}}
   else if(!this.focus){const b=this.s2b(this.m.x,this.m.y),nl=Math.min(2.6,this.lvl*1.3),z2=this.snap(this.fitZ()*nl);this.lvl=nl;this.pan.x=b[0]-(this.m.x-this.sw/2)/z2-this.R.W/2;this.pan.y=b[1]-(this.m.y-this.sh/2)/z2-this.R.H/2;}}
- tap(){const h=this.hov;if(!h||this.host.state.phase!=='cafe')return;const t=h.type;
-  if(t==='seat')this.host.onSeatTap(h.id);else if(t==='me'){this.focusMine();this.host.sync();}else if(t==='guest'){this.focusSeat(h.seat);this.host.sync();}
+ tap(){if(this.host.state.phase!=='cafe')return;const h=this.hov=this.hitTest();/* fresh hit: touch taps arrive without a hover frame */
+  if(!h){const p=this.s2b(this.m.x,this.m.y);this.host.onFloorTap(p[0],p[1]);return;}const t=h.type;
+  if(t==='seat')this.host.onSeatTap(h.id);else if(t==='me'){if(this.me.seat){this.focusMine();this.host.sync();}}
+  else if(t==='guest'){if(h.seat){this.focusSeat(h.seat);this.host.sync();}else{const w=(PEOPLE[h.id]||{}).wk,mw=this.me&&this.me.wk;if(w)this.host.onFloorTap(w.x+(mw&&mw.x<w.x?-14:14),w.y);}}
   else if(t==='staff')this.say('juni',pick(['what can i get you?','the pumpkin pie is still warm','take your time~']));
   else if(t==='books')this.host.openLibrary();else if(t==='stairs')this.host.goRoom(this.R.id==='loft'?'main':'loft');else if(t==='radio')this.host.toggleMixer(true);else if(t==='door')this.host.toggleRooms(true);else if(t==='item')this.sip();
   else if(t==='cat'){this.say(h.id,pick(PEOPLE[h.id].lines));const cat=this.order.find(o=>o.who===h.id);if(cat&&cat.poke)cat.poke(performance.now());this.host.toggleCats(true);}}
@@ -1232,7 +1284,10 @@ class Engine{
  clampAxis(v,z,span,scr){const half=scr/2/z;if(span*z<=scr)return span/2;return Math.max(half,Math.min(span-half,v));}
  updCam(dt){const R=this.R,fit=this.fitZ();let tx,ty,tz;
   if(this.focus){const f=this.focusPt();tz=this.snap(Math.max(fit*1.25,Math.min(fit*2,this.sw/200,this.sh/115)));tx=f[0];ty=f[1]+(50/tz);}
-  else{tz=this.snap(fit*this.lvl);tx=R.W/2+this.pan.x;ty=R.H/2+this.pan.y;}
+  else{tz=this.snap(fit*this.lvl);const w=this.me&&!this.me.seat&&this.me.wk;
+   if(w&&w.path.length&&!this.m.down){/* keep me in the middle 70% of the screen while walking (phones only show part of the room) */const hw=this.sw/2/tz*.7,hh=this.sh/2/tz*.7,cx=R.W/2+this.pan.x,cy=R.H/2+this.pan.y;
+    if(w.x<cx-hw)this.pan.x=w.x+hw-R.W/2;else if(w.x>cx+hw)this.pan.x=w.x-hw-R.W/2;if(w.y<cy-hh)this.pan.y=w.y+hh-R.H/2;else if(w.y>cy+hh)this.pan.y=w.y-hh-R.H/2;}
+   tx=R.W/2+this.pan.x;ty=R.H/2+this.pan.y;}
   tx=this.clampAxis(tx,tz,R.W,this.sw);ty=this.clampAxis(ty,tz,R.H,this.sh);if(!this.focus){this.pan.x=tx-R.W/2;this.pan.y=ty-R.H/2;}
   if(!this.camInit){this.cam={x:tx,y:ty,z:tz};this.camInit=true;}const k=1-Math.exp(-dt*6.2);
   this.cam.x+=(tx-this.cam.x)*k;this.cam.y+=(ty-this.cam.y)*k;const lz=Math.log(this.cam.z),lt=Math.log(tz);this.cam.z=Math.exp(lz+(lt-lz)*k);
@@ -1404,8 +1459,12 @@ function cleanGuest(r,seatMap){r=r&&typeof r==='object'?r:{};const c=r.cfg&&type
  cfg.species=ONE_OF(c.species,['human','cat','fox','bunny','bear'],'human');cfg.body=ONE_OF(c.body,['female','male','nb'],'female');
  cfg.extras=Array.isArray(c.extras)?c.extras.filter(x=>['glasses','headphones','scarf','beanie','bow','freckles'].indexOf(x)>=0):[];
  return {id:String(r.id||'').replace(/[^a-z0-9]/g,'').slice(0,12),name:censor(cut(r.name||'Guest',16)),cfg,
-  mood:OWN(MOODS,r.mood)?r.mood:'open',status:STATUSES.some(x=>x.v===r.status)?r.status:'none',item:OWN(ITEMS,r.item)?r.item:null,seat:OWN(seatMap,r.seat)?r.seat:null};}
+  mood:OWN(MOODS,r.mood)?r.mood:'open',status:STATUSES.some(x=>x.v===r.status)?r.status:'none',item:OWN(ITEMS,r.item)?r.item:null,seat:OWN(seatMap,r.seat)?r.seat:null,
+  pos:Array.isArray(r.pos)&&r.pos.length===2&&r.pos.every(v=>typeof v==='number'&&isFinite(v))?[Math.max(0,Math.min(640,Math.round(r.pos[0]))),Math.max(0,Math.min(400,Math.round(r.pos[1])))]:null};}
 console.assert((g=>g.cfg.species==='human'&&!g.cfg.skin&&g.cfg.extras.join()==='bow'&&g.item===null&&g.seat===null&&g.name.length<=16)(cleanGuest({cfg:{species:'dragon',skin:'red;x',extras:['x','bow']},item:'gold',seat:'nope',name:'x'.repeat(40)},{}))&&(g=>g.seat===null&&g.mood==='open'&&g.item===null)(cleanGuest({seat:'__proto__',mood:'constructor',item:'toString'},{})),'cleanGuest self-check');
+console.assert(cleanGuest({pos:[1e9,'x']},{}).pos===null&&cleanGuest({pos:[100.4,-5]},{}).pos.join()==='100,0','cleanGuest pos self-check');
+console.assert((()=>{const R={id:'booth',W:240,H:150,statics:[{pc:{name:'table',w:44,h:40},x:100,sortY:120}],seats:[]},a=[20,110],p=findPath(R,a,[200,110]),q=findPath(R,a,[120,110]);
+ let ok=p&&p.length>1&&p[p.length-1].join()==='200,110',c=a;for(const s of p||[]){ok=ok&&clearLine(R,c,s);c=s;}const e=q&&q[q.length-1];return ok&&e&&walkGrid(R).g[Math.floor(e[1]/CELL)*walkGrid(R).gw+Math.floor(e[0]/CELL)]===1;})(),'findPath self-check');
 function makeNet(host){const sb=(SUPA_URL&&SUPA_KEY&&window.supabase)?window.supabase.createClient(SUPA_URL,SUPA_KEY):null;
  const N={on:!!sb,id:Math.random().toString(36).slice(2,12),ch:null,topic:''};
  N.join=function(room,code){if(!sb)return;const t='twilight-'+room+(code?'-'+code:'');if(t===N.topic)return;N.leave();N.topic=t;
@@ -1413,8 +1472,9 @@ function makeNet(host){const sb=(SUPA_URL&&SUPA_KEY&&window.supabase)?window.sup
   ch.on('presence',{event:'sync'},()=>{if(N.ch===ch)host.netSync(ch.presenceState());})
    .on('broadcast',{event:'say'},(m)=>{if(N.ch===ch)host.netSay(m.payload||{});})
    .subscribe((st)=>{if(st==='SUBSCRIBED')N.track();});};
- N.leave=function(){if(N.ch){sb.removeChannel(N.ch);N.ch=null;N.topic='';host.netSync({});}};
- N.track=function(){if(N.ch&&host.state.phase!=='wardrobe')N.ch.track(host.netMe()).catch(()=>{});};
+ N.leave=function(){clearTimeout(N._tt);if(N.ch){sb.removeChannel(N.ch);N.ch=null;N.topic='';host.netSync({});}};
+ /* at most one presence update per 300ms; the last call always goes out */
+ N.track=function(){clearTimeout(N._tt);if(!N.ch||host.state.phase==='wardrobe')return;const now=Date.now();if(now-(N._tl||0)<300){N._tt=setTimeout(N.track,300);return;}N._tl=now;N.ch.track(host.netMe()).catch(()=>{});};
  N.say=function(text){if(N.ch)N.ch.send({type:'broadcast',event:'say',payload:{id:N.id,text}});};
  return N;}
 
@@ -1445,7 +1505,7 @@ class Component extends DCLogic{
  toggleStatus(){const v=!this.state.statusOpen;this.setState({catsOpen:false,statusOpen:v,menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false});}
  componentDidUpdate(){if(this.logBox)this.logBox.scrollTop=this.logBox.scrollHeight;if(this.state.phase!=='cafe'){const el=this.root&&this.root.querySelector('.tw-preview');if(el)drawPreview(el,this.cfg());}}
  componentWillUnmount(){window.removeEventListener('pointerdown',this._wake);window.removeEventListener('keydown',this._wake);this.net.leave();clearInterval(this.wxTimer);if(this.eng)this.eng.stop();this.audio.stop();this.timers.forEach(clearTimeout);this.endKnob();}
- netMe(){const S=this.state,e=this.eng,m=e&&e.me;return {id:this.net.id,name:this.myName||'Guest',cfg:this.cfg(),mood:S.mood,status:S.status,item:m&&m.item,seat:m&&m.seat?m.seat.id:null};}
+ netMe(){const S=this.state,e=this.eng,m=e&&e.me;return {id:this.net.id,name:this.myName||'Guest',cfg:this.cfg(),mood:S.mood,status:S.status,item:m&&m.item,seat:m&&m.seat?m.seat.id:null,pos:m&&!m.seat&&m.wk?(m.wk.goal||[m.wk.x,m.wk.y]).map(v=>Math.round(v)):null};}
  netSync(state){const R=this.eng.R,list=[];for(const k in state){if(k===this.net.id)continue;const metas=state[k];if(metas&&metas.length)list.push(cleanGuest(Object.assign({},metas[metas.length-1],{id:k}),R.seatMap));}
   const before=new Set(Object.keys(PEOPLE).filter(k=>k.startsWith('n_')));this.eng.setRemotes(list);this.online=list.length+1;
   for(const g of list)if(!before.has('n_'+g.id))this.log('',g.name+' came in.','sys');for(const k of before)if(!PEOPLE[k])this.log('','Someone left.','sys');this.sync();}
@@ -1461,8 +1521,12 @@ class Component extends DCLogic{
   this.log('','Badge punched. '+name+' came in from the '+({rain:'rain',cloudy:'grey afternoon',sunny:'sunshine',snow:'snow'})[S.weather]+'.','sys');if(this.eng.R.id==='main')this.later(()=>{const l=(S.weather==='sunny'?'good afternoon, ':'evening, ')+name+'! sit anywhere you like';this.eng.say('juni',l);this.log('Juni',l,'them');},800);
   this.later(()=>{try{this.root&&this.root.focus({preventScroll:true});}catch(_){}},50);}
  zoneLabel(z){const q=this.eng.R.zones.find(x=>x.id===z);return q?q.label:z;}
+ onFloorTap(x,y){const e=this.eng;if(this.state.phase!=='cafe'||!e.me)return;const was=!!e.me.seat;if(!e.walkTo(x,y))return;if(was){e.overview();this.log('','You stood up.','sys');}this.sync();this.net.track();}
  onSeatTap(id){if(this.state.phase!=='cafe')return;const e=this.eng,s=e.R.seatMap[id];if(!s)return;
-  if(s.occ==='me'){e.focusMine();this.sync();return;}if(s.occ)return;const moved=!!(e.me&&e.me.seat);if(!e.sit(id))return;this.sync();
+  if(s.occ==='me'){e.focusMine();this.sync();return;}if(s.occ)return;const was=!!(e.me&&e.me.seat),a=e.approach(s);
+  /* walk over first; sit on arrival (or right away if the seat cannot be reached on foot) */
+  if(e.walkTo(a[0],a[1],()=>this.sitNow(id))){if(was)e.overview();this.sync();this.net.track();}else this.sitNow(id);}
+ sitNow(id){const e=this.eng,s=e.R.seatMap[id];if(!s||this.state.phase!=='cafe')return;if(s.occ&&s.occ!=='me'){this.log('','Someone just took that seat.','sys');return;}const moved=!!(e.me&&e.me.seat);if(!e.sit(id))return;this.sync();
   this.log('',(moved?'Moved to the ':'Sat down at the ')+this.zoneLabel(s.zone).toLowerCase()+'.','sys');this.net.track();
   if(e.R.id==='main'&&this.state.mood!=='solo'){const mate=e.R.guests.find(g=>e.R.seatMap[g.seat].zone===s.zone&&PEOPLE[g.p].mood==='open');if(mate)this.later(()=>{const l='oh hi! pull up a chair';e.say(mate.p,l);this.log(PEOPLE[mate.p].name,l,'them');},1300);}}
  autoSit(){const e=this.eng,R=e.R;if(this.state.phase!=='cafe'||!e.me||e.me.seat)return;const mate=R.seats.find(s=>s.occ&&s.occ.startsWith('n_'));
@@ -1480,8 +1544,8 @@ class Component extends DCLogic{
  escape(){const S=this.state;if(S.libOpen){this.closeLibrary();return;}if(S.moreOpen){this.setState({moreOpen:false});return;}if(S.menuOpen||S.mixerOpen||S.roomsOpen||S.weatherOpen||S.statusOpen){this.setState({menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false});return;}if(this.eng.focus)this.stepBack();}
  order(type){const e=this.eng;if(!e.me||!e.me.seat)return;e.placeItem(type);this.setState({menuOpen:false,lastItem:type});this.net.track();const n=ITEMS[type].name.toLowerCase();this.log('','Ordered: '+n+'.','sys');
   if(e.R.id==='main')this.later(()=>{const l=pick(['one '+n+', enjoy!','careful, it is warm~','good choice. that one is my favorite']);e.say('juni',l);this.log('Juni',l,'them');},900);}
- sendChat(){const S=this.state,text=censor((S.chat||'').trim()),e=this.eng;if(!text||!e.me||!e.me.seat)return;e.say('me',text);this.log(this.myName||'You',text,'me');this.setState({chat:''});this.net.say(text);
-  if(e.R.id!=='main'||S.mood==='solo')return;const mz=e.me.seat.zone;const near=e.R.guests.filter(g=>e.R.seatMap[g.seat].zone===mz&&PEOPLE[g.p].mood!=='solo');
+ sendChat(){const S=this.state,text=censor((S.chat||'').trim()),e=this.eng;if(!text||!e.me)return;e.say('me',text);this.log(this.myName||'You',text,'me');this.setState({chat:''});this.net.say(text);
+  if(e.R.id!=='main'||S.mood==='solo'||!e.me.seat)return;const mz=e.me.seat.zone;const near=e.R.guests.filter(g=>e.R.seatMap[g.seat].zone===mz&&PEOPLE[g.p].mood!=='solo');
   let who=near.length?near[0].p:(Math.random()<.6?'mochi':'juni');if(!near.length&&Math.random()<.25)return;const r=replyFor(text);this.later(()=>{e.say(who,r);this.log(PEOPLE[who].name,r,'them');},1500+Math.random()*1300);}
  pickSong(e){const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(!/^audio\//.test(f.type)&&!/\.(mp3|m4a|aac|wav|ogg|oga|flac|opus)$/i.test(f.name)){this.log('','That file is not a song the radio can play.','sys');return;}
   const go=()=>this.audio.playFile(f).then(ok=>{if(ok){this.setState({song:f.name.replace(/\.[^.]+$/,'').slice(0,40)});this.log('','Now playing your song: '+f.name.replace(/\.[^.]+$/,'').slice(0,40)+'.','sys');}else this.log('','The radio could not play that file.','sys');});
@@ -1529,9 +1593,9 @@ class Component extends DCLogic{
   return {
    setRoot:this.setRoot,setCanvas:this.setCanvas,setLogBox:this.setLogBox,previewRef:this.previewRef,
    inCafe,showTicket:S.phase!=='cafe',roomLabel:(R?R.name:'Main café')+(S.roomCode?' · '+S.roomCode:' · twilight coffee house')+(this.online>1?' · '+this.online+' here':''),
-   showZones:inCafe&&!S.focused,zones,hintText:S.seated?'Click an open seat to move, or a guest to peek at their table.':'Click an open seat to sit. Drag to look around, scroll to zoom.',
+   showZones:inCafe&&!S.focused,zones,hintText:S.seated?'Tap the floor to get up and walk, an open seat to move, or a guest to peek at their table.':'Tap the floor to walk, or an open seat to sit. Drag to look around, scroll to zoom.',
    focused:S.focused,seated:S.seated,showBackToSeat:S.seated&&!S.focusMine,
-   chat:S.chat,chatPh:S.mood==='solo'?'Jot a note to yourself…':'Say something to your table…',
+   chat:S.chat,chatPh:S.mood==='solo'?'Jot a note to yourself…':S.seated?'Say something to your table…':'Say something to the room…',inCafe,
    onChat:(e)=>this.setState({chat:cut(e.target.value,120)}),onChatKey:(e)=>{if(e.key==='Enter'){e.preventDefault();this.sendChat();}},sendChat:()=>this.sendChat(),
    stepBack:()=>this.stepBack(),backToSeat:()=>this.backToSeat(),
    toggleMenu:()=>this.toggleMenu(),toggleMixer:()=>this.toggleMixer(),toggleRooms:()=>this.toggleRooms(),toggleLog:()=>this.toggleLog(),
@@ -1565,7 +1629,7 @@ class Component extends DCLogic{
    cats:Object.keys(CAFE_CATS).map(k=>({name:CAFE_CATS[k].name,desc:CAFE_CATS[k].desc,tag:S.buddy===k?'With you · let go':'Choose',ref:this._catIcons[k],cls:'tw-item'+(S.buddy===k?' on':''),pick:()=>this.pickCat(k)})),
    statuses:STATUSES.map(x=>({label:x.label,on:x.v===S.status,cls:'tw-chip'+(x.v===S.status?' on':''),pick:()=>this.setStatus(x.v)})),
    enter:()=>this.enter(),fading:S.fading,
-   ...(()=>{const f=S.log.filter(m=>m.kind!=='sys').slice(-4);return {hasFeed:inCafe&&S.seated&&f.length>0,feed:f.map(m=>({who:m.who+':',text:m.text,cls:'tw-feed-line'+(m.kind==='me'?' me':'')}))};})(),
+   ...(()=>{const f=S.log.filter(m=>m.kind!=='sys').slice(-4);return {hasFeed:inCafe&&f.length>0,feed:f.map(m=>({who:m.who+':',text:m.text,cls:'tw-feed-line'+(m.kind==='me'?' me':'')}))};})(),
    moreOpen:S.moreOpen,toggleMore:()=>this.toggleMore(),
    moreItems:(()=>{const go=fn=>()=>{this.setState({moreOpen:false});fn();};const it=[
     {label:'Radio',sub:S.radioOn?'on air':'off',go:go(()=>this.toggleMixer(true))},
