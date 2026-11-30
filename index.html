@@ -47,6 +47,7 @@ a{color:#DF6B52}a:hover{color:#F3ECD0}
 .tw-emo:hover,.tw-emo:focus-visible{background:rgba(223,107,82,.18);outline:none}
 .tw-emo img{height:30px;width:auto;image-rendering:pixelated;display:block}
 .tw-emo-btn{flex:none;width:40px;height:40px;display:grid;place-items:center;background:#FFD25A;border:2px solid #241B17;border-radius:10px 14px 10px 12px;cursor:pointer;padding:0}
+.tw-tables-btn{background:#A7D3C5}
 .tw-emo-btn img{height:24px;width:auto;image-rendering:pixelated;display:block}
 .tw-feed{align-self:stretch;max-width:520px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:4px;pointer-events:none}
 .tw-feed-line{align-self:flex-start;max-width:100%;box-sizing:border-box;background:rgba(243,236,208,.92);color:#241B17;border:2px solid #241B17;border-radius:10px 14px 12px 4px;padding:3px 10px;font-size:14px;line-height:1.3;overflow-wrap:anywhere;box-shadow:3px 4px 0 rgba(0,0,0,.35)}
@@ -162,12 +163,23 @@ a{color:#DF6B52}a:hover{color:#F3ECD0}
 .tw-note-colors{display:flex;gap:6px;flex:1}
 .tw-note-colors .tw-sw{width:36px;height:36px}
 .tw-note-left{font-size:12px;opacity:.7}
+.tw-cork-tip{margin:0;font-size:13px;opacity:.85}
+.tw-cork-wrap{flex:1 0 auto;display:flex;justify-content:center;align-items:flex-start}
+.tw-cork-board,.tw-lens-in{aspect-ratio:16/10;container-type:inline-size;background-color:#B9824F;background-image:radial-gradient(rgba(60,30,10,.3) .09cqw,transparent .14cqw),radial-gradient(rgba(255,230,190,.2) .09cqw,transparent .14cqw);background-size:.45cqw .45cqw,.7cqw .7cqw;background-position:0 0,.2cqw .3cqw}
+.tw-cork-board{position:relative;width:min(100%,calc((100dvh - 330px)*1.6));min-width:min(100%,300px);border:8px solid #6A4A30;border-radius:6px;box-shadow:inset 0 0 22px rgba(0,0,0,.4),4px 6px 0 rgba(0,0,0,.3);touch-action:none;cursor:zoom-in}
+.tw-cork-empty{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#F3ECD0;font-size:18px;text-align:center;pointer-events:none}
+.tw-pap{position:absolute;width:4cqw;height:4cqw;padding:.75cqw .35cqw .2cqw;box-sizing:border-box;border:none;margin:0;font-family:'Lora',serif;font-style:italic;font-size:.42cqw;line-height:1.25;color:#2A1E1A;text-align:left;overflow:hidden;transform:rotate(var(--r));box-shadow:.1cqw .22cqw 0 rgba(0,0,0,.3);cursor:zoom-in}
+.tw-pap::before{content:'';position:absolute;top:.18cqw;left:50%;width:.55cqw;height:.55cqw;margin-left:-.28cqw;border-radius:50%;background:var(--pin);box-shadow:0 0 0 .07cqw #241B17}
+.tw-pap:hover,.tw-pap:focus-visible{outline:.15cqw solid #FFD25A;z-index:999;outline-offset:0}
+.tw-pap-t{display:block;overflow:hidden;max-height:100%;overflow-wrap:anywhere}
+.tw-pap-by{position:absolute;left:.35cqw;bottom:.15cqw;font-family:'Pixelify Sans',monospace;font-style:normal;font-size:.28cqw;opacity:.7}
+.tw-lens{display:none;position:absolute;width:230px;height:230px;border-radius:50%;overflow:hidden;pointer-events:none;z-index:1000;border:4px solid #241B17;box-shadow:0 0 0 3px #F3ECD0,6px 8px 0 rgba(0,0,0,.35);background:#B9824F}
+.tw-lens-in{position:absolute}
+.tw-read-wrap{position:absolute;inset:0;z-index:1500;display:grid;place-items:center;background:rgba(28,21,36,.45);cursor:zoom-out}
+.tw-read-card{position:relative;width:min(440px,86%);min-height:240px;box-sizing:border-box;padding:46px 32px 26px;font-family:'Lora',serif;font-style:italic;font-size:26px;line-height:1.4;color:#2A1E1A;box-shadow:4px 8px 0 rgba(0,0,0,.35);transform:rotate(-1.5deg);white-space:pre-wrap;overflow-wrap:anywhere}
+.tw-read-card::before{content:'';position:absolute;top:12px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#DF6B52;border:2px solid #241B17}
+.tw-read-by{display:block;margin-top:16px;font-family:'Pixelify Sans',monospace;font-style:normal;font-size:14px;opacity:.7;white-space:normal}
 .tw-board-msg{margin:0;padding:6px 10px;background:#FFF4D0;border:2px solid #241B17;border-radius:8px;font-size:14px}
-.tw-cork{flex:1 0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));align-items:start;gap:30px 26px;padding:34px 30px;min-height:360px;background-color:#B9824F;background-image:radial-gradient(rgba(60,30,10,.28) 1px,transparent 1.6px),radial-gradient(rgba(255,230,190,.2) 1px,transparent 1.6px);background-size:7px 7px,11px 11px;background-position:0 0,3px 5px;border:6px solid #6A4A30;border-radius:6px;box-shadow:inset 0 0 18px rgba(0,0,0,.35)}
-.tw-cork-empty{grid-column:1/-1;margin:auto;color:#F3ECD0;font-size:20px;text-align:center}
-.tw-slip{position:relative;padding:34px 22px 18px;min-height:170px;font-family:'Lora',serif;font-style:italic;font-size:22px;line-height:1.4;color:#2A1E1A;box-shadow:2px 4px 0 rgba(0,0,0,.25);transform:rotate(var(--r));overflow-wrap:anywhere;white-space:pre-wrap}
-.tw-slip::before{content:'';position:absolute;top:9px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--pin);border:2px solid #241B17}
-.tw-slip-by{display:block;margin-top:14px;font-family:'Pixelify Sans',monospace;font-style:normal;font-size:14px;opacity:.7;white-space:normal}
 .tw-focus{position:absolute;right:28px;bottom:120px;width:min(400px,calc(100% - 56px));padding:16px;z-index:6;box-sizing:border-box;max-height:calc(100% - 140px);overflow:auto}
 .tw-pomo{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:10px;background:#262321;color:#F3ECD0;border:2px solid #241B17;border-radius:12px 22px 10px 20px;padding:12px}
 .tw-pomo-modes,.tw-pomo-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
@@ -238,7 +250,7 @@ a{color:#DF6B52}a:hover{color:#F3ECD0}
 .tw-hint{display:none}
 .tw-zones{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;width:calc(100% + 20px);margin:0 -10px;padding:12px 14px;gap:12px;box-sizing:border-box;scrollbar-width:none}
 .tw-zone{flex:none}.tw-zone-name{font-size:19px}
-.tw-dock{gap:10px}.tw-chat{flex-basis:100%}.tw-board .tw-menu-title{font-size:38px!important}.tw-cork{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 14px;padding:20px 14px}.tw-slip{font-size:17px;min-height:130px;padding:28px 14px 12px}.tw-emo{min-width:46px;padding:6px 3px}.tw-emotes{gap:0}
+.tw-dock{gap:10px}.tw-chat{flex-basis:100%}.tw-board .tw-menu-title{font-size:38px!important}.tw-board{padding:12px}.tw-board .tw-menu-sub{display:none}.tw-emo{min-width:46px;padding:6px 3px}.tw-emotes{gap:0}
 .tw-more,.tw-radio,.tw-rooms,.tw-weather,.tw-menu,.tw-status,.tw-focus,.tw-board{left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:calc(100% - 80px);overflow:auto}
 }
 .tw-modal{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:9;pointer-events:none;padding:70px 20px 110px;box-sizing:border-box}
@@ -300,8 +312,8 @@ Menu</button>
 
 <sc-if value="{{ inCafe }}" hint-placeholder-val="{{ false }}">
 <div class="tw-bottom">
+<sc-if value="{{ showHint }}" hint-placeholder-val="{{ false }}"><div class="tw-hint rs cream tilt-r">{{ hintText }}</div></sc-if>
 <sc-if value="{{ showZones }}" hint-placeholder-val="{{ true }}">
-<div class="tw-hint rs cream tilt-r">{{ hintText }}</div>
 <nav class="tw-zones" aria-label="Tables in this room">
 <sc-for list="{{ zones }}" as="z" hint-placeholder-count="5">
 <button class="{{ z.cls }}" onClick="{{ z.go }}" disabled="{{ z.full }}"><span class="tw-zone-name">{{ z.label }}</span><span class="tw-zone-free">{{ z.freeText }}</span></button>
@@ -332,6 +344,7 @@ Step back · Room view</button>
 <sc-if value="{{ inCafe }}" hint-placeholder-val="{{ false }}">
 <div class="tw-chat rs cream">
 <button class="tw-emo-btn" onClick="{{ toggleEmotes }}" aria-expanded="{{ emotesOpen }}" aria-label="Emotes"><img src="{{ emoBtnSrc }}" alt=""></button>
+<button class="tw-emo-btn tw-tables-btn" onClick="{{ toggleZones }}" aria-expanded="{{ zonesOpen }}" aria-label="Tables in this room"><img src="{{ tablesIcon }}" alt=""></button>
 <label class="tw-sr" for="tw-chat-in">Message your table</label>
 <input id="tw-chat-in" class="tw-chat-input" value="{{ chat }}" onChange="{{ onChat }}" onKeyDown="{{ onChatKey }}" placeholder="{{ chatPh }}" maxLength="300" autoComplete="off">
 <button class="rb rs coral" onClick="{{ sendChat }}">Send</button>
@@ -411,15 +424,20 @@ Step back · Room view</button>
 <p class="tw-menu-sub">Pin a note for everyone. It stays on the board for every guest who comes by.</p>
 <div class="tw-note-new">
 <label class="tw-sr" for="tw-note-in">Your note</label>
-<textarea id="tw-note-in" class="tw-note-input" value="{{ noteText }}" onChange="{{ onNote }}" placeholder="Write a note…" maxLength="140" rows="3"></textarea>
+<textarea id="tw-note-in" class="tw-note-input" value="{{ noteText }}" onChange="{{ onNote }}" placeholder="Write a note…" maxLength="140" rows="2"></textarea>
 <div class="tw-note-row"><div class="tw-note-colors" role="group" aria-label="Paper color"><sc-for list="{{ noteColors }}" as="nc" hint-placeholder-count="5"><button class="{{ nc.cls }}" style="background: {{ nc.bg }}" onClick="{{ nc.pick }}" aria-pressed="{{ nc.on }}" aria-label="{{ nc.label }}"></button></sc-for></div><span class="tw-note-left">{{ noteLeft }}</span><button class="rb rs coral" onClick="{{ pinNote }}">{{ pinLabel }}</button></div>
 </div>
 <sc-if value="{{ hasBoardMsg }}" hint-placeholder-val="{{ false }}"><p class="tw-board-msg">{{ boardMsg }}</p></sc-if>
-<div class="tw-cork">
+<p class="tw-cork-tip">Move the magnifier over the board to read. Tap a note to open it.</p>
+<div class="tw-cork-wrap" ref="{{ setCork }}">
+<div class="tw-cork-board">
 <sc-if value="{{ boardLoading }}" hint-placeholder-val="{{ false }}"><p class="tw-cork-empty">Loading notes…</p></sc-if>
 <sc-if value="{{ boardEmpty }}" hint-placeholder-val="{{ false }}"><p class="tw-cork-empty">Nothing pinned yet. Be the first.</p></sc-if>
-<sc-for list="{{ notesList }}" as="nt" hint-placeholder-count="4"><div class="tw-slip" style="{{ nt.style }}">{{ nt.body }}<span class="tw-slip-by">{{ nt.by }}</span></div></sc-for>
+<sc-for list="{{ notesList }}" as="nt" hint-placeholder-count="4"><button class="tw-pap" style="{{ nt.style }}" onClick="{{ nt.open }}" aria-label="{{ nt.aria }}"><span class="tw-pap-t">{{ nt.body }}</span></button></sc-for>
+<div class="tw-lens" aria-hidden="true"><div class="tw-lens-in"><sc-for list="{{ notesList }}" as="nl" hint-placeholder-count="4"><div class="tw-pap" style="{{ nl.style }}"><span class="tw-pap-t">{{ nl.body }}</span><span class="tw-pap-by">{{ nl.name }}</span></div></sc-for></div></div>
 </div>
+</div>
+<sc-if value="{{ hasRead }}" hint-placeholder-val="{{ false }}"><div class="tw-read-wrap" onClick="{{ closeRead }}"><div class="tw-read-card" style="{{ readStyle }}">{{ readBody }}<span class="tw-read-by">{{ readBy }}</span></div></div></sc-if>
 </section>
 </sc-if>
 
@@ -564,6 +582,7 @@ const I18N={
 "Come sit with me at Ame’s Blue Hour":["Ven a sentarte conmigo en Ame’s Blue Hour","Viens t'asseoir avec moi à Ame’s Blue Hour","Посиди со мной в Ame’s Blue Hour"],
 "Pixel-art café at twilight. Tap the floor to walk or an empty seat to sit, drag or scroll to look around, Escape to step back.":["Café en pixel art al atardecer. Toca el suelo para andar o un asiento libre para sentarte; arrastra o usa la rueda para mirar; Escape para alejarte.","Café en pixel art au crépuscule. Touche le sol pour marcher ou une place libre pour t'asseoir ; fais glisser ou défile pour regarder ; Échap pour reculer.","Пиксельное кафе в сумерках. Нажми на пол, чтобы идти, или на свободное место, чтобы сесть; перетаскивай или крути колёсико, чтобы осмотреться; Esc — отойти."],
 "Menu":["Menú","Menu","Меню"],
+"Move the magnifier over the board to read. Tap a note to open it.":["Pasa la lupa por el tablón para leer. Toca una nota para abrirla.","Passe la loupe sur le tableau pour lire. Touche un mot pour l'ouvrir.","Води лупой по доске, чтобы читать. Нажми на записку, чтобы открыть её."],
 "Corkboard":["Tablón de corcho","Tableau de liège","Пробковая доска"],"Close corkboard":["Cerrar el tablón","Fermer le tableau","Закрыть доску"],"notes from everyone":["notas de todos","les mots de tout le monde","записки от всех"],
 "Pin a note for everyone. It stays on the board for every guest who comes by.":["Clava una nota para todos. Se queda en el tablón para cada persona que pase.","Épingle un mot pour tout le monde. Il reste sur le tableau pour chaque visiteur.","Приколи записку для всех. Она останется на доске для каждого гостя."],
 "Your note":["Tu nota","Ton mot","Твоя записка"],"Write a note…":["Escribe una nota…","Écris un mot…","Напиши записку…"],"Paper color":["Color del papel","Couleur du papier","Цвет бумажки"],"Pin it":["Clavar","Épingler","Приколоть"],"Pinning…":["Clavando…","J'épingle…","Прикалываю…"],
@@ -719,7 +738,7 @@ const DCLogic=(()=>{const h=React.createElement,F=React.Fragment,HOLE=/\{\{\s*([
  const str=(t,sc)=>t.replace(HOLE,(_,p)=>{const v=get(sc,p);return v==null?'':v;});
  const val=(t,sc)=>{const m=ONE.exec(t);return m?get(sc,m[1]):str(t,sc);};
  /* translate static text (key = raw template text) and string hole values, except user-written content */
- const RAW=new Set(['m.text','tk.text','nt.body','nt.by','noteText','m.who','fl.text','fl.who','nick','chat','joinCode','roomCode','inviteLink','p.t','bk.title','bk.author','readTitle','readAuthor','readRun','song','lg.code','lg.name']),TXT=/^(placeholder|aria-label|title|alt)$/;
+ const RAW=new Set(['m.text','tk.text','nt.body','nt.by','noteText','nt.aria','nl.body','nl.name','readBody','readBy','m.who','fl.text','fl.who','nick','chat','joinCode','roomCode','inviteLink','p.t','bk.title','bk.author','readTitle','readAuthor','readRun','song','lg.code','lg.name']),TXT=/^(placeholder|aria-label|title|alt)$/;
  const tr=(t,sc)=>{const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(t);return m[1]+L(m[2]).replace(HOLE,(_,p)=>{const v=get(sc,p);return v==null?'':(typeof v==='string'&&!RAW.has(p)?L(v):v);})+m[3];};
  const css=s=>Object.fromEntries(s.split(';').map(d=>d.split(':')).filter(d=>d.length>1&&d[0].trim()).map(([k,...v])=>[k.trim().startsWith('--')?k.trim():camel(k.trim()),v.join(':').trim()]));
  const kids=(node,sc)=>Array.from(node.childNodes,n=>el(n,sc));
@@ -1415,6 +1434,7 @@ const EMO_PIX={wave:{c:{x:'#F6CFAE'},r:['..x.x.x..','..x.x.x..','x.xxxxx..','xxx
  laugh:{c:{y:'#FFD25A',o:'#241B17',r:'#DF6B52'},r:['.yyyyy.','yyyyyyy','yoyyyoy','yyyyyyy','yoooooy','yyorryy','.yyyyy.']},
  cheers:{c:{c:'#F3ECD0',b:'#B5703A'},r:['cbbbc..','ccccccc','ccccc.c','ccccccc','.ccc...']},
  wow:{c:{y:'#FFD25A'},r:['yy','yy','yy','yy','..','yy']},
+ chair:{c:{w:'#C98B53',d:'#8A5A35'},r:['w......','w......','w......','wwwwwww','d.....d','d.....d','d.....d']},
  sleepy:{c:{z:'#A7D3C5'},r:['zzzz....','..z.....','.z......','zzzz.zzz','......z.','.....zzz']}};
 const EMO_REPLY={wave:['hi hi!','hey there~','*waves back*'],heart:['aww, thank you','*blushes*'],laugh:['haha!','hehe'],cheers:['cheers!','*clinks cups*'],sleepy:['*yawns too*','it is that kind of evening']};
 /* bitmap centred on x, bottom at y, with a 1px dark drop shadow so it reads on any background */
@@ -1792,12 +1812,19 @@ class Component extends DCLogic{
  constructor(props){super(props);
   this.state={phase:'ticket',nick:'',species:'human',fur:'#E8A05A',pattern:'solid',body:'female',skin:'#F6CFAE',eyes:'#6B3F2A',hairStyle:'long',hairColor:'#5A3A28',top:'sweater',outfit:'#DF6B52',bottom:'pants',bottomColor:'#4A3448',extras:[],face:'dots',tab:'look',mood:'open',
    roomId:'main',roomCode:'',codes:{},seated:false,focused:false,focusMine:false,ver:0,menuOpen:false,mixerOpen:false,roomsOpen:false,logOpen:false,
+   hintOn:(()=>{try{return !localStorage.getItem('tw-hinted');}catch(_){return true;}})(),zonesOpen:false,
    emotesOpen:false,focusOpen:false,boardOpen:false,notes:[],noteText:'',noteColor:'cream',boardMsg:'',boardLoading:false,pinning:false,pomoMode:'focus',pomoLeft:1500,pomoRun:false,taskText:'',taskStatus:null,
    tasks:(()=>{try{const a=JSON.parse(localStorage.getItem('tw-tasks')||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x.text==='string'&&typeof x.id==='string').slice(-12).map(x=>({id:x.id.slice(0,16),text:cut(x.text,60),done:!!x.done})):[];}catch(_){return [];}})(),
    chat:'',log:[],moreOpen:false,radioOn:false,levels:{rain:40,fire:30,murmur:20,music:70,thunder:45,wind:15,dishes:25,coffee:25,train:30},weather:'rain',weatherOpen:false,song:null,station:0,autoWeather:true,status:'none',statusOpen:false,focusOpen:false,boardOpen:false,catsOpen:false,buddy:null,libOpen:false,book:null,page:0,bookPos:{},joinCode:'',joinMsg:'',copied:false,fading:false,lastItem:null};
   Object.assign(this.state,loadMe(this.state.tasks));
   this.ticketNo=String(100+Math.floor(Math.random()*900));try{const q=(new URLSearchParams(location.search).get('code')||'').toUpperCase();if(/^(VRD|BTH)-[A-Z0-9]{4,6}$/.test(q))this.inviteCode=q;}catch(_){}this.timers=[];
-  this.eng=(typeof document!=='undefined')?new Engine(this):null;this._emoIcons={};if(typeof document!=='undefined')EMOTES.forEach(x=>this._emoIcons[x.id]=emoteIcon(x.id));this.audio=makeAudio();this.audio.onThunder=(dt,far)=>{if(this.eng){this.eng.flashAt=performance.now()+dt*1000;this.eng.flashFar=far;}};this.net=makeNet(this);this.online=1;
+  this.eng=(typeof document!=='undefined')?new Engine(this):null;this._emoIcons={};if(typeof document!=='undefined')['chair'].concat(EMOTES.map(x=>x.id)).forEach(k=>this._emoIcons[k]=emoteIcon(k));/* magnifier: a round lens over the corkboard showing the same notes K times bigger; follows the mouse, or the finger while pressed */
+  this.setCork=(el)=>{if(!el||el===this.corkEl)return;this.corkEl=el;const board=el.querySelector('.tw-cork-board'),lens=el.querySelector('.tw-lens'),inner=el.querySelector('.tw-lens-in');if(!board||!lens||!inner)return;
+   const K=3.4,hide=()=>{lens.style.display='none';},show=(e)=>{const b=board.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,R=lens.offsetWidth/2||110;if(x<0||y<0||x>b.width||y>b.height){hide();return;}
+    lens.style.display='block';const r=lens.offsetWidth/2;lens.style.left=(x-r)+'px';lens.style.top=(y-r)+'px';inner.style.width=(b.width*K)+'px';inner.style.left=(r-x*K)+'px';inner.style.top=(r-y*K)+'px';};
+   el.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)show(e);});el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')show(e);});
+   el.addEventListener('pointerleave',hide);el.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')hide();});el.addEventListener('pointercancel',hide);};
+  this.audio=makeAudio();this.audio.onThunder=(dt,far)=>{if(this.eng){this.eng.flashAt=performance.now()+dt*1000;this.eng.flashFar=far;}};this.net=makeNet(this);this.online=1;
   this.setRoot=(el)=>{if(el&&el!==this.root){this.root=el;if(this.eng)this.eng.attachRoot(el);}};
   this.setCanvas=(el)=>{if(el&&el!==this.cvEl){this.cvEl=el;if(this.eng){this.eng.attachCanvas(el);this.eng.start();}}};
   this.setLogBox=(el)=>{this.logBox=el;};
@@ -1838,13 +1865,15 @@ class Component extends DCLogic{
   if(fs&&fs.occ&&fs.occ!=='me'&&e.me){const who=PEOPLE[fs.occ];let best=null,bd=1e9,mine=false;for(const q of e.R.seats){if(q.zone!==fs.zone)continue;if(q.occ==='me'){mine=true;break;}if(q.occ)continue;const d=Math.hypot(q.x-fs.x,q.y-fs.y);if(d<bd){bd=d;best=q;}}if(!mine)next={name:who?who.name:'them',seat:best?best.id:null};}
   this.setState(s=>({seated,focused,focusMine,next,ver:s.ver+1}));}
  log(who,text,kind,raw){if(!raw&&kind!=='me')text=L(text);this.setState(s=>({log:s.log.slice(-80).concat([{who,text,time:hhmm(),kind:kind||'them'}])}));}
- enter(){const S=this.state,name=censor((S.nick||'').trim()||'Pebble');if(S.phase==='wardrobe'){this.myName=name;this.eng.updateMe(this.cfg(),name,S.mood);this.setState({phase:'cafe'});this.log('',L('New look saved. Looking good, {name}.',{name}),'sys');this.later(()=>this.net.track(),0);return;}this.myName=name;this.eng.setMe(this.cfg(),name,S.mood,S.status);if(S.status==='task')this.eng.setTask((S.tasks.find(x=>x.id===S.taskStatus)||{}).text);if(!S.radioOn){const L=S.levels,l={};for(const k in L)l[k]=L[k]/100;try{this.audio.start(l);}catch(err){}}this.setState({phase:'cafe',radioOn:true});this.later(()=>this.audio.bell(),700);this._quiet=Date.now()+2500;this.net.join(this.state.roomId,this.state.roomCode);
+ enter(){const S=this.state,name=censor((S.nick||'').trim()||'Pebble');if(S.phase==='wardrobe'){this.myName=name;this.eng.updateMe(this.cfg(),name,S.mood);this.setState({phase:'cafe'});this.log('',L('New look saved. Looking good, {name}.',{name}),'sys');this.later(()=>this.net.track(),0);return;}this.myName=name;this.eng.setMe(this.cfg(),name,S.mood,S.status);if(S.status==='task')this.eng.setTask((S.tasks.find(x=>x.id===S.taskStatus)||{}).text);if(!S.radioOn){const L=S.levels,l={};for(const k in L)l[k]=L[k]/100;try{this.audio.start(l);}catch(err){}}this.setState({phase:'cafe',radioOn:true});this.later(()=>this.audio.bell(),700);this.later(()=>this.dismissHint(),15000);this._quiet=Date.now()+2500;this.net.join(this.state.roomId,this.state.roomCode);
   if(this.inviteCode){const c=this.inviteCode;this.inviteCode=null;try{history.replaceState(null,'',location.pathname);}catch(_){}this.later(()=>this.goRoom(c.startsWith('VRD')?'veranda':'booth',c),400);}
   this.log('',L('Badge punched. {name} came in from the '+({rain:'rain',cloudy:'grey afternoon',sunny:'sunshine',snow:'snow'})[S.weather]+'.',{name}),'sys');if(this.eng.R.id==='main')this.later(()=>{const l=L((S.weather==='sunny'?'good afternoon':'evening')+', {name}! sit anywhere you like',{name});this.eng.say('juni',l);this.eng.emote('juni','wave');this.log('Juni',l,'them');},800);
   this.later(()=>{try{this.root&&this.root.focus({preventScroll:true});}catch(_){}},50);}
  zoneLabel(z){const q=this.eng.R.zones.find(x=>x.id===z);return q?q.label:z;}
- onFloorTap(x,y){const e=this.eng;if(this.state.phase!=='cafe'||!e.me)return;const was=!!e.me.seat;if(!e.walkTo(x,y))return;if(was){e.overview();this.log('','You stood up.','sys');}this.sync();this.net.track();}
- onSeatTap(id){if(this.state.phase!=='cafe')return;const e=this.eng,s=e.R.seatMap[id];if(!s)return;
+ /* the controls hint shows on the first visit only, until the first tap or 15s */
+ dismissHint(){if(!this.state.hintOn)return;this.setState({hintOn:false});try{localStorage.setItem('tw-hinted','1');}catch(_){}}
+ onFloorTap(x,y){this.dismissHint();const e=this.eng;if(this.state.phase!=='cafe'||!e.me)return;const was=!!e.me.seat;if(!e.walkTo(x,y))return;if(was){e.overview();this.log('','You stood up.','sys');}this.sync();this.net.track();}
+ onSeatTap(id){this.dismissHint();if(this.state.phase!=='cafe')return;const e=this.eng,s=e.R.seatMap[id];if(!s)return;
   if(s.occ==='me'){e.focusMine();this.sync();return;}if(s.occ)return;const was=!!(e.me&&e.me.seat),a=e.approach(s);
   /* walk over first; sit on arrival (or right away if the seat cannot be reached on foot) */
   if(e.walkTo(a[0],a[1],()=>this.sitNow(id))){if(was)e.overview();this.sync();this.net.track();}else this.sitNow(id);}
@@ -1865,16 +1894,16 @@ class Component extends DCLogic{
  toggleBoard(force){const v=force===true?true:!this.state.boardOpen;this.setState({boardOpen:v,focusOpen:false,catsOpen:false,menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false,moreOpen:false});if(v)this.loadBoard();}
  boardErr(e){const m=String((e&&(e.code||''))+' '+(e&&e.message||''));return /PGRST205|schema cache|does not exist/.test(m)?'The corkboard is not set up yet.':/busy/.test(m)?'The board is busy, try again in a minute.':'Could not reach the corkboard.';}
  loadBoard(){const sb=this.net.sb;if(!sb){this.setState({boardMsg:'Could not reach the corkboard.'});return;}this.setState({boardLoading:true,boardMsg:''});
-  sb.from('board_notes').select('id,created_at,body,name,color').order('id',{ascending:false}).limit(40).then(({data,error})=>{if(error){this.setState({boardLoading:false,boardMsg:this.boardErr(error)});return;}
+  sb.from('board_notes').select('id,created_at,body,name,color').order('id',{ascending:false}).limit(500).then(({data,error})=>{if(error){this.setState({boardLoading:false,boardMsg:this.boardErr(error)});return;}
    this.setState({boardLoading:false,notes:(data||[]).map(cleanNote).filter(Boolean)});},()=>this.setState({boardLoading:false,boardMsg:'Could not reach the corkboard.'}));
   if(!this.boardCh)this.boardCh=sb.channel('board-notes').on('postgres_changes',{event:'INSERT',schema:'public',table:'board_notes'},(m)=>this.addNote(cleanNote(m&&m.new))).subscribe();}
  unsubBoard(){if(this.boardCh){this.net.sb.removeChannel(this.boardCh);this.boardCh=null;}}
- addNote(n){if(n&&!this.state.notes.some(x=>x.id===n.id))this.setState(s=>({notes:[n].concat(s.notes).slice(0,40)}));}
+ addNote(n){if(n&&!this.state.notes.some(x=>x.id===n.id))this.setState(s=>({notes:[n].concat(s.notes).slice(0,500)}));}
  pinNote(){const S=this.state,sb=this.net.sb,body=censor(cut((S.noteText||'').trim(),140)),now=Date.now();if(!body||!sb||S.pinning)return;
   if(now-(this._lastPin||0)<20000){this.setState({boardMsg:'Wait a moment before pinning another note.'});return;}
   this.setState({pinning:true,boardMsg:''});
   sb.from('board_notes').insert({body,name:censor(cut(this.myName||S.nick||'Guest',16))||'Guest',color:OWN(NOTE_COLORS,S.noteColor)?S.noteColor:'cream'}).select('id,created_at,body,name,color').single().then(({data,error})=>{
-   if(error){this.setState({pinning:false,boardMsg:this.boardErr(error)});return;}this._lastPin=Date.now();this.audio.pin();this.addNote(cleanNote(data));this.setState({pinning:false,noteText:''});this.log('','You pinned a note on the corkboard.','sys');},
+   if(error){this.setState({pinning:false,boardMsg:this.boardErr(error)});return;}this._lastPin=Date.now();this.audio.pin();const pinned=cleanNote(data);this.addNote(pinned);this.setState({pinning:false,noteText:'',readNote:pinned?pinned.id:null});this.log('','You pinned a note on the corkboard.','sys');},
    ()=>this.setState({pinning:false,boardMsg:'Could not reach the corkboard.'}));}
  toggleFocus(force){const v=force===true?true:!this.state.focusOpen;this.setState({focusOpen:v,catsOpen:false,menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false,boardOpen:false,moreOpen:false});}
  /* pomodoro counts down to a wall-clock end time, so a throttled background tab still finishes on time */
@@ -1935,7 +1964,7 @@ class Component extends DCLogic{
 
  renderVals(){const S=this.state,E=this.eng,R=E?E.R:null;
   const opt=(arr,key,cls)=>arr.map(o=>({v:o.v,label:o.label,on:o.v===S[key],cls:cls+(o.v===S[key]?' on':''),pick:()=>this.setState({[key]:o.v})}));
-  const zones=R?R.zones.map((z,i)=>{const seats=R.seats.filter(s=>s.zone===z.id),free=seats.filter(s=>!s.occ).length,mine=seats.some(s=>s.occ==='me');return {label:z.label,cls:'rb rs tw-zone '+(ZONE_FILL[z.id]||'cream')+(i%2?' tilt-r':' tilt-l'),full:free===0&&!mine,freeText:mine?'you are here':(free===0?'all taken':L('{n} of {m} open',{n:free,m:seats.length})),go:()=>{if(mine)this.backToSeat();else this.sitZone(z.id);}};}):[];
+  const zones=R?R.zones.map((z,i)=>{const seats=R.seats.filter(s=>s.zone===z.id),free=seats.filter(s=>!s.occ).length,mine=seats.some(s=>s.occ==='me');return {label:z.label,cls:'rb rs tw-zone '+(ZONE_FILL[z.id]||'cream')+(i%2?' tilt-r':' tilt-l'),full:free===0&&!mine,freeText:mine?'you are here':(free===0?'all taken':L('{n} of {m} open',{n:free,m:seats.length})),go:()=>{this.setState({zonesOpen:false});if(mine)this.backToSeat();else this.sitZone(z.id);}};}):[];
   const lv=S.levels,chDefs=[['rain','Rain on glass'],['fire','Fireplace'],['murmur','Café murmur'],['music',S.song?'Your song':'Music']];
   const channels=chDefs.map(a=>({id:'tw-ch-'+a[0],label:a[1],val:lv[a[0]],pct:lv[a[0]]+'%',deg:Math.round(-135+lv[a[0]]*2.7),onChange:(e)=>this.setLevel(a[0],+e.target.value),grab:(e)=>this.grabKnob(a[0],e)}));
   const xDefs=[['thunder','Thunder (rain only)'],['wind','Wind'],['dishes','Dishes'],['coffee','Coffee machine'],['train','Passing train']];
@@ -1944,7 +1973,7 @@ class Component extends DCLogic{
   return {
    setRoot:this.setRoot,setCanvas:this.setCanvas,setLogBox:this.setLogBox,previewRef:this.previewRef,
    inCafe,showTicket:S.phase!=='cafe',roomLabel:L(R?R.name:'Main café')+(S.roomCode?' · '+S.roomCode:' · '+L('twilight coffee house'))+(this.online>1?' · '+L('{n} here',{n:this.online}):''),
-   showZones:inCafe&&!S.focused,zones,hintText:S.seated?'Tap the floor to get up and walk, an open seat to move, or a guest to peek at their table.':'Tap the floor to walk, or an open seat to sit. Drag to look around, scroll to zoom.',
+   showZones:inCafe&&!S.focused&&!!S.zonesOpen,showHint:inCafe&&!S.focused&&S.hintOn,zonesOpen:!!S.zonesOpen,toggleZones:()=>{this.dismissHint();this.setState({zonesOpen:!S.zonesOpen});},tablesIcon:this._emoIcons.chair,zones,hintText:S.seated?'Tap the floor to get up and walk, an open seat to move, or a guest to peek at their table.':'Tap the floor to walk, or an open seat to sit. Drag to look around, scroll to zoom.',
    focused:S.focused,seated:S.seated,showBackToSeat:S.seated&&!S.focusMine,
    chat:S.chat,chatPh:S.mood==='solo'?'Jot a note to yourself…':S.seated?'Say something to your table…':'Say something to the room…',inCafe,
    onChat:(e)=>this.setState({chat:cut(e.target.value,120)}),onChatKey:(e)=>{if(e.key==='Enter'){e.preventDefault();this.sendChat();}},sendChat:()=>this.sendChat(),
@@ -1983,7 +2012,12 @@ class Component extends DCLogic{
    boardOpen:S.boardOpen,toggleBoard:()=>this.toggleBoard(),boardMsg:S.boardMsg,hasBoardMsg:!!S.boardMsg,boardEmpty:!S.boardLoading&&!S.boardMsg&&S.notes.length===0,boardLoading:S.boardLoading,
    noteText:S.noteText,onNote:(e)=>this.setState({noteText:cut(e.target.value,140)}),noteLeft:String(140-Array.from(S.noteText||'').length),pinNote:()=>this.pinNote(),pinLabel:S.pinning?'Pinning…':'Pin it',
    noteColors:Object.keys(NOTE_COLORS).map(k=>({label:k,bg:NOTE_COLORS[k],on:S.noteColor===k,cls:'tw-sw'+(S.noteColor===k?' on':''),pick:()=>this.setState({noteColor:k})})),
-   notesList:S.notes.map(n=>({body:n.body,by:'— '+n.name+' · '+new Date(n.at).toLocaleDateString(LANG,{day:'numeric',month:'short'}),style:'--r: '+((n.id*37)%7-3)*.8+'deg; background: '+NOTE_COLORS[n.color]+'; --pin: '+(n.id%2?'#DF6B52':'#6D857E')})),
+      /* board is 1600×1000 units; each note lands at a stable spot from its id, newest on top */
+   notesList:S.notes.slice().reverse().map(n=>({body:n.body,name:n.name,aria:n.name+': '+n.body,open:()=>this.setState({readNote:n.id}),
+    style:'left: '+((8+h2(n.id,7)*1520)/16)+'%; top: '+((8+h2(n.id,13)*920)/10)+'%; background: '+NOTE_COLORS[n.color]+'; --r: '+((h2(n.id,3)-.5)*16).toFixed(1)+'deg; --pin: '+(n.id%2?'#DF6B52':'#6D857E')})),
+   ...(()=>{const n=S.readNote!=null&&S.notes.find(x=>x.id===S.readNote);return {hasRead:!!n,closeRead:()=>this.setState({readNote:null}),readBody:n?n.body:'',
+    readBy:n?'— '+n.name+' · '+new Date(n.at).toLocaleDateString(LANG,{day:'numeric',month:'short'}):'',readStyle:n?'background: '+NOTE_COLORS[n.color]:''};})(),
+   setCork:this.setCork,
    emotesOpen:S.emotesOpen,toggleEmotes:()=>this.setState({emotesOpen:!S.emotesOpen}),emoBtnSrc:this._emoIcons.wave,emotes:EMOTES.map(x=>({label:x.label,src:this._emoIcons[x.id],pick:()=>this.sendEmote(x.id)})),
    focusOpen:S.focusOpen,toggleFocus:()=>this.toggleFocus(),openFocus:()=>this.toggleFocus(true),pomoTime:mmss(S.pomoLeft),showPomoPill:inCafe&&S.pomoRun&&!S.focusOpen,
    pomoModes:[['focus','Focus · 25 min'],['break','Break · 5 min']].map(a=>({label:a[1],on:S.pomoMode===a[0],cls:'tw-chip'+(S.pomoMode===a[0]?' on':''),pick:()=>this.pomoSet(a[0])})),
