@@ -581,7 +581,7 @@ const I18N={
 "Ame’s Blue Hour, a cozy pixel-art café at twilight":["Ame’s Blue Hour, un acogedor café en pixel art al atardecer","Ame’s Blue Hour, un café douillet en pixel art au crépuscule","Ame’s Blue Hour — уютное пиксельное кафе в сумерках"],
 "Come sit with me at Ame’s Blue Hour":["Ven a sentarte conmigo en Ame’s Blue Hour","Viens t'asseoir avec moi à Ame’s Blue Hour","Посиди со мной в Ame’s Blue Hour"],
 "Pixel-art café at twilight. Tap the floor to walk or an empty seat to sit, drag or scroll to look around, Escape to step back.":["Café en pixel art al atardecer. Toca el suelo para andar o un asiento libre para sentarte; arrastra o usa la rueda para mirar; Escape para alejarte.","Café en pixel art au crépuscule. Touche le sol pour marcher ou une place libre pour t'asseoir ; fais glisser ou défile pour regarder ; Échap pour reculer.","Пиксельное кафе в сумерках. Нажми на пол, чтобы идти, или на свободное место, чтобы сесть; перетаскивай или крути колёсико, чтобы осмотреться; Esc — отойти."],
-"Menu":["Menú","Menu","Меню"],
+"Menu":["Menú","Menu","Меню"],"read and pin notes":["lee y clava notas","lis et épingle des mots","читай и прикалывай записки"],
 "Move the magnifier over the board to read. Tap a note to open it.":["Pasa la lupa por el tablón para leer. Toca una nota para abrirla.","Passe la loupe sur le tableau pour lire. Touche un mot pour l'ouvrir.","Води лупой по доске, чтобы читать. Нажми на записку, чтобы открыть её."],
 "Corkboard":["Tablón de corcho","Tableau de liège","Пробковая доска"],"Close corkboard":["Cerrar el tablón","Fermer le tableau","Закрыть доску"],"notes from everyone":["notas de todos","les mots de tout le monde","записки от всех"],
 "Pin a note for everyone. It stays on the board for every guest who comes by.":["Clava una nota para todos. Se queda en el tablón para cada persona que pase.","Épingle un mot pour tout le monde. Il reste sur le tableau pour chaque visiteur.","Приколи записку для всех. Она останется на доске для каждого гостя."],
@@ -1077,6 +1077,12 @@ function pcPlant(kind,seed){const rnd=rng(seed||3);
  return piece('plant:small',12,14,6,13,(D)=>{const {R,E}=D;E(6,4,4,3,C.olive);E(4,3,2,2,C.olive2);R(3,7,6,6,C.coral);});}
 function pcRadio(){return piece('radio',30,34,15,33,(D)=>{const {R,E,L,P}=D;R(1,14,28,19,W2);R(0,12,30,3,W3);R(14,16,1,15,W1);R(6,22,2,2,C.lamp);R(21,22,2,2,C.lamp);R(2,31,3,3,W1);R(25,31,3,3,W1);
  R(4,1,22,11,C.caramel);R(4,1,22,1,mix(C.caramel,'#FFF3D0',.3));R(6,3,9,7,C.cream);for(let x=7;x<15;x+=2)R(x,3,1,7,C.slate);E(20,6,3.2,3.2,C.cream);L(20,6,22,4,C.coral);P(18,10,C.ink);P(22,10,C.ink);L(23,1,28,-6,C.ol);P(28,-7,C.coral);});}
+/* standing corkboard on an easel, with a few paper notes pinned on it */
+function pcCork(){return piece('prop:cork',26,36,13,35,(D)=>{const {R,P,L}=D,w1='#6A4A30',w2='#8A5E3A';
+ L(5,19,2,35,w2);L(6,19,3,35,w2);L(20,19,23,35,w2);L(21,19,24,35,w2);R(12,19,2,15,w1);
+ R(0,0,26,21,w1);R(2,2,22,17,'#B9824F');[[4,5],[9,15],[15,4],[20,10],[7,10],[17,16]].forEach(p=>P(p[0],p[1],'#9C6A3E'));
+ [[4,3,'#F8F0D8',C.coral],[10,5,'#F7C9CF','#6D857E'],[17,3,'#FBE7A1',C.coral],[5,11,'#C9E6DC','#6D857E'],[12,12,'#C8D8EE',C.coral],[18,11,'#F8F0D8','#6D857E']].forEach(n=>{R(n[0],n[1],4,4,n[2]);P(n[0]+1,n[1]+2,'#9C8A70');P(n[0]+2,n[1]+2,'#9C8A70');P(n[0]+2,n[1],n[3]);});
+ R(1,20,24,1,w2);});}
 function pcDoor(glass){return piece('door',28,58,14,57,(D)=>{const {R,E}=D;R(0,0,28,58,W1);R(2,2,24,56,W2);R(5,24,8,14,mix(W2,C.ol,.2));R(15,24,8,14,mix(W2,C.ol,.2));R(5,42,18,12,mix(W2,C.ol,.2));E(14,12,6,6,W1);E(14,12,4.5,4.5,glass);R(14,7,1,10,W1);R(9,12,10,1,W1);R(21,32,2,2,C.or2);R(8,20,12,3,C.cream);R(10,21,8,1,C.coral);});}
 function pcUmbrella(){return piece('umbrella',12,30,6,29,(D)=>{const {R,Q,P}=D;[[2,C.coral,-1],[5,C.mint,0],[8,C.or2,1]].forEach(u=>{Q([[u[0]-1.5,18],[u[0]+1.5,18],[u[0]+u[2]+.6,3],[u[0]+u[2]-.6,3]],u[1]);P(u[0]+u[2],1,C.ol);P(u[0]+u[2]+1,0,C.ol);});R(1,17,10,12,C.slate);R(1,17,10,2,C.mint);});}
 function pcCandle(){return piece('candle',5,7,2,6,(D)=>{D.R(1,2,3,5,C.cream);D.R(3,2,1,5,'#D9CBA8');D.P(2,1,C.ol);});}
@@ -1242,7 +1248,7 @@ function buildMain(){const R=mkRoom('main','Main café',480,270),W=480,H=270;con
  R.bgCv=epx(s,true);
  const S=R.statics;
  S.push(obj(pcBackBar(),45,86));
- S.push(obj(pcDoor(C.lamp),94,78,{hov:{key:'door',type:'door',id:'door'}}));S.push(obj(pcStairs(),106,79,{hov:{key:'stairs',type:'stairs',id:'up'},sortY:79}));R.lights.push({x:146,y:12,r:30,a:.7,col:'255,200,120'});S.push(hotspot(394,12,73,74,{key:'books',type:'books',id:'books'},86));R.lights.push({x:94,y:34,r:22,a:.5,col:'255,210,120'});
+ S.push(obj(pcCork(),266,121,{hov:{key:'cork',type:'cork',id:'cork'}}));S.push(obj(pcDoor(C.lamp),94,78,{hov:{key:'door',type:'door',id:'door'}}));S.push(obj(pcStairs(),106,79,{hov:{key:'stairs',type:'stairs',id:'up'},sortY:79}));R.lights.push({x:146,y:12,r:30,a:.7,col:'255,200,120'});S.push(hotspot(394,12,73,74,{key:'books',type:'books',id:'books'},86));R.lights.push({x:94,y:34,r:22,a:.5,col:'255,210,120'});
  S.push(obj(pcBar(),69,120));
  S.push(obj(pcUmbrella(),21,226));
  R.lights.push({x:20,y:188,r:58,a:.6,col:'120,130,200',win:1});
@@ -1562,7 +1568,7 @@ class Engine{
   if(t==='seat')this.host.onSeatTap(h.id);else if(t==='me'){if(this.me.seat){this.focusMine();this.host.sync();}}
   else if(t==='guest'){if(h.seat){this.focusSeat(h.seat);this.host.sync();}else{const w=(PEOPLE[h.id]||{}).wk,mw=this.me&&this.me.wk;if(w)this.host.onFloorTap(w.x+(mw&&mw.x<w.x?-14:14),w.y);}}
   else if(t==='staff')this.say('juni',pick(['what can i get you?','the pumpkin pie is still warm','take your time~']));
-  else if(t==='books')this.host.openLibrary();else if(t==='stairs')this.host.goRoom(this.R.id==='loft'?'main':'loft');else if(t==='radio')this.host.toggleMixer(true);else if(t==='door')this.host.toggleRooms(true);else if(t==='item')this.sip();
+  else if(t==='books')this.host.openLibrary();else if(t==='stairs')this.host.goRoom(this.R.id==='loft'?'main':'loft');else if(t==='radio')this.host.toggleMixer(true);else if(t==='door')this.host.toggleRooms(true);else if(t==='cork')this.host.toggleBoard(true);else if(t==='item')this.sip();
   else if(t==='cat'){this.say(h.id,pick(PEOPLE[h.id].lines));const cat=this.order.find(o=>o.who===h.id);if(cat&&cat.poke)cat.poke(performance.now());this.host.toggleCats(true);}}
  adoptCat(id){const now=performance.now(),M=this.rooms.main;if(!M)return;M.statics.forEach(o=>{if(!o.cat)return;if(o.who===id){if(!o.buddy)o.adopt(now);}else if(o.buddy)o.release(now);});this.buddy=id;if(id)this.say(id,pick(['mrrp!','*trots over happily*','prrrr~']));}
  fitZ(){const R=this.R,f=Math.min(this.sw/R.W,this.sh/R.H);/* portrait phones: fill ~60% of the height and let the player drag sideways */return this.sh>this.sw*1.2?Math.max(f,Math.min(this.sh*.6/R.H,this.sw*2.4/R.W)):f;}
@@ -1616,7 +1622,7 @@ class Engine{
   if(this.hov&&!this.m.down){const tt=this.tipText(this.hov),nm=/^(me|guest|staff|cat)$/.test(this.hov.type);/* names stay as typed */this.tip(c,this.m.x,this.m.y,[nm?tt[0]:L(tt[0]),L(tt[1])]);}}
  tipText(h){const R=this.R;if(h.type==='seat'){const s=R.seatMap[h.id];const zl=(R.zones.find(q=>q.id===s.zone)||{}).label;return [zl,this.me&&this.me.seat?'free seat · move here':'free seat · sit down'];}
   if(h.type==='me')return [L('{name} (you)',{name:this.me.name}),statusText(this.me)+' · '+L((MOODS[this.me.mood]||MOODS.open).label)];if(h.type==='guest'||h.type==='staff'){const p=PEOPLE[h.id];return [p.name,h.type==='staff'?'barista':statusText(p)+' · '+L((MOODS[p.mood]||MOODS.open).label)];}
-  if(h.type==='radio')return ['Radiola','mix the ambience'];if(h.type==='door')return ['Wooden door','back veranda · private booth'];if(h.type==='books')return ['Bookshelf','borrow a book · read a while'];if(h.type==='stairs')return h.id==='up'?['Staircase','up to the reading loft']:['Stairs down','back to the café'];if(h.type==='item')return [ITEMS[h.id].name,'take a sip'];if(h.type==='cat'){const k=this.order.find(o=>o.who===h.id);return [CAFE_CATS[h.id].name,k&&k.buddy?'your cat tonight · purring':(k&&k.state==='sleep'?'café cat · napping':'café cat · tap to choose')];}return ['',''];}
+  if(h.type==='radio')return ['Radiola','mix the ambience'];if(h.type==='door')return ['Wooden door','back veranda · private booth'];if(h.type==='cork')return ['Corkboard','read and pin notes'];if(h.type==='books')return ['Bookshelf','borrow a book · read a while'];if(h.type==='stairs')return h.id==='up'?['Staircase','up to the reading loft']:['Stairs down','back to the café'];if(h.type==='item')return [ITEMS[h.id].name,'take a sip'];if(h.type==='cat'){const k=this.order.find(o=>o.who===h.id);return [CAFE_CATS[h.id].name,k&&k.buddy?'your cat tonight · purring':(k&&k.state==='sleep'?'café cat · napping':'café cat · tap to choose')];}return ['',''];}
  tip(c,x,y,tx){c.save();c.font='26px Yellowtail, cursive';const w1=c.measureText(tx[0]).width;c.font='700 11px "Pixelify Sans", monospace';const w2=c.measureText(tx[1].toUpperCase()).width;const w=Math.max(w1,w2)+30,h=54;let px=x+18,py=y+20;if(px+w>this.sw-10)px=x-w-14;if(py+h>this.sh-10)py=y-h-14;
   c.translate(px,py);c.rotate(-.025);c.fillStyle='rgba(0,0,0,.45)';sign(c,5,7,w,h);c.fill();c.lineWidth=2;c.strokeStyle=C.coral;c.save();c.translate(-5,-4);c.rotate(-.02);sign(c,0,0,w,h);c.stroke();c.restore();
   c.fillStyle=C.mint;sign(c,0,0,w,h);c.fill();c.strokeStyle=C.cream;c.lineWidth=3;c.stroke();c.strokeStyle=C.ink;c.lineWidth=1.5;sign(c,-2,-2,w+4,h+4);c.stroke();
