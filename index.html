@@ -581,7 +581,7 @@ const I18N={
 "Ame’s Blue Hour, a cozy pixel-art café at twilight":["Ame’s Blue Hour, un acogedor café en pixel art al atardecer","Ame’s Blue Hour, un café douillet en pixel art au crépuscule","Ame’s Blue Hour — уютное пиксельное кафе в сумерках"],
 "Come sit with me at Ame’s Blue Hour":["Ven a sentarte conmigo en Ame’s Blue Hour","Viens t'asseoir avec moi à Ame’s Blue Hour","Посиди со мной в Ame’s Blue Hour"],
 "Pixel-art café at twilight. Tap the floor to walk or an empty seat to sit, drag or scroll to look around, Escape to step back.":["Café en pixel art al atardecer. Toca el suelo para andar o un asiento libre para sentarte; arrastra o usa la rueda para mirar; Escape para alejarte.","Café en pixel art au crépuscule. Touche le sol pour marcher ou une place libre pour t'asseoir ; fais glisser ou défile pour regarder ; Échap pour reculer.","Пиксельное кафе в сумерках. Нажми на пол, чтобы идти, или на свободное место, чтобы сесть; перетаскивай или крути колёсико, чтобы осмотреться; Esc — отойти."],
-"Menu":["Menú","Menu","Меню"],"read and pin notes":["lee y clava notas","lis et épingle des mots","читай и прикалывай записки"],
+"Menu":["Menú","Menu","Меню"],"*bows politely*":["*hace una reverencia educada*","*fait une petite révérence*","*вежливо кланяется*"],"read and pin notes":["lee y clava notas","lis et épingle des mots","читай и прикалывай записки"],
 "Move the magnifier over the board to read. Tap a note to open it.":["Pasa la lupa por el tablón para leer. Toca una nota para abrirla.","Passe la loupe sur le tableau pour lire. Touche un mot pour l'ouvrir.","Води лупой по доске, чтобы читать. Нажми на записку, чтобы открыть её."],
 "Corkboard":["Tablón de corcho","Tableau de liège","Пробковая доска"],"Close corkboard":["Cerrar el tablón","Fermer le tableau","Закрыть доску"],"notes from everyone":["notas de todos","les mots de tout le monde","записки от всех"],
 "Pin a note for everyone. It stays on the board for every guest who comes by.":["Clava una nota para todos. Se queda en el tablón para cada persona que pase.","Épingle un mot pour tout le monde. Il reste sur le tableau pour chaque visiteur.","Приколи записку для всех. Она останется на доске для каждого гостя."],
@@ -1148,19 +1148,35 @@ function catPieces(id){catPieces.m=catPieces.m||{};if(catPieces.m[id])return cat
  const fl=(p)=>flipPc(p);const w0=walk(0),w1=walk(1),st=stretch,s0=sit(false),s1=sit(true);
  return catPieces.m[id]={curlA:pcCat(false,id),curlB:pcCat(true,id),walk:[[w0,w1],[fl(w0),fl(w1)]],stretch:[st,fl(st)],sit:[[s0,s1],[fl(s0),fl(s1)]]};}
 function buddySpot(st){const dir=st.view==='side'?(st.flip?1:-1):(st.x>400?-1:1);return [Math.round(Math.max(16,Math.min(464,st.x+dir*14))),Math.round(st.base+5)];}
-function catObj(R,id,start,spots,hub){const P=catPieces(id);R.catTaken=R.catTaken||{};R.catTaken[start]=id;
+/* each café cat has its own temper: speed (px/s), nap and sit lengths (s: [min, extra]), favourite spots, and who it seeks out */
+const CAT_TRAITS={
+ mugi:{speed:15,nap:[35,40],sit:[4,6],fav:[0]},            // loves the fire: always heads back to the rug by the hearth
+ tofu:{speed:13,nap:[25,25],sit:[5,6],social:20000},       // very polite: now and then comes to sit by you and blinks slowly
+ sesame:{speed:10,nap:[70,60],sit:[2,3],sleepy:true},      // sleepy: very long naps, slow, a tap barely wakes it
+ kinako:{speed:23,nap:[10,12],sit:[2,4],nosy:6000},        // nosy: fast, short naps, follows you around and sniffs your cup
+ earl:{speed:11,nap:[20,15],sit:[22,18],fav:[4,5],aloof:true}}; // dignified: sits upright for ages, ignores half the taps
+function catObj(R,id,start,spots,hub){const P=catPieces(id),T=CAT_TRAITS[id]||{speed:16,nap:[25,30],sit:[4,6]};R.catTaken=R.catTaken||{};R.catTaken[start]=id;
  const o={who:id,cat:true,sub:1,hov:{key:'cat:'+id,type:'cat',id},layer:'characters',spot:start,x:spots[start].x,y:spots[start].y,state:'sleep',until:performance.now()+8000+Math.random()*30000,path:[],face:Math.random()<.5?1:0,head:8,buddy:false,arrT:0};
  o.sortY=o.y;o.ax=o.x;o.ay=o.y;
- o.go=function(now){const free=[];for(let i=0;i<spots.length;i++)if(i!==this.spot&&!R.catTaken[i])free.push(i);if(!free.length){this.state='sit';this.until=now+6000;return;}const n=free[Math.floor(Math.random()*free.length)],B=spots[n];
+ o.go=function(now){const free=[];for(let i=0;i<spots.length;i++)if(i!==this.spot&&!R.catTaken[i])free.push(i);if(!free.length){this.state='sit';this.until=now+6000;return;}
+  const fav=(T.fav||[]).filter(i=>free.indexOf(i)>=0);if(T.fav&&T.fav.indexOf(this.spot)>=0&&Math.random()<.85){this.state='sit';this.until=now+(T.sit[0]+Math.random()*T.sit[1])*1000;return;}/* happy where it is */
+  const n=fav.length&&Math.random()<.85?fav[Math.floor(Math.random()*fav.length)]:free[Math.floor(Math.random()*free.length)],B=spots[n];
   const from=this.spot>=0?spots[this.spot].wp.slice().reverse():[];if(this.spot>=0)delete R.catTaken[this.spot];R.catTaken[n]=id;this.path=from.concat([hub]).concat(B.wp).concat([[B.x,B.y]]);this.spot=n;this.state='walk';};
- o.poke=function(now){if(this.state==='sleep'){this.state='wake';this.until=now+2500;}};
+ /* a tap returns the cat's own answer (or null for its usual lines) */
+ o.poke=function(now){if(T.aloof&&Math.random()<.5)return '...';if(T.sleepy&&this.state==='sleep')return 'zzz...';if(id==='mugi'&&this.state==='sleep'&&this.spot===0)return 'prrr...';
+  if(this.state==='sleep'){this.state='wake';this.until=now+(T.nosy?400:2500);}return id==='tofu'?'*bows politely*':null;};
+ /* walk over to you (by your seat, or beside you if standing) along the floor grid */
+ o.visit=function(now,line){const e=R.eng,me=e&&e.me;if(!me)return;const tg=me.seat?buddySpot(me.seat):me.wk?[Math.round(me.wk.x+(me.wk.x>400?-14:14)),Math.round(me.wk.y+2)]:null;if(!tg)return;
+  if(this.spot>=0){delete R.catTaken[this.spot];this.spot=-1;}this.path=findPath(R,[this.x,this.y],tg)||[tg];this.state='walk';this.visitLine=line;};
  o.adopt=function(now){this.buddy=true;if(this.spot>=0){delete R.catTaken[this.spot];this.spot=-1;}this.bto=null;this.arrT=0;if(this.state==='sleep'||this.state==='sit'){this.state='wake';this.until=now+600;}};
  o.release=function(now){this.buddy=false;this.bto=null;if(this.state!=='walk'){this.state='sit';this.until=now+4000;}else this.path=[];};
  o.update=function(now,dt){const e=R.eng;let tg=null;
   if(this.buddy&&e&&e.R===R&&e.me&&e.me.seat&&R.seatMap[e.me.seat.id]===e.me.seat)tg=buddySpot(e.me.seat);
   if(tg&&this.state!=='wake'&&this.state!=='stretch'&&(!this.bto||this.bto[0]!==tg[0]||this.bto[1]!==tg[1])&&Math.hypot(tg[0]-this.x,tg[1]-this.y)>1){this.bto=tg;this.path=[tg];this.state='walk';this.arrT=0;}
-  if(this.state==='walk'){const tp=this.path[0];if(!tp){this.state='sit';this.until=now+(this.buddy?14000:4000)+Math.random()*6000;if(this.buddy)this.arrT=now;}else{const dx=tp[0]-this.x,dy=tp[1]-this.y,dist=Math.hypot(dx,dy),sp=(this.buddy?24:16)*dt;if(Math.abs(dx)>.5)this.face=dx<0?1:0;if(dist<=sp){this.x=tp[0];this.y=tp[1];this.path.shift();}else{this.x+=dx/dist*sp;this.y+=dy/dist*sp;}}}
-  else if(now>this.until){if(this.state==='sleep'){this.state='wake';this.until=now+2500;}else if(this.state==='wake'){this.state='stretch';this.until=now+1300;}else if(this.state==='stretch'){if(this.buddy){this.state='sit';this.until=now+15000;this.bto=null;}else this.go(now);}else if(this.state==='sit'){this.state='sleep';this.until=now+(this.buddy?18000:25000)+Math.random()*30000;}}
+  if(!this.buddy&&e&&e.R===R&&e.me&&(T.nosy||T.social)&&(this.state==='sit'||(T.nosy&&this.state==='sleep'))&&now>(this.nextVisit||0)){this.nextVisit=now+(T.nosy||T.social);
+   const m=e.me.seat||e.me.wk,d=m?Math.hypot(m.x-this.x,m.y-this.y):0;if(m&&d>40&&d<(T.nosy?240:400)&&Math.random()<(T.nosy?.75:.3))this.visit(now,T.nosy?(e.me.item?'*sniffs your cup*':'mrrp?'):'*blinks slowly at you*');}
+  if(this.state==='walk'){const tp=this.path[0];if(!tp){this.state='sit';this.until=now+(this.buddy?14000:(T.sit[0]+Math.random()*T.sit[1])*1000);if(this.buddy)this.arrT=now;if(this.visitLine){if(e)e.say(id,this.visitLine);this.visitLine=null;}}else{const dx=tp[0]-this.x,dy=tp[1]-this.y,dist=Math.hypot(dx,dy),sp=(this.buddy?24:T.speed)*dt;if(Math.abs(dx)>.5)this.face=dx<0?1:0;if(dist<=sp){this.x=tp[0];this.y=tp[1];this.path.shift();}else{this.x+=dx/dist*sp;this.y+=dy/dist*sp;}}}
+  else if(now>this.until){if(this.state==='sleep'){this.state='wake';this.until=now+2500;}else if(this.state==='wake'){this.state='stretch';this.until=now+1300;}else if(this.state==='stretch'){if(this.buddy){this.state='sit';this.until=now+15000;this.bto=null;}else this.go(now);}else if(this.state==='sit'){this.state='sleep';this.until=now+(this.buddy?18000+Math.random()*30000:(T.nap[0]+Math.random()*T.nap[1])*1000);}}
   if(this.buddy&&this.state!=='walk'&&e&&e.me&&e.me.seat&&e.R===R)this.face=e.me.seat.x<this.x?1:0;
   this.sortY=this.y;this.ax=this.x;this.ay=this.y;};
  o.draw=function(c,t,now,h){let pc;const f=this.face;
@@ -1569,7 +1585,7 @@ class Engine{
   else if(t==='guest'){if(h.seat){this.focusSeat(h.seat);this.host.sync();}else{const w=(PEOPLE[h.id]||{}).wk,mw=this.me&&this.me.wk;if(w)this.host.onFloorTap(w.x+(mw&&mw.x<w.x?-14:14),w.y);}}
   else if(t==='staff')this.say('juni',pick(['what can i get you?','the pumpkin pie is still warm','take your time~']));
   else if(t==='books')this.host.openLibrary();else if(t==='stairs')this.host.goRoom(this.R.id==='loft'?'main':'loft');else if(t==='radio')this.host.toggleMixer(true);else if(t==='door')this.host.toggleRooms(true);else if(t==='cork')this.host.toggleBoard(true);else if(t==='item')this.sip();
-  else if(t==='cat'){this.say(h.id,pick(PEOPLE[h.id].lines));const cat=this.order.find(o=>o.who===h.id);if(cat&&cat.poke)cat.poke(performance.now());this.host.toggleCats(true);}}
+  else if(t==='cat'){const cat=this.order.find(o=>o.who===h.id),ln=cat&&cat.poke?cat.poke(performance.now()):null;this.say(h.id,ln||pick(PEOPLE[h.id].lines));this.host.toggleCats(true);}}
  adoptCat(id){const now=performance.now(),M=this.rooms.main;if(!M)return;M.statics.forEach(o=>{if(!o.cat)return;if(o.who===id){if(!o.buddy)o.adopt(now);}else if(o.buddy)o.release(now);});this.buddy=id;if(id)this.say(id,pick(['mrrp!','*trots over happily*','prrrr~']));}
  fitZ(){const R=this.R,f=Math.min(this.sw/R.W,this.sh/R.H);/* portrait phones: fill ~60% of the height and let the player drag sideways */return this.sh>this.sw*1.2?Math.max(f,Math.min(this.sh*.6/R.H,this.sw*2.4/R.W)):f;}
  snap(z){const d=z*this.dpr/2;if(d<2.6)return z;const r=Math.round(d);return (Math.abs(r-d)<=d*.07?r:Math.floor(d))*2/this.dpr;}
