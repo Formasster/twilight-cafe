@@ -153,6 +153,19 @@ a{color:#DF6B52}a:hover{color:#F3ECD0}
 .tw-snds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;background:#262321;border:2px solid #241B17;border-radius:12px 20px 10px 22px;padding:10px 12px;color:#F3ECD0}
 .tw-snd{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;font-size:12px;font-weight:700;letter-spacing:.03em}
 .tw-snd .tw-fader{grid-column:1/-1;grid-row:2;max-width:none}
+.tw-board{position:absolute;left:20px;right:20px;top:90px;bottom:110px;margin:0 auto;max-width:780px;padding:16px;z-index:8;box-sizing:border-box;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.tw-note-new{background:#F3ECD0;border:2px solid #241B17;border-radius:10px 16px 10px 14px;padding:10px}
+.tw-note-input{width:100%;box-sizing:border-box;resize:none;border:none;background:transparent;font-family:'Lora',serif;font-style:italic;font-size:16px;color:#241B17;outline:none;border-bottom:2px dashed #6D857E}
+.tw-note-row{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.tw-note-colors{display:flex;gap:6px;flex:1}
+.tw-note-colors .tw-sw{width:28px;height:28px}
+.tw-note-left{font-size:12px;opacity:.7}
+.tw-board-msg{margin:0;padding:6px 10px;background:#FFF4D0;border:2px solid #241B17;border-radius:8px;font-size:14px}
+.tw-cork{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));align-items:start;gap:16px;padding:18px;min-height:160px;background-color:#B9824F;background-image:radial-gradient(rgba(60,30,10,.28) 1px,transparent 1.6px),radial-gradient(rgba(255,230,190,.2) 1px,transparent 1.6px);background-size:7px 7px,11px 11px;background-position:0 0,3px 5px;border:6px solid #6A4A30;border-radius:6px;box-shadow:inset 0 0 18px rgba(0,0,0,.35)}
+.tw-cork-empty{grid-column:1/-1;margin:auto;color:#F3ECD0;font-size:14px;text-align:center}
+.tw-slip{position:relative;padding:20px 12px 10px;min-height:80px;font-family:'Lora',serif;font-style:italic;font-size:15px;line-height:1.35;color:#2A1E1A;box-shadow:2px 4px 0 rgba(0,0,0,.25);transform:rotate(var(--r));overflow-wrap:anywhere;white-space:pre-wrap}
+.tw-slip::before{content:'';position:absolute;top:5px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--pin);border:2px solid #241B17}
+.tw-slip-by{display:block;margin-top:8px;font-family:'Pixelify Sans',monospace;font-style:normal;font-size:11px;opacity:.7;white-space:normal}
 .tw-focus{position:absolute;right:28px;bottom:120px;width:min(400px,calc(100% - 56px));padding:16px;z-index:6;box-sizing:border-box;max-height:calc(100% - 140px);overflow:auto}
 .tw-pomo{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:10px;background:#262321;color:#F3ECD0;border:2px solid #241B17;border-radius:12px 22px 10px 20px;padding:12px}
 .tw-pomo-modes,.tw-pomo-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
@@ -207,7 +220,7 @@ a{color:#DF6B52}a:hover{color:#F3ECD0}
 .tw-top{top:8px}.tw-brand{padding:2px 12px 4px 8px}.tw-brand .tw-star{display:none}.tw-brand-name{font-size:22px}.tw-brand-sub{font-size:10px}
 .tw-bottom{bottom:8px;gap:6px}.tw-hint{display:none}.rb{min-height:36px;padding:4px 12px}
 .tw-feed-line:nth-last-child(n+3){display:none}
-.tw-more,.tw-radio,.tw-rooms,.tw-weather,.tw-menu,.tw-status,.tw-focus{top:8px;bottom:8px;max-height:none;overflow:auto}
+.tw-more,.tw-radio,.tw-rooms,.tw-weather,.tw-menu,.tw-status,.tw-focus,.tw-board{top:8px;bottom:8px;max-height:none;overflow:auto}
 }
 @keyframes twFade{0%{opacity:0}40%{opacity:1}100%{opacity:0}}
 @media (max-width:680px){
@@ -224,7 +237,7 @@ a{color:#DF6B52}a:hover{color:#F3ECD0}
 .tw-zones{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;width:calc(100% + 20px);margin:0 -10px;padding:12px 14px;gap:12px;box-sizing:border-box;scrollbar-width:none}
 .tw-zone{flex:none}.tw-zone-name{font-size:19px}
 .tw-dock{gap:10px}.tw-chat{flex-basis:100%}.tw-emo{min-width:46px;padding:6px 3px}.tw-emotes{gap:0}
-.tw-more,.tw-radio,.tw-rooms,.tw-weather,.tw-menu,.tw-status,.tw-focus{left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:calc(100% - 80px);overflow:auto}
+.tw-more,.tw-radio,.tw-rooms,.tw-weather,.tw-menu,.tw-status,.tw-focus,.tw-board{left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:calc(100% - 80px);overflow:auto}
 }
 .tw-modal{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:9;pointer-events:none;padding:70px 20px 110px;box-sizing:border-box}
 .tw-modal>section{pointer-events:auto}
@@ -390,6 +403,24 @@ Step back · Room view</button>
 </section>
 </sc-if>
 
+<sc-if value="{{ boardOpen }}" hint-placeholder-val="{{ false }}">
+<section class="tw-board rs caramel tw-pop" aria-label="Corkboard">
+<div class="tw-menu-head"><h2 class="tw-menu-title script" style="margin: 0; font-size: 34px">Corkboard</h2><button class="tw-x" onClick="{{ toggleBoard }}" aria-label="Close corkboard"><svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<p class="tw-menu-sub">Pin a note for everyone. It stays on the board for every guest who comes by.</p>
+<div class="tw-note-new">
+<label class="tw-sr" for="tw-note-in">Your note</label>
+<textarea id="tw-note-in" class="tw-note-input" value="{{ noteText }}" onChange="{{ onNote }}" placeholder="Write a note…" maxLength="140" rows="3"></textarea>
+<div class="tw-note-row"><div class="tw-note-colors" role="group" aria-label="Paper color"><sc-for list="{{ noteColors }}" as="nc" hint-placeholder-count="5"><button class="{{ nc.cls }}" style="background: {{ nc.bg }}" onClick="{{ nc.pick }}" aria-pressed="{{ nc.on }}" aria-label="{{ nc.label }}"></button></sc-for></div><span class="tw-note-left">{{ noteLeft }}</span><button class="rb rs coral" onClick="{{ pinNote }}">{{ pinLabel }}</button></div>
+</div>
+<sc-if value="{{ hasBoardMsg }}" hint-placeholder-val="{{ false }}"><p class="tw-board-msg">{{ boardMsg }}</p></sc-if>
+<div class="tw-cork">
+<sc-if value="{{ boardLoading }}" hint-placeholder-val="{{ false }}"><p class="tw-cork-empty">Loading notes…</p></sc-if>
+<sc-if value="{{ boardEmpty }}" hint-placeholder-val="{{ false }}"><p class="tw-cork-empty">Nothing pinned yet. Be the first.</p></sc-if>
+<sc-for list="{{ notesList }}" as="nt" hint-placeholder-count="4"><div class="tw-slip" style="{{ nt.style }}">{{ nt.body }}<span class="tw-slip-by">{{ nt.by }}</span></div></sc-for>
+</div>
+</section>
+</sc-if>
+
 <sc-if value="{{ focusOpen }}" hint-placeholder-val="{{ false }}">
 <section class="tw-focus rs cream tw-pop" aria-label="Focus notebook">
 <div class="tw-menu-head"><h2 class="tw-menu-title script" style="margin: 0; font-size: 34px">Focus notebook</h2><button class="tw-x" onClick="{{ toggleFocus }}" aria-label="Close focus notebook"><svg class="tw-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
@@ -531,6 +562,14 @@ const I18N={
 "Come sit with me at Ame’s Blue Hour":["Ven a sentarte conmigo en Ame’s Blue Hour","Viens t'asseoir avec moi à Ame’s Blue Hour","Посиди со мной в Ame’s Blue Hour"],
 "Pixel-art café at twilight. Tap the floor to walk or an empty seat to sit, drag or scroll to look around, Escape to step back.":["Café en pixel art al atardecer. Toca el suelo para andar o un asiento libre para sentarte; arrastra o usa la rueda para mirar; Escape para alejarte.","Café en pixel art au crépuscule. Touche le sol pour marcher ou une place libre pour t'asseoir ; fais glisser ou défile pour regarder ; Échap pour reculer.","Пиксельное кафе в сумерках. Нажми на пол, чтобы идти, или на свободное место, чтобы сесть; перетаскивай или крути колёсико, чтобы осмотреться; Esc — отойти."],
 "Menu":["Menú","Menu","Меню"],
+"Corkboard":["Tablón de corcho","Tableau de liège","Пробковая доска"],"Close corkboard":["Cerrar el tablón","Fermer le tableau","Закрыть доску"],"notes from everyone":["notas de todos","les mots de tout le monde","записки от всех"],
+"Pin a note for everyone. It stays on the board for every guest who comes by.":["Clava una nota para todos. Se queda en el tablón para cada persona que pase.","Épingle un mot pour tout le monde. Il reste sur le tableau pour chaque visiteur.","Приколи записку для всех. Она останется на доске для каждого гостя."],
+"Your note":["Tu nota","Ton mot","Твоя записка"],"Write a note…":["Escribe una nota…","Écris un mot…","Напиши записку…"],"Paper color":["Color del papel","Couleur du papier","Цвет бумажки"],"Pin it":["Clavar","Épingler","Приколоть"],"Pinning…":["Clavando…","J'épingle…","Прикалываю…"],
+"cream":["crema","crème","кремовый"],"pink":["rosa","rose","розовый"],"mint":["menta","menthe","мятный"],"yellow":["amarillo","jaune","жёлтый"],"blue":["azul","bleu","голубой"],
+"Loading notes…":["Cargando notas…","Chargement des mots…","Загружаю записки…"],"Nothing pinned yet. Be the first.":["Aún no hay nada clavado. Sé la primera persona.","Rien d'épinglé pour l'instant. Sois le premier.","Пока ничего нет. Будь первым."],
+"The corkboard is not set up yet.":["El tablón todavía no está preparado.","Le tableau n'est pas encore installé.","Доска ещё не настроена."],"The board is busy, try again in a minute.":["El tablón está saturado, prueba en un minuto.","Le tableau est saturé, réessaie dans une minute.","Доска перегружена, попробуй через минуту."],
+"Could not reach the corkboard.":["No se ha podido conectar con el tablón.","Impossible de joindre le tableau.","Не удалось подключиться к доске."],"Wait a moment before pinning another note.":["Espera un momento antes de clavar otra nota.","Attends un peu avant d'épingler un autre mot.","Подожди немного перед следующей запиской."],
+"You pinned a note on the corkboard.":["Has clavado una nota en el tablón.","Tu as épinglé un mot sur le tableau.","Ты приколол записку на доску."],
 "Emotes":["Gestos","Émotes","Эмоции"],"Wave":["Saludar","Coucou","Помахать"],"Heart":["Corazón","Cœur","Сердечко"],"Laugh":["Reír","Rire","Смех"],"Cheers":["Brindar","Santé","Чокнуться"],"Wow":["¡Oh!","Waouh","Ого"],"Sleepy":["Sueño","Sommeil","Сонный"],
 "*waves*":["*saluda con la mano*","*fait coucou*","*машет рукой*"],"*sends a heart*":["*manda un corazón*","*envoie un cœur*","*посылает сердечко*"],"*laughs*":["*se ríe*","*rit*","*смеётся*"],"*raises a cup*":["*levanta la taza*","*lève sa tasse*","*поднимает чашку*"],"*gasps*":["*se sorprende*","*s'étonne*","*ахает*"],
 "hi hi!":["¡hola, hola!","coucou !","привет-привет!"],"hey there~":["¡hey!~","salut~","приветик~"],"*waves back*":["*devuelve el saludo*","*fait coucou en retour*","*машет в ответ*"],"aww, thank you":["ay, gracias","oh, merci","ой, спасибо"],"*blushes*":["*se sonroja*","*rougit*","*краснеет*"],
@@ -678,7 +717,7 @@ const DCLogic=(()=>{const h=React.createElement,F=React.Fragment,HOLE=/\{\{\s*([
  const str=(t,sc)=>t.replace(HOLE,(_,p)=>{const v=get(sc,p);return v==null?'':v;});
  const val=(t,sc)=>{const m=ONE.exec(t);return m?get(sc,m[1]):str(t,sc);};
  /* translate static text (key = raw template text) and string hole values, except user-written content */
- const RAW=new Set(['m.text','tk.text','m.who','fl.text','fl.who','nick','chat','joinCode','roomCode','inviteLink','p.t','bk.title','bk.author','readTitle','readAuthor','readRun','song','lg.code','lg.name']),TXT=/^(placeholder|aria-label|title|alt)$/;
+ const RAW=new Set(['m.text','tk.text','nt.body','nt.by','noteText','m.who','fl.text','fl.who','nick','chat','joinCode','roomCode','inviteLink','p.t','bk.title','bk.author','readTitle','readAuthor','readRun','song','lg.code','lg.name']),TXT=/^(placeholder|aria-label|title|alt)$/;
  const tr=(t,sc)=>{const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(t);return m[1]+L(m[2]).replace(HOLE,(_,p)=>{const v=get(sc,p);return v==null?'':(typeof v==='string'&&!RAW.has(p)?L(v):v);})+m[3];};
  const css=s=>Object.fromEntries(s.split(';').map(d=>d.split(':')).filter(d=>d.length>1&&d[0].trim()).map(([k,...v])=>[k.trim().startsWith('--')?k.trim():camel(k.trim()),v.join(':').trim()]));
  const kids=(node,sc)=>Array.from(node.childNodes,n=>el(n,sc));
@@ -1364,6 +1403,10 @@ const AMB={cloudy:'#675C84',snow:'#5D5E8E',sunny:'#C2AE94'};
 const WIN_LIGHT={rain:['120,130,200',.55,1],cloudy:['150,150,190',.6,1.1],snow:['165,175,225',.6,1.1],sunny:['255,236,190',1,1.9]};
 const WX_LINES={rain:[],cloudy:['looks like it might rain later','so grey out there. perfect for cocoa'],sunny:['so much sun today!','the light through the windows is so pretty'],snow:['it is snowing! look at the windows','first snow of the year~']};
 /* ---------- emotes: pixel icons drawn over the head (world pixels), shared over broadcast ---------- */
+/* ---------- corkboard: notes shared by everyone (Supabase table board_notes, see supabase/board_notes.sql) ---------- */
+const NOTE_COLORS={cream:'#F8F0D8',pink:'#F7C9CF',mint:'#C9E6DC',yellow:'#FBE7A1',blue:'#C8D8EE'};
+function cleanNote(r){if(!r||typeof r!=='object'||!Number.isFinite(+r.id))return null;const body=censor(cut(String(r.body||''),140)).trim();if(!body)return null;
+ return {id:+r.id,body,name:censor(cut(String(r.name||'Guest'),16)),color:OWN(NOTE_COLORS,r.color)?r.color:'cream',at:Date.parse(r.created_at)||Date.now()};}
 const EMOTES=[{id:'wave',label:'Wave',act:'*waves*'},{id:'heart',label:'Heart',act:'*sends a heart*'},{id:'laugh',label:'Laugh',act:'*laughs*'},{id:'cheers',label:'Cheers',act:'*raises a cup*'},{id:'wow',label:'Wow',act:'*gasps*'},{id:'sleepy',label:'Sleepy',act:'*yawns*'}];
 const EMO_PIX={wave:{c:{x:'#F6CFAE'},r:['..x.x.x..','..x.x.x..','x.xxxxx..','xxxxxxx..','.xxxxxx..','..xxxx...']},
  heart:{c:{x:'#F07C86',w:'#FFD9DE'},r:['.xx.xx.','xwxxxxx','xxxxxxx','.xxxxx.','..xxx..','...x...']},
@@ -1640,6 +1683,7 @@ function makeAudio(){const A={ctx:null,ch:{},timer:0,on:false,wx:'rain',levels:{
  A.oneShot=function(fn,ms){const c=A.ctx;if(!c)return;const go=()=>{fn(c.currentTime+.04);if(!A.on)setTimeout(()=>{if(!A.on&&c.state==='running')c.suspend();},ms);};if(c.state!=='running')c.resume().then(go,()=>{});else go();};
  A.chime=function(){A.oneShot(t=>[880,1108.7,1318.5].forEach((f,i)=>{A.tone(t+i*.22,f,1.4,.07,'sine',A.fx,.004);A.tone(t+i*.22,f*2,.6,.015,'sine',A.fx,.002);}),2500);};
  /* pencil tick "чирк-чирк": two quick strokes of noise sweeping up through a band-pass */
+ A.pin=function(){A.oneShot(t=>{A.burst(t,.025,'bandpass',2600,2,.3,A.fx);A.tone(t,170,.14,.14,'sine',A.fx,.002);},600);};
  A.scratch=function(){A.oneShot(t=>[0,.17].forEach((d,i)=>{const c=A.ctx,s=c.createBufferSource();s.buffer=A.white;const bp=c.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.4;
   bp.frequency.setValueAtTime(i?3200:2400,t+d);bp.frequency.linearRampToValueAtTime(i?5200:4200,t+d+.11);const g=c.createGain();g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.35,t+d+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d+.13);
   s.connect(bp);bp.connect(g);g.connect(A.fx);s.start(t+d,Math.random()*3,.16);}),800);};
@@ -1721,6 +1765,7 @@ function cleanGuest(r,seatMap){r=r&&typeof r==='object'?r:{};const c=r.cfg&&type
   mood:OWN(MOODS,r.mood)?r.mood:'open',status:STATUSES.some(x=>x.v===r.status)?r.status:'none',item:OWN(ITEMS,r.item)?r.item:null,seat:OWN(seatMap,r.seat)?r.seat:null,task:r.status==='task'&&typeof r.task==='string'?censor(cut(r.task,60).trim())||null:null,
   pos:Array.isArray(r.pos)&&r.pos.length===2&&r.pos.every(v=>typeof v==='number'&&isFinite(v))?[Math.max(0,Math.min(640,Math.round(r.pos[0]))),Math.max(0,Math.min(400,Math.round(r.pos[1])))]:null};}
 console.assert((g=>g.cfg.species==='human'&&!g.cfg.skin&&g.cfg.extras.join()==='bow'&&g.item===null&&g.seat===null&&g.name.length<=16)(cleanGuest({cfg:{species:'dragon',skin:'red;x',extras:['x','bow']},item:'gold',seat:'nope',name:'x'.repeat(40)},{}))&&(g=>g.seat===null&&g.mood==='open'&&g.item===null)(cleanGuest({seat:'__proto__',mood:'constructor',item:'toString'},{})),'cleanGuest self-check');
+console.assert(cleanNote({id:'x',body:'hi'})===null&&cleanNote({id:2,body:'  '})===null&&(n=>n.color==='cream'&&n.body.length===140&&n.name==='Guest')(cleanNote({id:3,body:'a'.repeat(300),color:'__proto__'})),'cleanNote self-check');
 console.assert(cleanGuest({pos:[1e9,'x']},{}).pos===null&&cleanGuest({pos:[100.4,-5]},{}).pos.join()==='100,0','cleanGuest pos self-check');
 console.assert((()=>{const R={id:'booth',W:240,H:150,statics:[{pc:{name:'table',w:44,h:40},x:100,sortY:120}],seats:[]},a=[20,110],p=findPath(R,a,[200,110]),q=findPath(R,a,[120,110]);
  let ok=p&&p.length>1&&p[p.length-1].join()==='200,110',c=a;for(const s of p||[]){ok=ok&&clearLine(R,c,s);c=s;}const e=q&&q[q.length-1];return ok&&e&&walkGrid(R).g[Math.floor(e[1]/CELL)*walkGrid(R).gw+Math.floor(e[0]/CELL)]===1;})(),'findPath self-check');
@@ -1736,6 +1781,7 @@ function makeNet(host){const sb=(SUPA_URL&&SUPA_KEY&&window.supabase)?window.sup
  /* at most one presence update per 300ms; the last call always goes out */
  N.track=function(){clearTimeout(N._tt);if(!N.ch||host.state.phase==='wardrobe')return;const now=Date.now();if(now-(N._tl||0)<300){N._tt=setTimeout(N.track,300);return;}N._tl=now;N.ch.track(host.netMe()).catch(()=>{});};
  N.emote=function(e){if(N.ch)N.ch.send({type:'broadcast',event:'emote',payload:{id:N.id,e}});};
+ N.sb=sb;
  N.say=function(text){if(N.ch)N.ch.send({type:'broadcast',event:'say',payload:{id:N.id,text}});};
  return N;}
 
@@ -1744,9 +1790,9 @@ class Component extends DCLogic{
  constructor(props){super(props);
   this.state={phase:'ticket',nick:'',species:'human',fur:'#E8A05A',pattern:'solid',body:'female',skin:'#F6CFAE',eyes:'#6B3F2A',hairStyle:'long',hairColor:'#5A3A28',top:'sweater',outfit:'#DF6B52',bottom:'pants',bottomColor:'#4A3448',extras:[],face:'dots',tab:'look',mood:'open',
    roomId:'main',roomCode:'',codes:{},seated:false,focused:false,focusMine:false,ver:0,menuOpen:false,mixerOpen:false,roomsOpen:false,logOpen:false,
-   emotesOpen:false,focusOpen:false,pomoMode:'focus',pomoLeft:1500,pomoRun:false,taskText:'',taskStatus:null,
+   emotesOpen:false,focusOpen:false,boardOpen:false,notes:[],noteText:'',noteColor:'cream',boardMsg:'',boardLoading:false,pinning:false,pomoMode:'focus',pomoLeft:1500,pomoRun:false,taskText:'',taskStatus:null,
    tasks:(()=>{try{const a=JSON.parse(localStorage.getItem('tw-tasks')||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x.text==='string'&&typeof x.id==='string').slice(-12).map(x=>({id:x.id.slice(0,16),text:cut(x.text,60),done:!!x.done})):[];}catch(_){return [];}})(),
-   chat:'',log:[],moreOpen:false,radioOn:false,levels:{rain:40,fire:30,murmur:20,music:70,thunder:45,wind:15,dishes:25,coffee:25,train:30},weather:'rain',weatherOpen:false,song:null,station:0,autoWeather:true,status:'none',statusOpen:false,focusOpen:false,catsOpen:false,buddy:null,libOpen:false,book:null,page:0,bookPos:{},joinCode:'',joinMsg:'',copied:false,fading:false,lastItem:null};
+   chat:'',log:[],moreOpen:false,radioOn:false,levels:{rain:40,fire:30,murmur:20,music:70,thunder:45,wind:15,dishes:25,coffee:25,train:30},weather:'rain',weatherOpen:false,song:null,station:0,autoWeather:true,status:'none',statusOpen:false,focusOpen:false,boardOpen:false,catsOpen:false,buddy:null,libOpen:false,book:null,page:0,bookPos:{},joinCode:'',joinMsg:'',copied:false,fading:false,lastItem:null};
   Object.assign(this.state,loadMe(this.state.tasks));
   this.ticketNo=String(100+Math.floor(Math.random()*900));try{const q=(new URLSearchParams(location.search).get('code')||'').toUpperCase();if(/^(VRD|BTH)-[A-Z0-9]{4,6}$/.test(q))this.inviteCode=q;}catch(_){}this.timers=[];
   this.eng=(typeof document!=='undefined')?new Engine(this):null;this._emoIcons={};if(typeof document!=='undefined')EMOTES.forEach(x=>this._emoIcons[x.id]=emoteIcon(x.id));this.audio=makeAudio();this.audio.onThunder=(dt,far)=>{if(this.eng){this.eng.flashAt=performance.now()+dt*1000;this.eng.flashFar=far;}};this.net=makeNet(this);this.online=1;
@@ -1759,15 +1805,15 @@ class Component extends DCLogic{
  wxGap(){return (240+Math.random()*300)*1000;}
  autoWx(){const S=this.state;if(!S.autoWeather||S.phase!=='cafe'||Date.now()<this.nextWx)return;const pool=['rain','rain','rain','cloudy','cloudy','cloudy','sunny','sunny','snow'].filter(w=>w!==S.weather);this.setWeather(pick(pool),true);}
  setStatus(v){const e=this.eng;e.setStatus(v);this.setState({status:v,statusOpen:false});this.later(()=>this.net.track(),0);this.log('',L('Status: {s}.',{s:L(statusLabel(v)).toLowerCase()}),'sys');if(e.me){e.say('me',STATUS_SAY[v]);if(e.me.seat&&v==='tea'&&!e.me.item)e.placeItem('chai');}}
- toggleCats(force){const v=force===true?true:!this.state.catsOpen;this.setState({catsOpen:v,menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false,focusOpen:false});}
+ toggleCats(force){const v=force===true?true:!this.state.catsOpen;this.setState({catsOpen:v,menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false,focusOpen:false,boardOpen:false});}
  pickCat(id){const S=this.state,e=this.eng,nid=S.buddy===id?null:id;e.adoptCat(nid);this.setState({buddy:nid,catsOpen:false});if(nid)this.log('',L(e.R&&e.R.id!=='main'?'{cat} will wait for you in the main café.':'{cat} is coming to sit with you.',{cat:CAFE_CATS[nid].name}),'sys');else this.log('',L('{cat} wanders off for a nap.',{cat:CAFE_CATS[id].name}),'sys');}
- openLibrary(){this.setState({libOpen:true,book:null,catsOpen:false,menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false,focusOpen:false});}
+ openLibrary(){this.setState({libOpen:true,book:null,catsOpen:false,menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false,focusOpen:false,boardOpen:false});}
  closeLibrary(){const S=this.state;this.setState({libOpen:false,book:null,bookPos:S.book?Object.assign({},S.bookPos,{[S.book]:S.page}):S.bookPos});}
  openBook(id){const S=this.state;this.setState({book:id,page:S.bookPos[id]||0});this.log('',L('You took {book} off the shelf.',{book:LIB.find(b=>b.id===id).title}),'sys');}
  backToShelf(){const S=this.state;this.setState({book:null,bookPos:Object.assign({},S.bookPos,{[S.book]:S.page})});}
  turnPage(d){const S=this.state,b=LIB.find(x=>x.id===S.book);if(!b)return;const n=bookPages(b).length,pg=Math.max(0,Math.min(n-1,S.page+d));if(pg!==S.page)this.setState({page:pg});}
- toggleStatus(){const v=!this.state.statusOpen;this.setState({catsOpen:false,focusOpen:false,statusOpen:v,menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false});}
- componentDidUpdate(){const me=JSON.stringify({cfg:this.cfg(),nick:this.state.nick,mood:this.state.mood,status:this.state.status,taskStatus:this.state.taskStatus});if(me!==this._savedMe){this._savedMe=me;try{localStorage.setItem('tw-me',me);}catch(_){}}if(this.logBox)this.logBox.scrollTop=this.logBox.scrollHeight;if(this.state.phase!=='cafe'){const el=this.root&&this.root.querySelector('.tw-preview');if(el)drawPreview(el,this.cfg());}}
+ toggleStatus(){const v=!this.state.statusOpen;this.setState({catsOpen:false,focusOpen:false,boardOpen:false,statusOpen:v,menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false});}
+ componentDidUpdate(){if(!this.state.boardOpen&&this.boardCh)this.unsubBoard();const me=JSON.stringify({cfg:this.cfg(),nick:this.state.nick,mood:this.state.mood,status:this.state.status,taskStatus:this.state.taskStatus});if(me!==this._savedMe){this._savedMe=me;try{localStorage.setItem('tw-me',me);}catch(_){}}if(this.logBox)this.logBox.scrollTop=this.logBox.scrollHeight;if(this.state.phase!=='cafe'){const el=this.root&&this.root.querySelector('.tw-preview');if(el)drawPreview(el,this.cfg());}}
  componentWillUnmount(){clearInterval(this.pomoT);window.removeEventListener('pointerdown',this._wake);window.removeEventListener('keydown',this._wake);this.net.leave();clearInterval(this.wxTimer);if(this.eng)this.eng.stop();this.audio.stop();this.timers.forEach(clearTimeout);this.endKnob();}
  netMe(){const S=this.state,e=this.eng,m=e&&e.me;return {id:this.net.id,name:this.myName||'Guest',cfg:this.cfg(),mood:S.mood,status:S.status,item:m&&m.item,seat:m&&m.seat?m.seat.id:null,task:S.status==='task'&&m&&m.task?m.task:null,pos:m&&!m.seat&&m.wk?(m.wk.goal||[m.wk.x,m.wk.y]).map(v=>Math.round(v)):null};}
  netSync(state){const R=this.eng.R,list=[];for(const k in state){if(k===this.net.id)continue;const metas=state[k];if(metas&&metas.length)list.push(cleanGuest(Object.assign({},metas[metas.length-1],{id:k}),R.seatMap));}
@@ -1808,13 +1854,27 @@ class Component extends DCLogic{
  sitZone(z){const e=this.eng,s=e.R.seats.find(x=>x.zone===z&&!x.occ);if(s)this.onSeatTap(s.id);}
  stepBack(){this.eng.overview();this.sync();}
  backToSeat(){this.eng.focusMine();this.sync();}
- toggleMenu(force){const v=force===true?true:!this.state.menuOpen;this.setState({catsOpen:false,menuOpen:v,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false,focusOpen:false});}
- toggleMixer(force){const v=force===true?true:!this.state.mixerOpen;this.setState({catsOpen:false,mixerOpen:v,menuOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false,focusOpen:false});}
- toggleRooms(force){const v=force===true?true:!this.state.roomsOpen;this.setState({catsOpen:false,roomsOpen:v,menuOpen:false,mixerOpen:false,weatherOpen:false,statusOpen:false,focusOpen:false,joinMsg:''});}
- toggleWeather(force){const v=force===true?true:!this.state.weatherOpen;this.setState({catsOpen:false,weatherOpen:v,menuOpen:false,mixerOpen:false,roomsOpen:false,statusOpen:false,focusOpen:false});}
+ toggleMenu(force){const v=force===true?true:!this.state.menuOpen;this.setState({catsOpen:false,menuOpen:v,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false,focusOpen:false,boardOpen:false});}
+ toggleMixer(force){const v=force===true?true:!this.state.mixerOpen;this.setState({catsOpen:false,mixerOpen:v,menuOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false,focusOpen:false,boardOpen:false});}
+ toggleRooms(force){const v=force===true?true:!this.state.roomsOpen;this.setState({catsOpen:false,roomsOpen:v,menuOpen:false,mixerOpen:false,weatherOpen:false,statusOpen:false,focusOpen:false,boardOpen:false,joinMsg:''});}
+ toggleWeather(force){const v=force===true?true:!this.state.weatherOpen;this.setState({catsOpen:false,weatherOpen:v,menuOpen:false,mixerOpen:false,roomsOpen:false,statusOpen:false,focusOpen:false,boardOpen:false});}
  setWeather(w,auto){if(w===this.state.weather)return;this.nextWx=Date.now()+this.wxGap();this.eng.setWeather(w);this.audio.wx=w;this.setState({weather:w});this.setLevel('rain',w==='rain'?40:0);const n=WEATHERS.find(x=>x.v===w);this.log('',L(auto?'The weather shifted outside: {w}.':'The sky outside turned {w}.',{w:L(n.label).toLowerCase()}),'sys');if(this.eng.R.id==='main'){const L=WX_LINES[w]&&WX_LINES[w].length?WX_LINES[w]:['oh, the rain is back'];this.later(()=>this.eng.say('mochi',pick(L)),900);}}
  toggleLog(){this.setState({logOpen:!this.state.logOpen});}
- toggleFocus(force){const v=force===true?true:!this.state.focusOpen;this.setState({focusOpen:v,catsOpen:false,menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false,moreOpen:false});}
+ toggleBoard(force){const v=force===true?true:!this.state.boardOpen;this.setState({boardOpen:v,focusOpen:false,catsOpen:false,menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false,moreOpen:false});if(v)this.loadBoard();}
+ boardErr(e){const m=String((e&&(e.code||''))+' '+(e&&e.message||''));return /PGRST205|schema cache|does not exist/.test(m)?'The corkboard is not set up yet.':/busy/.test(m)?'The board is busy, try again in a minute.':'Could not reach the corkboard.';}
+ loadBoard(){const sb=this.net.sb;if(!sb){this.setState({boardMsg:'Could not reach the corkboard.'});return;}this.setState({boardLoading:true,boardMsg:''});
+  sb.from('board_notes').select('id,created_at,body,name,color').order('id',{ascending:false}).limit(40).then(({data,error})=>{if(error){this.setState({boardLoading:false,boardMsg:this.boardErr(error)});return;}
+   this.setState({boardLoading:false,notes:(data||[]).map(cleanNote).filter(Boolean)});},()=>this.setState({boardLoading:false,boardMsg:'Could not reach the corkboard.'}));
+  if(!this.boardCh)this.boardCh=sb.channel('board-notes').on('postgres_changes',{event:'INSERT',schema:'public',table:'board_notes'},(m)=>this.addNote(cleanNote(m&&m.new))).subscribe();}
+ unsubBoard(){if(this.boardCh){this.net.sb.removeChannel(this.boardCh);this.boardCh=null;}}
+ addNote(n){if(n&&!this.state.notes.some(x=>x.id===n.id))this.setState(s=>({notes:[n].concat(s.notes).slice(0,40)}));}
+ pinNote(){const S=this.state,sb=this.net.sb,body=censor(cut((S.noteText||'').trim(),140)),now=Date.now();if(!body||!sb||S.pinning)return;
+  if(now-(this._lastPin||0)<20000){this.setState({boardMsg:'Wait a moment before pinning another note.'});return;}
+  this.setState({pinning:true,boardMsg:''});
+  sb.from('board_notes').insert({body,name:censor(cut(this.myName||S.nick||'Guest',16))||'Guest',color:OWN(NOTE_COLORS,S.noteColor)?S.noteColor:'cream'}).select('id,created_at,body,name,color').single().then(({data,error})=>{
+   if(error){this.setState({pinning:false,boardMsg:this.boardErr(error)});return;}this._lastPin=Date.now();this.audio.pin();this.addNote(cleanNote(data));this.setState({pinning:false,noteText:''});this.log('','You pinned a note on the corkboard.','sys');},
+   ()=>this.setState({pinning:false,boardMsg:'Could not reach the corkboard.'}));}
+ toggleFocus(force){const v=force===true?true:!this.state.focusOpen;this.setState({focusOpen:v,catsOpen:false,menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false,boardOpen:false,moreOpen:false});}
  /* pomodoro counts down to a wall-clock end time, so a throttled background tab still finishes on time */
  pomoStart(){if(this.state.pomoRun)return;this.pomoEnd=Date.now()+this.state.pomoLeft*1000;this.setState({pomoRun:true});clearInterval(this.pomoT);this.pomoT=setInterval(()=>this.pomoTick(),500);}
  pomoPause(){clearInterval(this.pomoT);this.setState({pomoRun:false,pomoLeft:Math.max(0,Math.round((this.pomoEnd-Date.now())/1000))});}
@@ -1827,8 +1887,8 @@ class Component extends DCLogic{
  delTask(id){this.saveTasks(this.state.tasks.filter(x=>x.id!==id));if(this.state.taskStatus===id)this.taskAsStatus(null);}
  taskAsStatus(id){const t=id&&this.state.tasks.find(x=>x.id===id);this.setState({taskStatus:t?id:null});this.eng.setTask(t?t.text:null);if(t)this.setStatus('task');else if(this.state.status==='task')this.setStatus('none');}
  setLang(l){LANG=l;try{localStorage.setItem('tw-lang',l);}catch(_){}document.documentElement.lang=l;this.setState({lang:l});}
- toggleMore(){this.setState({moreOpen:!this.state.moreOpen,catsOpen:false,menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false,focusOpen:false,logOpen:false});}
- escape(){const S=this.state;if(S.libOpen){this.closeLibrary();return;}if(S.moreOpen){this.setState({moreOpen:false});return;}if(S.menuOpen||S.mixerOpen||S.roomsOpen||S.weatherOpen||S.statusOpen||S.focusOpen){this.setState({menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false,focusOpen:false});return;}if(this.eng.focus)this.stepBack();}
+ toggleMore(){this.setState({moreOpen:!this.state.moreOpen,catsOpen:false,menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false,focusOpen:false,boardOpen:false,logOpen:false});}
+ escape(){const S=this.state;if(S.libOpen){this.closeLibrary();return;}if(S.moreOpen){this.setState({moreOpen:false});return;}if(S.menuOpen||S.mixerOpen||S.roomsOpen||S.weatherOpen||S.statusOpen||S.focusOpen||S.boardOpen){this.setState({menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false,focusOpen:false,boardOpen:false});return;}if(this.eng.focus)this.stepBack();}
  order(type){const e=this.eng;if(!e.me||!e.me.seat)return;e.placeItem(type);this.setState({menuOpen:false,lastItem:type});this.net.track();const n=L(ITEMS[type].name).toLowerCase();this.log('',L('Ordered: {item}.',{item:n}),'sys');
   if(e.R.id==='main')this.later(()=>{const l=pick([L('one {item}, enjoy!',{item:n}),'careful, it is warm~','good choice. that one is my favorite']);e.say('juni',l);this.log('Juni',l,'them');},900);}
  sendChat(){const S=this.state,text=censor((S.chat||'').trim()),e=this.eng;if(!text||!e.me)return;e.say('me',text,true);this.log(this.myName||'You',text,'me');this.setState({chat:''});this.net.say(text);
@@ -1902,7 +1962,7 @@ class Component extends DCLogic{
    ticketNo:this.ticketNo,nick:S.nick,onNick:(e)=>this.setState({nick:cut(e.target.value,16)}),onNickKey:(e)=>{if(e.key==='Enter'){e.preventDefault();this.enter();}},
    showSitNext:!!(S.next&&S.next.seat),showTableFull:!!(S.next&&!S.next.seat),sitNextLabel:S.next?L('Sit next to {name}',{name:S.next.name}):'',tableFullLabel:S.next?L("{name}'s table is full",{name:S.next.name}):'',sitNext:()=>{if(S.next&&S.next.seat)this.onSeatTap(S.next.seat);},
    tabs:(S.species==='human'?[['look','Look'],['hair','Hair'],['clothes','Clothes'],['extras','Extras']]:[['look','Look'],['extras','Extras']]).map(a=>({label:a[1],on:S.tab===a[0],cls:'tw-tab'+(S.tab===a[0]?' on':''),pick:()=>this.setState({tab:a[0]})})),
-   rows:this.rows(),badgeTitle:S.phase==='wardrobe'?'Your look':'Welcome in!',enterLabel:S.phase==='wardrobe'?'Save my look':'Punch the badge & come in',openWardrobe:()=>this.setState({phase:'wardrobe',tab:'look',menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false,focusOpen:false}),
+   rows:this.rows(),badgeTitle:S.phase==='wardrobe'?'Your look':'Welcome in!',enterLabel:S.phase==='wardrobe'?'Save my look':'Punch the badge & come in',openWardrobe:()=>this.setState({phase:'wardrobe',tab:'look',menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,statusOpen:false,focusOpen:false,boardOpen:false}),
    moods:Object.keys(MOODS).map(k=>({label:MOODS[k].label,sub:MOODS[k].sub,color:MOODS[k].color,on:S.mood===k,cls:'tw-mood'+(S.mood===k?' on':''),pick:()=>this.setState({mood:k})})),
    weatherOpen:S.weatherOpen,toggleWeather:()=>this.toggleWeather(),weatherLabel:L('Weather · {w}',{w:L(WEATHERS.find(x=>x.v===S.weather).label)}),
    weathers:WEATHERS.map(w=>({label:w.label,sub:w.sub,on:w.v===S.weather,cls:'tw-wx'+(w.v===S.weather?' on':''),isRain:w.v==='rain',isCloudy:w.v==='cloudy',isSunny:w.v==='sunny',isSnow:w.v==='snow',pick:()=>this.setWeather(w.v)})),
@@ -1918,6 +1978,10 @@ class Component extends DCLogic{
    cats:Object.keys(CAFE_CATS).map(k=>({name:CAFE_CATS[k].name,desc:CAFE_CATS[k].desc,tag:S.buddy===k?'With you · let go':'Choose',ref:this._catIcons[k],cls:'tw-item'+(S.buddy===k?' on':''),pick:()=>this.pickCat(k)})),
    statuses:STATUSES.filter(x=>x.v!=='task').map(x=>({label:x.label,on:x.v===S.status,cls:'tw-chip'+(x.v===S.status?' on':''),pick:()=>this.setStatus(x.v)})),
    enter:()=>this.enter(),fading:S.fading,extraChannels,
+   boardOpen:S.boardOpen,toggleBoard:()=>this.toggleBoard(),boardMsg:S.boardMsg,hasBoardMsg:!!S.boardMsg,boardEmpty:!S.boardLoading&&!S.boardMsg&&S.notes.length===0,boardLoading:S.boardLoading,
+   noteText:S.noteText,onNote:(e)=>this.setState({noteText:cut(e.target.value,140)}),noteLeft:String(140-Array.from(S.noteText||'').length),pinNote:()=>this.pinNote(),pinLabel:S.pinning?'Pinning…':'Pin it',
+   noteColors:Object.keys(NOTE_COLORS).map(k=>({label:k,bg:NOTE_COLORS[k],on:S.noteColor===k,cls:'tw-sw'+(S.noteColor===k?' on':''),pick:()=>this.setState({noteColor:k})})),
+   notesList:S.notes.map(n=>({body:n.body,by:'— '+n.name+' · '+new Date(n.at).toLocaleDateString(LANG,{day:'numeric',month:'short'}),style:'--r: '+((n.id*37)%7-3)*.8+'deg; background: '+NOTE_COLORS[n.color]+'; --pin: '+(n.id%2?'#DF6B52':'#6D857E')})),
    emotesOpen:S.emotesOpen,toggleEmotes:()=>this.setState({emotesOpen:!S.emotesOpen}),emoBtnSrc:this._emoIcons.wave,emotes:EMOTES.map(x=>({label:x.label,src:this._emoIcons[x.id],pick:()=>this.sendEmote(x.id)})),
    focusOpen:S.focusOpen,toggleFocus:()=>this.toggleFocus(),openFocus:()=>this.toggleFocus(true),pomoTime:mmss(S.pomoLeft),showPomoPill:inCafe&&S.pomoRun&&!S.focusOpen,
    pomoModes:[['focus','Focus · 25 min'],['break','Break · 5 min']].map(a=>({label:a[1],on:S.pomoMode===a[0],cls:'tw-chip'+(S.pomoMode===a[0]?' on':''),pick:()=>this.pomoSet(a[0])})),
@@ -1934,8 +1998,9 @@ class Component extends DCLogic{
     {label:'Diner pad',sub:L('{n} notes',{n:S.log.length}),go:go(()=>this.setState({logOpen:true}))},
     {label:'Rooms',sub:L(R?R.name:'Main café').toLowerCase(),go:go(()=>this.toggleRooms(true))},
     {label:'Wardrobe',sub:'change your look',go:go(()=>this.setState({phase:'wardrobe',tab:'look'}))}];
+    it.splice(0,0,{label:'Corkboard',sub:'notes from everyone',go:go(()=>this.toggleBoard(true))});
     it.splice(0,0,{label:'Focus notebook',sub:(S.pomoRun?'▶ ':'')+mmss(S.pomoLeft)+' · '+L(openTasks===1?'{n} task':'{n} tasks',{n:openTasks}),go:go(()=>this.toggleFocus(true))});
-    it.splice(0,0,{label:'Status',sub:L(statusLabel(S.status)).toLowerCase(),go:go(()=>this.setState({statusOpen:true,catsOpen:false,menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,focusOpen:false}))});
+    it.splice(0,0,{label:'Status',sub:L(statusLabel(S.status)).toLowerCase(),go:go(()=>this.setState({statusOpen:true,catsOpen:false,menuOpen:false,mixerOpen:false,roomsOpen:false,weatherOpen:false,focusOpen:false,boardOpen:false}))});
     if(S.seated)it.splice(0,0,{label:"Today's special",sub:'order to your table',go:go(()=>this.toggleMenu(true))},
      {label:'Café cat',sub:S.buddy?L('{name} is with you',{name:CAFE_CATS[S.buddy].name}):'choose one',go:go(()=>this.toggleCats(true))});
     return it;})()
