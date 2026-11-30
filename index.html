@@ -31,7 +31,7 @@ a{color:#DF6B52}a:hover{color:#F3ECD0}
 .tw-top{position:absolute;top:18px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;pointer-events:none;z-index:4}
 .tw-top>*{pointer-events:auto}
 .tw-brand{display:flex;align-items:center;gap:10px;padding:6px 20px 8px 12px}
-.tw-brand-name{font-size:34px}
+.tw-brand-name{font-family:'Jersey 10','Pixelify Sans',monospace;font-size:44px;font-weight:400;line-height:.95;letter-spacing:.02em}
 .tw-brand-sub{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-top:2px}
 .tw-actions{display:flex;gap:16px;flex-wrap:wrap;justify-content:flex-end}
 .tw-more{position:absolute;top:96px;right:20px;width:min(320px,calc(100% - 40px));z-index:7;padding:8px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;max-height:calc(100% - 120px);overflow:auto}
@@ -231,7 +231,7 @@ a{color:#DF6B52}a:hover{color:#F3ECD0}
 .tw-enter{align-self:flex-end;margin-top:8px;font-size:14px;position:sticky;bottom:12px;z-index:3}
 .tw-fade{position:absolute;inset:0;background:#1C1524;z-index:30;pointer-events:none;animation:twFade .7s ease forwards}
  @media (max-height:520px){
-.tw-top{top:8px}.tw-brand{padding:2px 12px 4px 8px}.tw-brand .tw-star{display:none}.tw-brand-name{font-size:22px}.tw-brand-sub{font-size:10px}
+.tw-top{top:8px}.tw-brand{padding:2px 12px 4px 8px}.tw-brand .tw-star{display:none}.tw-brand-name{font-size:30px}.tw-brand-sub{font-size:10px}
 .tw-bottom{bottom:8px;gap:6px}.tw-hint{display:none}.rb{min-height:36px;padding:4px 12px}
 .tw-feed-line:nth-last-child(n+3){display:none}
 .tw-more,.tw-radio,.tw-rooms,.tw-weather,.tw-menu,.tw-status,.tw-focus,.tw-board{top:8px;bottom:8px;max-height:none;overflow:auto}
@@ -244,7 +244,7 @@ a{color:#DF6B52}a:hover{color:#F3ECD0}
 .tw-pad{top:auto;height:45vh}
 .tw-title{font-size:38px}
 .tw-top{top:10px;left:10px;right:10px;gap:8px}
-.tw-brand{padding:3px 12px 5px 8px}.tw-brand .tw-star{display:none}.tw-brand-name{font-size:24px}
+.tw-brand{padding:3px 12px 5px 8px}.tw-brand .tw-star{display:none}.tw-brand-name{font-size:32px}
 .rb{min-height:40px;padding:6px 12px;font-size:12px}
 .tw-bottom{left:10px;right:10px;bottom:10px;gap:10px}
 .tw-hint{display:none}
@@ -287,9 +287,8 @@ a{color:#DF6B52}a:hover{color:#F3ECD0}
 
 <header class="tw-top">
 <div class="tw-brand rs caramel tilt-l">
-<svg class="tw-star" viewBox="0 0 44 26" aria-hidden="true"><path d="M2 19 Q 14 13 25 14" fill="none" stroke="#F3ECD0" stroke-width="2.5" stroke-linecap="round"></path><path d="M32 2 L34.6 10.4 L43 13 L34.6 15.6 L32 24 L29.4 15.6 L21 13 L29.4 10.4 Z" fill="#F3ECD0" stroke="#241B17" stroke-width="1.5"></path></svg>
 <div style="display: flex; flex-direction: column">
-<span class="tw-brand-name script">Ame’s Blue Hour</span>
+<span class="tw-brand-name">Ame’s Blue Hour</span>
 <span class="tw-brand-sub">{{ roomLabel }}</span>
 </div>
 </div>
@@ -545,7 +544,6 @@ Step back · Room view</button>
 <div class="tw-form">
 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
 <h1 class="tw-title script">{{ badgeTitle }}</h1>
-<svg class="tw-star" viewBox="0 0 44 26" aria-hidden="true"><path d="M2 19 Q 14 13 25 14" fill="none" stroke="#DF6B52" stroke-width="2.5" stroke-linecap="round"></path><path d="M32 2 L34.6 10.4 L43 13 L34.6 15.6 L32 24 L29.4 15.6 L21 13 L29.4 10.4 Z" fill="#FFD25A" stroke="#241B17" stroke-width="1.5"></path></svg>
 <div class="tw-langs" role="group" aria-label="Language"><sc-for list="{{ langs }}" as="lg" hint-placeholder-count="4"><button class="{{ lg.cls }}" onClick="{{ lg.pick }}" aria-pressed="{{ lg.on }}" title="{{ lg.name }}">{{ lg.code }}</button></sc-for></div>
 </div>
 <p class="tw-lede">A twilight coffee house. Make your regular, pick a sign, find a seat.</p>
