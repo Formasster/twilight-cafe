@@ -42,6 +42,12 @@ a{color:#DF6B52}a:hover{color:#F3ECD0}
 .tw-lang{font-family:'Pixelify Sans',monospace;font-size:12px;font-weight:700;letter-spacing:.06em;padding:3px 8px;min-height:30px;border:2px solid #241B17;border-radius:6px 10px 6px 9px;background:#FFF8E0;color:#241B17;cursor:pointer}
 .tw-lang.on{background:#DF6B52;color:#FFF8E0}
 .tw-more-sub{font-size:12px;color:#5E544B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tw-emotes{display:flex;gap:2px;padding:6px;flex-wrap:wrap;justify-content:center;max-width:520px}
+.tw-emo{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;background:none;border:none;border-radius:10px;padding:6px 8px;min-width:56px;min-height:56px;cursor:pointer;font-family:'Pixelify Sans',monospace;font-size:11px;font-weight:700;letter-spacing:.04em;color:#241B17}
+.tw-emo:hover,.tw-emo:focus-visible{background:rgba(223,107,82,.18);outline:none}
+.tw-emo img{height:30px;width:auto;image-rendering:pixelated;display:block}
+.tw-emo-btn{flex:none;width:40px;height:40px;display:grid;place-items:center;background:#FFD25A;border:2px solid #241B17;border-radius:10px 14px 10px 12px;cursor:pointer;padding:0}
+.tw-emo-btn img{height:24px;width:auto;image-rendering:pixelated;display:block}
 .tw-feed{align-self:stretch;max-width:520px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:4px;pointer-events:none}
 .tw-feed-line{align-self:flex-start;max-width:100%;box-sizing:border-box;background:rgba(243,236,208,.92);color:#241B17;border:2px solid #241B17;border-radius:10px 14px 12px 4px;padding:3px 10px;font-size:14px;line-height:1.3;overflow-wrap:anywhere;box-shadow:3px 4px 0 rgba(0,0,0,.35)}
 .tw-feed-line.me{align-self:flex-end;background:rgba(167,211,197,.95);border-radius:14px 10px 4px 12px}
@@ -217,7 +223,7 @@ a{color:#DF6B52}a:hover{color:#F3ECD0}
 .tw-hint{display:none}
 .tw-zones{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;width:calc(100% + 20px);margin:0 -10px;padding:12px 14px;gap:12px;box-sizing:border-box;scrollbar-width:none}
 .tw-zone{flex:none}.tw-zone-name{font-size:19px}
-.tw-dock{gap:10px}.tw-chat{flex-basis:100%}
+.tw-dock{gap:10px}.tw-chat{flex-basis:100%}.tw-emo{min-width:46px;padding:6px 3px}.tw-emotes{gap:0}
 .tw-more,.tw-radio,.tw-rooms,.tw-weather,.tw-menu,.tw-status,.tw-focus{left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:calc(100% - 80px);overflow:auto}
 }
 .tw-modal{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:9;pointer-events:none;padding:70px 20px 110px;box-sizing:border-box}
@@ -290,6 +296,9 @@ Menu</button>
 <sc-if value="{{ hasFeed }}" hint-placeholder-val="{{ false }}">
 <div class="tw-feed" aria-live="polite"><sc-for list="{{ feed }}" as="fl" hint-placeholder-count="3"><div class="{{ fl.cls }}"><span class="tw-feed-who">{{ fl.who }}</span>{{ fl.text }}</div></sc-for></div>
 </sc-if>
+<sc-if value="{{ emotesOpen }}" hint-placeholder-val="{{ false }}">
+<div class="tw-emotes rs cream tw-pop" role="toolbar" aria-label="Emotes"><sc-for list="{{ emotes }}" as="em" hint-placeholder-count="6"><button class="tw-emo" onClick="{{ em.pick }}"><img src="{{ em.src }}" alt=""><span>{{ em.label }}</span></button></sc-for></div>
+</sc-if>
 <div class="tw-dock">
 <sc-if value="{{ focused }}" hint-placeholder-val="{{ false }}">
 <button class="rb rs coral tilt-l" onClick="{{ stepBack }}">
@@ -307,6 +316,7 @@ Step back · Room view</button>
 </sc-if>
 <sc-if value="{{ inCafe }}" hint-placeholder-val="{{ false }}">
 <div class="tw-chat rs cream">
+<button class="tw-emo-btn" onClick="{{ toggleEmotes }}" aria-expanded="{{ emotesOpen }}" aria-label="Emotes"><img src="{{ emoBtnSrc }}" alt=""></button>
 <label class="tw-sr" for="tw-chat-in">Message your table</label>
 <input id="tw-chat-in" class="tw-chat-input" value="{{ chat }}" onChange="{{ onChat }}" onKeyDown="{{ onChatKey }}" placeholder="{{ chatPh }}" maxLength="300" autoComplete="off">
 <button class="rb rs coral" onClick="{{ sendChat }}">Send</button>
@@ -521,6 +531,10 @@ const I18N={
 "Come sit with me at Ame’s Blue Hour":["Ven a sentarte conmigo en Ame’s Blue Hour","Viens t'asseoir avec moi à Ame’s Blue Hour","Посиди со мной в Ame’s Blue Hour"],
 "Pixel-art café at twilight. Tap the floor to walk or an empty seat to sit, drag or scroll to look around, Escape to step back.":["Café en pixel art al atardecer. Toca el suelo para andar o un asiento libre para sentarte; arrastra o usa la rueda para mirar; Escape para alejarte.","Café en pixel art au crépuscule. Touche le sol pour marcher ou une place libre pour t'asseoir ; fais glisser ou défile pour regarder ; Échap pour reculer.","Пиксельное кафе в сумерках. Нажми на пол, чтобы идти, или на свободное место, чтобы сесть; перетаскивай или крути колёсико, чтобы осмотреться; Esc — отойти."],
 "Menu":["Menú","Menu","Меню"],
+"Emotes":["Gestos","Émotes","Эмоции"],"Wave":["Saludar","Coucou","Помахать"],"Heart":["Corazón","Cœur","Сердечко"],"Laugh":["Reír","Rire","Смех"],"Cheers":["Brindar","Santé","Чокнуться"],"Wow":["¡Oh!","Waouh","Ого"],"Sleepy":["Sueño","Sommeil","Сонный"],
+"*waves*":["*saluda con la mano*","*fait coucou*","*машет рукой*"],"*sends a heart*":["*manda un corazón*","*envoie un cœur*","*посылает сердечко*"],"*laughs*":["*se ríe*","*rit*","*смеётся*"],"*raises a cup*":["*levanta la taza*","*lève sa tasse*","*поднимает чашку*"],"*gasps*":["*se sorprende*","*s'étonne*","*ахает*"],
+"hi hi!":["¡hola, hola!","coucou !","привет-привет!"],"hey there~":["¡hey!~","salut~","приветик~"],"*waves back*":["*devuelve el saludo*","*fait coucou en retour*","*машет в ответ*"],"aww, thank you":["ay, gracias","oh, merci","ой, спасибо"],"*blushes*":["*se sonroja*","*rougit*","*краснеет*"],
+"haha!":["¡jaja!","haha !","ха-ха!"],"hehe":["jeje","hihi","хи-хи"],"cheers!":["¡salud!","santé !","будем!"],"*clinks cups*":["*choca las tazas*","*trinque*","*чокается чашкой*"],"*yawns too*":["*bosteza también*","*bâille aussi*","*тоже зевает*"],"it is that kind of evening":["es una de esas tardes","c'est une soirée comme ça","вот такой вечер"],
 "Thunder (rain only)":["Truenos (solo con lluvia)","Tonnerre (sous la pluie)","Гром (только в дождь)"],"Wind":["Viento","Vent","Ветер"],"Dishes":["Platos","Vaisselle","Посуда"],"Coffee machine":["Cafetera","Machine à café","Кофемашина"],"Passing train":["Tren a lo lejos","Train au loin","Поезд вдалеке"],"More sounds":["Más sonidos","Plus de sons","Ещё звуки"],
 "Focus notebook":["Libreta de concentración","Carnet de concentration","Блокнот для фокуса"],"Close focus notebook":["Cerrar la libreta","Fermer le carnet","Закрыть блокнот"],"Focus · 25 min":["Foco · 25 min","Focus · 25 min","Фокус · 25 мин"],"Break · 5 min":["Descanso · 5 min","Pause · 5 min","Перерыв · 5 мин"],
 "Start":["Empezar","Démarrer","Старт"],"Pause":["Pausa","Pause","Пауза"],"Reset":["Reiniciar","Réinitialiser","Сброс"],"Tasks":["Tareas","Tâches","Задачи"],"New task":["Nueva tarea","Nouvelle tâche","Новая задача"],"What are you working on?":["¿En qué estás trabajando?","Tu travailles sur quoi ?","Над чем работаешь?"],"Add":["Añadir","Ajouter","Добавить"],
@@ -1349,6 +1363,19 @@ function bakeGlass(R,wx){const s=new Spr(R.W,R.H);for(const p of R.panes)for(let
 const AMB={cloudy:'#675C84',snow:'#5D5E8E',sunny:'#C2AE94'};
 const WIN_LIGHT={rain:['120,130,200',.55,1],cloudy:['150,150,190',.6,1.1],snow:['165,175,225',.6,1.1],sunny:['255,236,190',1,1.9]};
 const WX_LINES={rain:[],cloudy:['looks like it might rain later','so grey out there. perfect for cocoa'],sunny:['so much sun today!','the light through the windows is so pretty'],snow:['it is snowing! look at the windows','first snow of the year~']};
+/* ---------- emotes: pixel icons drawn over the head (world pixels), shared over broadcast ---------- */
+const EMOTES=[{id:'wave',label:'Wave',act:'*waves*'},{id:'heart',label:'Heart',act:'*sends a heart*'},{id:'laugh',label:'Laugh',act:'*laughs*'},{id:'cheers',label:'Cheers',act:'*raises a cup*'},{id:'wow',label:'Wow',act:'*gasps*'},{id:'sleepy',label:'Sleepy',act:'*yawns*'}];
+const EMO_PIX={wave:{c:{x:'#F6CFAE'},r:['..x.x.x..','..x.x.x..','x.xxxxx..','xxxxxxx..','.xxxxxx..','..xxxx...']},
+ heart:{c:{x:'#F07C86',w:'#FFD9DE'},r:['.xx.xx.','xwxxxxx','xxxxxxx','.xxxxx.','..xxx..','...x...']},
+ laugh:{c:{y:'#FFD25A',o:'#241B17',r:'#DF6B52'},r:['.yyyyy.','yyyyyyy','yoyyyoy','yyyyyyy','yoooooy','yyorryy','.yyyyy.']},
+ cheers:{c:{c:'#F3ECD0',b:'#B5703A'},r:['cbbbc..','ccccccc','ccccc.c','ccccccc','.ccc...']},
+ wow:{c:{y:'#FFD25A'},r:['yy','yy','yy','yy','..','yy']},
+ sleepy:{c:{z:'#A7D3C5'},r:['zzzz....','..z.....','.z......','zzzz.zzz','......z.','.....zzz']}};
+const EMO_REPLY={wave:['hi hi!','hey there~','*waves back*'],heart:['aww, thank you','*blushes*'],laugh:['haha!','hehe'],cheers:['cheers!','*clinks cups*'],sleepy:['*yawns too*','it is that kind of evening']};
+/* bitmap centred on x, bottom at y, with a 1px dark drop shadow so it reads on any background */
+function drawPix(c,id,x,y,sh){const P=EMO_PIX[id];if(!P)return;const h=P.r.length,w=P.r[0].length,x0=Math.round(x-w/2),y0=Math.round(y-h),d=sh||.5;
+ c.fillStyle='#241B17';P.r.forEach((row,j)=>{for(let i=0;i<w;i++)if(row[i]!=='.')c.fillRect(x0+i+d,y0+j+d,1,1);});P.r.forEach((row,j)=>{for(let i=0;i<w;i++){const k=row[i];if(k!=='.'){c.fillStyle=P.c[k];c.fillRect(x0+i,y0+j,1,1);}}});}
+function emoteIcon(id){const P=EMO_PIX[id],s=5,cv=document.createElement('canvas');cv.width=(P.r[0].length+1)*s;cv.height=(P.r.length+1)*s;const c=cv.getContext('2d');c.scale(s,s);drawPix(c,id,P.r[0].length/2,P.r.length);return cv.toDataURL();}
 const STATUSES=[{v:'none',label:'Just sitting'},{v:'reading',label:'Reading'},{v:'tea',label:'Sipping tea'},{v:'working',label:'Working'},{v:'writing',label:'Journaling'},{v:'music',label:'Listening to music'},{v:'dnd',label:'Headphones on · not chatting'},{v:'task',label:'Working on a task'},{v:'daydream',label:'Daydreaming'}];
 /* tag/tooltip text: a pinned task shows as the task itself */
 function statusText(w){return w.status==='task'&&w.task?'✎ '+w.task:L(statusLabel(w.status)).toLowerCase();}
@@ -1428,6 +1455,7 @@ class Engine{
   if(st!=='daydream'&&((t+ph)%4.1)<.13)f.blink=1;const pc=chibiPiece(cfg,o.view,o.flip,f);o.cur=pc;
   const bobRate=st==='music'?6.5:(st==='working'||st==='writing'||st==='task')?9:1.6;let bob=Math.sin(t*bobRate+ph)>.5?1:0;if(o.walker&&o.walker.path.length)bob=normCfg(cfg).species==='human'?0:-(Math.floor(t*7)%2)*2;/* animals hop */let x=Math.round(o.ax-pc.ox),y=Math.round(o.ay-pc.oy)+bob,dy=0,sx=1,sy=1;
   if(o.isMe&&this.me.dropT){const p=(now-this.me.dropT)/720;if(p<1){dy=-Math.round((1-easeBounce(p))*30);if(p>.3&&p<.8){const b=Math.sin((p-.3)/.5*Math.PI)*.16;sx=1+b;sy=1-b;}if(!this.me.popped&&p>.36){this.me.popped=true;this.sparkle(o.ax,o.ay);}}}
+  {const em=this.emotes&&this.emotes[o.who];if(em&&now-em.t<520)dy-=Math.round(Math.sin((now-em.t)/520*Math.PI)*3);}/* emote hop */
   o.dx=x;o.dy=y+dy;o.topY=y+dy+2;
   if(sx!==1){c.save();c.translate(x+pc.ox,y+dy+pc.oy);c.scale(sx,sy);blit(c,pc,-pc.ox,-pc.oy,h);c.restore();}else blit(c,pc,x,y+dy,h);
   if(f.act==='sip'||f.act==='hold'){const it=ITEMS[who.item];if((!it||it.hot)&&o.view!=='back'){let cx=o.view==='front'?11:(f.act==='sip'?16:14);const cy=(f.act==='sip'?12:16)+(pc.h===32?4:0);if(o.view==='side'&&o.flip)cx=21-cx;const wx=o.dx+cx,wy=o.dy+cy-1;for(let k=0;k<3;k++)for(let j=0;j<5;j++){const p=(t*.7+j/5+k*.33)%1;c.globalAlpha=(1-p)*.95;c.fillStyle='#FFFBEA';c.fillRect(Math.floor(wx-2+k*2+Math.sin(p*6+t*2+k)*1.3),Math.floor(wy-1-p*11),.5,1);}c.globalAlpha=1;}}
@@ -1452,6 +1480,10 @@ class Engine{
  placeItem(type){if(!this.me||!this.me.seat)return;this.me.item=type;this.me.itemT=performance.now();this.buildDyn();const sp=this.me.seat.spot;this.sparkle(sp[0],sp[1]-4);}
  sip(){if(!this.me||!this.me.item)return;this.me.sipT=performance.now();this.say('me',pick(['*sip*','mm, perfect','*happy sip*']));}
  say(who,text,raw){if(!raw)text=L(text);const now=performance.now();this.bubbles=this.bubbles.filter(b=>b.who!==who);this.bubbles.push({who,text,t:now,dur:Math.min(8000,Math.max(3600,2400+text.length*70))});if(this.bubbles.length>5)this.bubbles.shift();}
+ emote(who,id){(this.emotes=this.emotes||{})[who]={id,t:performance.now()};}
+ drawEmotes(b,now){const E=this.emotes;if(!E)return;for(const who in E){const e=E[who],age=now-e.t;if(age>3200){delete E[who];continue;}const a=this.anchor(who);if(!a)continue;
+  let x=a[0]+7,y=a[1]-2-Math.min(6,age/250);if(e.id==='wave')x+=Math.floor(age/160)%2?1:-1;else if(e.id==='laugh')y+=Math.floor(age/120)%2;else if(e.id==='heart')y-=Math.floor(age/300)%2;
+  b.globalAlpha=Math.min(1,(3200-age)/500);drawPix(b,e.id,x,y);}b.globalAlpha=1;}
  anchor(who){for(const o of this.order)if(o.who===who)return [o.ax,(o.topY!==undefined?o.topY:o.ay-(o.head||20))];return null;}
  pDown(e){if(this.root)try{this.root.focus({preventScroll:true});}catch(_){}this.m.down=true;this.m.drag=false;this.m.sx=e.clientX;this.m.sy=e.clientY;this.m.lx=e.clientX;this.m.ly=e.clientY;this.pMove(e);}
  pMove(e){const r=this.cv.getBoundingClientRect();this.m.x=e.clientX-r.left;this.m.y=e.clientY-r.top;this.m.on=true;
@@ -1495,7 +1527,7 @@ class Engine{
    for(let i=0;i<4;i++){const ph=(t*.6+i/4)%1,x=f.x0+4+((i*7+Math.floor(t*.6+i/4)*5)%(f.x1-f.x0-8));b.globalAlpha=1-ph;b.fillStyle=C.or2;b.fillRect(x,Math.floor(f.y-16-ph*16),1,1);}b.globalAlpha=1;}
   for(const l of R.bulbs){b.globalAlpha=.7+.3*Math.sin(t*1.6+l.ph);b.fillStyle=l.c;b.fillRect(l.x,l.y,1,2);}b.globalAlpha=1;
   const hk=this.hov?this.hov.key:null;for(const o of this.order)o.draw(b,t,now,!!(hk&&o.hov&&o.hov.key===hk));
-  for(const o of this.fgOrder)o.draw(b,t,now,false);
+  for(const o of this.fgOrder)o.draw(b,t,now,false);this.drawEmotes(b,now);
   if(R.garden){if(wk<1)this.precipGarden(b,t,pw,1-wk);this.precipGarden(b,t,wx,wk);}
   this.fx=this.fx.filter(f=>now-f.t<700);for(const f of this.fx){const a=(now-f.t)/1000;b.globalAlpha=1-a/.7;b.fillStyle=f.c;const x=Math.round(f.x+f.vx*a),y=Math.round(f.y+f.vy*a+40*a*a);b.fillRect(x,y-1,1,3);b.fillRect(x-1,y,3,1);}b.globalAlpha=1;
   const l=this.lctx;l.globalCompositeOperation='source-over';l.fillStyle=mix(this.ambOf(pw),this.ambOf(wx),wk);l.fillRect(0,0,R.W,R.H);l.globalCompositeOperation='lighter';
@@ -1698,10 +1730,12 @@ function makeNet(host){const sb=(SUPA_URL&&SUPA_KEY&&window.supabase)?window.sup
   const ch=N.ch=sb.channel(t,{config:{presence:{key:N.id},broadcast:{self:false}}});
   ch.on('presence',{event:'sync'},()=>{if(N.ch===ch)host.netSync(ch.presenceState());})
    .on('broadcast',{event:'say'},(m)=>{if(N.ch===ch)host.netSay(m.payload||{});})
+   .on('broadcast',{event:'emote'},(m)=>{if(N.ch===ch)host.netEmote(m.payload||{});})
    .subscribe((st)=>{if(st==='SUBSCRIBED')N.track();});};
  N.leave=function(){clearTimeout(N._tt);if(N.ch){sb.removeChannel(N.ch);N.ch=null;N.topic='';host.netSync({});}};
  /* at most one presence update per 300ms; the last call always goes out */
  N.track=function(){clearTimeout(N._tt);if(!N.ch||host.state.phase==='wardrobe')return;const now=Date.now();if(now-(N._tl||0)<300){N._tt=setTimeout(N.track,300);return;}N._tl=now;N.ch.track(host.netMe()).catch(()=>{});};
+ N.emote=function(e){if(N.ch)N.ch.send({type:'broadcast',event:'emote',payload:{id:N.id,e}});};
  N.say=function(text){if(N.ch)N.ch.send({type:'broadcast',event:'say',payload:{id:N.id,text}});};
  return N;}
 
@@ -1710,12 +1744,12 @@ class Component extends DCLogic{
  constructor(props){super(props);
   this.state={phase:'ticket',nick:'',species:'human',fur:'#E8A05A',pattern:'solid',body:'female',skin:'#F6CFAE',eyes:'#6B3F2A',hairStyle:'long',hairColor:'#5A3A28',top:'sweater',outfit:'#DF6B52',bottom:'pants',bottomColor:'#4A3448',extras:[],face:'dots',tab:'look',mood:'open',
    roomId:'main',roomCode:'',codes:{},seated:false,focused:false,focusMine:false,ver:0,menuOpen:false,mixerOpen:false,roomsOpen:false,logOpen:false,
-   focusOpen:false,pomoMode:'focus',pomoLeft:1500,pomoRun:false,taskText:'',taskStatus:null,
+   emotesOpen:false,focusOpen:false,pomoMode:'focus',pomoLeft:1500,pomoRun:false,taskText:'',taskStatus:null,
    tasks:(()=>{try{const a=JSON.parse(localStorage.getItem('tw-tasks')||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x.text==='string'&&typeof x.id==='string').slice(-12).map(x=>({id:x.id.slice(0,16),text:cut(x.text,60),done:!!x.done})):[];}catch(_){return [];}})(),
    chat:'',log:[],moreOpen:false,radioOn:false,levels:{rain:40,fire:30,murmur:20,music:70,thunder:45,wind:15,dishes:25,coffee:25,train:30},weather:'rain',weatherOpen:false,song:null,station:0,autoWeather:true,status:'none',statusOpen:false,focusOpen:false,catsOpen:false,buddy:null,libOpen:false,book:null,page:0,bookPos:{},joinCode:'',joinMsg:'',copied:false,fading:false,lastItem:null};
   Object.assign(this.state,loadMe(this.state.tasks));
   this.ticketNo=String(100+Math.floor(Math.random()*900));try{const q=(new URLSearchParams(location.search).get('code')||'').toUpperCase();if(/^(VRD|BTH)-[A-Z0-9]{4,6}$/.test(q))this.inviteCode=q;}catch(_){}this.timers=[];
-  this.eng=(typeof document!=='undefined')?new Engine(this):null;this.audio=makeAudio();this.audio.onThunder=(dt,far)=>{if(this.eng){this.eng.flashAt=performance.now()+dt*1000;this.eng.flashFar=far;}};this.net=makeNet(this);this.online=1;
+  this.eng=(typeof document!=='undefined')?new Engine(this):null;this._emoIcons={};if(typeof document!=='undefined')EMOTES.forEach(x=>this._emoIcons[x.id]=emoteIcon(x.id));this.audio=makeAudio();this.audio.onThunder=(dt,far)=>{if(this.eng){this.eng.flashAt=performance.now()+dt*1000;this.eng.flashFar=far;}};this.net=makeNet(this);this.online=1;
   this.setRoot=(el)=>{if(el&&el!==this.root){this.root=el;if(this.eng)this.eng.attachRoot(el);}};
   this.setCanvas=(el)=>{if(el&&el!==this.cvEl){this.cvEl=el;if(this.eng){this.eng.attachCanvas(el);this.eng.start();}}};
   this.setLogBox=(el)=>{this.logBox=el;};
@@ -1737,8 +1771,18 @@ class Component extends DCLogic{
  componentWillUnmount(){clearInterval(this.pomoT);window.removeEventListener('pointerdown',this._wake);window.removeEventListener('keydown',this._wake);this.net.leave();clearInterval(this.wxTimer);if(this.eng)this.eng.stop();this.audio.stop();this.timers.forEach(clearTimeout);this.endKnob();}
  netMe(){const S=this.state,e=this.eng,m=e&&e.me;return {id:this.net.id,name:this.myName||'Guest',cfg:this.cfg(),mood:S.mood,status:S.status,item:m&&m.item,seat:m&&m.seat?m.seat.id:null,task:S.status==='task'&&m&&m.task?m.task:null,pos:m&&!m.seat&&m.wk?(m.wk.goal||[m.wk.x,m.wk.y]).map(v=>Math.round(v)):null};}
  netSync(state){const R=this.eng.R,list=[];for(const k in state){if(k===this.net.id)continue;const metas=state[k];if(metas&&metas.length)list.push(cleanGuest(Object.assign({},metas[metas.length-1],{id:k}),R.seatMap));}
-  const before=new Set(Object.keys(PEOPLE).filter(k=>k.startsWith('n_')));const fresh=list.some(g=>!before.has('n_'+g.id));this.eng.setRemotes(list);this.online=list.length+1;if(fresh&&Date.now()>(this._quiet||0))this.audio.bell();/* no bell for people already inside when we join */
+  const before=new Set(Object.keys(PEOPLE).filter(k=>k.startsWith('n_')));const fresh=list.some(g=>!before.has('n_'+g.id));this.eng.setRemotes(list);this.online=list.length+1;if(fresh&&Date.now()>(this._quiet||0)){this.audio.bell();if(this.eng.R.staff)this.later(()=>this.eng.emote(this.eng.R.staff.p,'wave'),600);}/* no bell for people already inside when we join */
   for(const g of list)if(!before.has('n_'+g.id))this.log('',L('{name} came in.',{name:g.name}),'sys');for(const k of before)if(!PEOPLE[k])this.log('','Someone left.','sys');this.sync();}
+ netEmote(p){const who='n_'+String(p.id||'').replace(/[^a-z0-9]/g,'').slice(0,12),g=PEOPLE[who],E=EMOTES.find(x=>x.id===p.e),now=Date.now();this._lastEmo=this._lastEmo||{};
+  if(!g||!E||now-(this._lastEmo[who]||0)<600)return;this._lastEmo[who]=now;this.eng.emote(who,E.id);this.log(g.name,E.act,'them');}
+ sendEmote(id){const e=this.eng,E=EMOTES.find(x=>x.id===id),now=Date.now();if(!E||!e.me||now-(this._lastEmote||0)<700)return;this._lastEmote=now;
+  e.emote('me',id);this.net.emote(id);this.log(this.myName||'You',L(E.act),'me');this.setState({emotesOpen:false});this.reactTo(id);}
+ /* a house guest close to you (or Juni) answers with the same gesture */
+ reactTo(id){const e=this.eng,R=e.R,me=e.me;if(this.state.status==='dnd'||!me)return;const pos=me.seat?[me.seat.x,me.seat.y]:me.wk?[me.wk.x,me.wk.y]:null;if(!pos)return;
+  const near=(R.guests||[]).filter(g=>{const s=R.seatMap[g.seat];return s&&PEOPLE[g.p]&&PEOPLE[g.p].mood!=='solo'&&Math.hypot(s.x-pos[0],s.y-pos[1])<110;});
+  if(R.staff&&Math.hypot(R.staff.x-pos[0],R.staff.y-pos[1])<160)near.push({p:R.staff.p});if(!near.length)return;
+  const g=near[Math.floor(Math.random()*near.length)],back=id==='wow'?'laugh':id;
+  this.later(()=>{e.emote(g.p,back);const line=EMO_REPLY[back]&&pick(EMO_REPLY[back]);if(line){e.say(g.p,line);this.log(PEOPLE[g.p].name,line,'them');}},700+Math.random()*600);}
  netSay(p){const who='n_'+String(p.id||'').replace(/[^a-z0-9]/g,'').slice(0,12),g=PEOPLE[who],now=Date.now();this._lastSay=this._lastSay||{};if(now-(this._lastSay[who]||0)<600)return;this._lastSay[who]=now;const text=censor(cut(p.text||'',120).trim());if(!g||!text)return;this.eng.say(who,text,true);this.log(g.name,text,'them',true);}
  later(fn,ms){this.timers.push(setTimeout(fn,ms));}
  cfg(){const s=this.state;return {species:s.species,fur:s.fur,pattern:s.pattern,body:s.body,skin:s.skin,eyes:s.eyes,hairStyle:s.hairStyle,hairColor:s.hairColor,top:s.top,outfit:s.outfit,bottom:s.bottom,bottomColor:s.bottomColor,extras:s.extras.slice(),face:s.face};}
@@ -1748,7 +1792,7 @@ class Component extends DCLogic{
  log(who,text,kind,raw){if(!raw&&kind!=='me')text=L(text);this.setState(s=>({log:s.log.slice(-80).concat([{who,text,time:hhmm(),kind:kind||'them'}])}));}
  enter(){const S=this.state,name=censor((S.nick||'').trim()||'Pebble');if(S.phase==='wardrobe'){this.myName=name;this.eng.updateMe(this.cfg(),name,S.mood);this.setState({phase:'cafe'});this.log('',L('New look saved. Looking good, {name}.',{name}),'sys');this.later(()=>this.net.track(),0);return;}this.myName=name;this.eng.setMe(this.cfg(),name,S.mood,S.status);if(S.status==='task')this.eng.setTask((S.tasks.find(x=>x.id===S.taskStatus)||{}).text);if(!S.radioOn){const L=S.levels,l={};for(const k in L)l[k]=L[k]/100;try{this.audio.start(l);}catch(err){}}this.setState({phase:'cafe',radioOn:true});this.later(()=>this.audio.bell(),700);this._quiet=Date.now()+2500;this.net.join(this.state.roomId,this.state.roomCode);
   if(this.inviteCode){const c=this.inviteCode;this.inviteCode=null;try{history.replaceState(null,'',location.pathname);}catch(_){}this.later(()=>this.goRoom(c.startsWith('VRD')?'veranda':'booth',c),400);}
-  this.log('',L('Badge punched. {name} came in from the '+({rain:'rain',cloudy:'grey afternoon',sunny:'sunshine',snow:'snow'})[S.weather]+'.',{name}),'sys');if(this.eng.R.id==='main')this.later(()=>{const l=L((S.weather==='sunny'?'good afternoon':'evening')+', {name}! sit anywhere you like',{name});this.eng.say('juni',l);this.log('Juni',l,'them');},800);
+  this.log('',L('Badge punched. {name} came in from the '+({rain:'rain',cloudy:'grey afternoon',sunny:'sunshine',snow:'snow'})[S.weather]+'.',{name}),'sys');if(this.eng.R.id==='main')this.later(()=>{const l=L((S.weather==='sunny'?'good afternoon':'evening')+', {name}! sit anywhere you like',{name});this.eng.say('juni',l);this.eng.emote('juni','wave');this.log('Juni',l,'them');},800);
   this.later(()=>{try{this.root&&this.root.focus({preventScroll:true});}catch(_){}},50);}
  zoneLabel(z){const q=this.eng.R.zones.find(x=>x.id===z);return q?q.label:z;}
  onFloorTap(x,y){const e=this.eng;if(this.state.phase!=='cafe'||!e.me)return;const was=!!e.me.seat;if(!e.walkTo(x,y))return;if(was){e.overview();this.log('','You stood up.','sys');}this.sync();this.net.track();}
@@ -1874,6 +1918,7 @@ class Component extends DCLogic{
    cats:Object.keys(CAFE_CATS).map(k=>({name:CAFE_CATS[k].name,desc:CAFE_CATS[k].desc,tag:S.buddy===k?'With you · let go':'Choose',ref:this._catIcons[k],cls:'tw-item'+(S.buddy===k?' on':''),pick:()=>this.pickCat(k)})),
    statuses:STATUSES.filter(x=>x.v!=='task').map(x=>({label:x.label,on:x.v===S.status,cls:'tw-chip'+(x.v===S.status?' on':''),pick:()=>this.setStatus(x.v)})),
    enter:()=>this.enter(),fading:S.fading,extraChannels,
+   emotesOpen:S.emotesOpen,toggleEmotes:()=>this.setState({emotesOpen:!S.emotesOpen}),emoBtnSrc:this._emoIcons.wave,emotes:EMOTES.map(x=>({label:x.label,src:this._emoIcons[x.id],pick:()=>this.sendEmote(x.id)})),
    focusOpen:S.focusOpen,toggleFocus:()=>this.toggleFocus(),openFocus:()=>this.toggleFocus(true),pomoTime:mmss(S.pomoLeft),showPomoPill:inCafe&&S.pomoRun&&!S.focusOpen,
    pomoModes:[['focus','Focus · 25 min'],['break','Break · 5 min']].map(a=>({label:a[1],on:S.pomoMode===a[0],cls:'tw-chip'+(S.pomoMode===a[0]?' on':''),pick:()=>this.pomoSet(a[0])})),
    pomoGo:()=>S.pomoRun?this.pomoPause():this.pomoStart(),pomoGoLabel:S.pomoRun?'Pause':'Start',pomoReset:()=>this.pomoSet(S.pomoMode),
